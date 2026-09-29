@@ -47,10 +47,11 @@ function AddEntry() {
       type,
       item: item.trim(),
       amount: value,
-      customer: type === "deni" ? customer.trim() : undefined,
+      ...(type === "deni" ? { customer: customer.trim() } : {}),
       date,
       status: type === "deni" ? "unpaid" : "paid",
     });
+
     navigate({ to: "/" });
   }
 
