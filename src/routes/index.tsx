@@ -35,13 +35,13 @@ function Home() {
   const profit = sales - expenses;
 
   const recent = [...entries]
-    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 6);
 
   return (
     <div className="px-4 pt-6">
       <header>
-        <p className="text-sm font-bold text-muted-foreground">Karibu 👋</p>
+        <p className="text-sm font-bold text-muted-foreground">Karibu</p>
         <h1 className="text-2xl font-extrabold leading-tight text-foreground">{SHOP_NAME}</h1>
         <p className="text-sm text-muted-foreground">{SHOP_LOCATION}</p>
       </header>

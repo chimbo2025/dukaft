@@ -47,7 +47,7 @@ function Records() {
     })
     .filter((e) => (from ? e.date >= from : true))
     .filter((e) => (to ? e.date <= to : true))
-    .sort((a, b) => (a.date < b.date ? 1 : -1));
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <div className="px-4 pt-6">
