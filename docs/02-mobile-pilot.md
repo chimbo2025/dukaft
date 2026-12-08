@@ -16,7 +16,7 @@ Do them in order. Each should fit in one working session.
       _Check:_ tests cover the hours between midnight and 3 a.m.
 - [ ] **2. Offline install spike.** Make the app installable and openable without internet, with the current TanStack Start and Lovable build.
       _Check:_ opens on an Android phone in flight mode. If it cannot, decide on another approach before continuing.
-      _Status:_ built; `npm run check:offline` passes in desktop Chrome. Waiting for the phone check.
+      _Status:_ built; `npm run check:offline` passes in desktop Chrome. No https host for now (December 2026), so the app is tested in a desktop browser at phone sizes on localhost; see [Browser check at phone size](#browser-check-at-phone-size). The phone check waits until there is an https host.
 - [x] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
       _Check:_ tests for partial payments, voids and transfers.
 - [x] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
@@ -58,7 +58,21 @@ How the app works without internet (task 2):
 - The service worker runs only in production builds, never in the dev server or Lovable's preview.
 - Test: `npm run build:node`, then `npm run check:offline`.
 
+### Browser check at phone size
+
+Used while there is no https host. `localhost` counts as secure, so the service worker and offline mode work there.
+
+1. `npm run build:node`, then `node .output/server/index.mjs` and open `http://localhost:3000` in Chrome or Edge.
+2. Open DevTools (F12) and turn on the device toolbar (Ctrl+Shift+M).
+3. Check each screen at widths 320, 360, 390 and 430 px: nothing cut off, nothing scrolling sideways, buttons easy to reach.
+4. Under **Application > Service workers**, check the worker is running. Then under **Network**, choose **Offline**, reload, and visit every screen.
+5. Record a sale, a debt and a repayment, close the day, reload, and check that nothing was lost.
+
+This does not prove that it installs on a real phone, or how fast it is on a cheap one. A real phone can reach the same localhost without https through Chrome's USB port forwarding (`chrome://inspect` on the computer, forward port 3000).
+
 ### Phone check
+
+Needs an https host.
 
 1. Open the published app in Chrome on Android, online, and wait a few seconds.
 2. Choose **Install app** or **Add to Home screen** from the menu.
