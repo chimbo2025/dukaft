@@ -127,6 +127,14 @@ export const sw = {
         ? "Bado hujaweka nakala ya kumbukumbu."
         : `Nakala ya mwisho siku ${days} zilizopita.`,
     backupNow: "Weka nakala",
+    yourShop: "Duka lako",
+    drawer: (amount: number) => `Droo: ${formatTsh(amount)}`,
+    timeLeft: "Muda uliobaki hadi saa 3 usiku",
+    overview: "Muhtasari wa leo",
+    openRecord: "Fungua",
+    collect: "Dai",
+    salesCount: (n: number) => (n === 1 ? "mauzo 1" : `mauzo ${n}`),
+    creditCustomers: "Waliokopa leo",
   },
 
   add: {
@@ -232,6 +240,11 @@ export const sw = {
     totalCredit: "Mikopo yote",
     totalRepaid: "Amelipa",
     entries: "Kumbukumbu",
+    headline: "Madeni ya\nwateja wako",
+    welcome: "Karibu",
+    repaidToday: "Wamelipa leo",
+    actions: "Ongeza",
+    owesAmount: (amount: number) => `Anadaiwa ${formatTsh(amount)}`,
     edit: "Badilisha mteja",
     notFound: "Mteja hajapatikana.",
     credit: (amount: number) => `Ana salio la ziada ${formatTsh(amount)}`,
@@ -243,6 +256,9 @@ export const sw = {
     searchPlaceholder: "Tafuta bidhaa au mteja…",
     showVoided: "Onyesha zilizofutwa",
     moreFilters: "Chuja kwa tarehe",
+    filterTitle: "Chuja",
+    clearFilters: "Futa vichujio",
+    showResults: (n: number) => `Onyesha ${n}`,
     count: (n: number) => (n === 1 ? "Kumbukumbu 1" : `Kumbukumbu ${n}`),
     filters: {
       all: "Zote",
@@ -256,6 +272,9 @@ export const sw = {
     replaced: "Imerekebishwa",
     notFound: "Kumbukumbu haijapatikana.",
     detail: "Kumbukumbu",
+    details: "Maelezo kamili",
+    type: "Aina",
+    time: "Saa",
     createdAt: "Iliandikwa",
     voidedAt: "Ilifutwa",
     reason: "Sababu",
@@ -304,6 +323,7 @@ export const sw = {
   reports: {
     title: "Ripoti",
     subtitle: "Mauzo na pesa ya duka",
+    period: "Kipindi",
     week: "Siku 7",
     month: "Siku 30",
     sales: "Mauzo",
@@ -351,6 +371,8 @@ export const sw = {
     notPersisted: "Kivinjari kinaweza kufuta kumbukumbu kama nafasi ikijaa. Weka nakala.",
     about: "Kuhusu",
     version: "Toleo la majaribio",
+    since: "Tangu",
+    closedDays: "Siku zilizofungwa",
   },
 
   errors: {

@@ -38,7 +38,7 @@ Every record has a `type` saying what it is. `method` is `cash` or `mobile`. Cod
 | `transfer`    | `amount`, `from`, `to`                                          | Between cash and mobile money                              |
 | `dayClosing`  | `expectedCash`, `countedCash`, `note?`                          | One active closing per business date                       |
 
-`Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited. A sample shop for trying the app has `demo: true`; the app shows a banner and offers to clear it, and it is never mixed with a real shop.
+`Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited. A sample shop for trying the app (three weeks of sales, credit, repayments and day closings for nine customers) has `demo: true`; the app shows a banner and offers to clear it, and it is never mixed with a real shop.
 
 Checks before saving are in `src/domain/validation.ts`; they return every problem at once as error codes.
 

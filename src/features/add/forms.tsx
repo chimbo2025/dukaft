@@ -199,7 +199,7 @@ export function SaleForm({
       {!replaces && quick.length > 0 && (
         <div className="mt-4">
           <p className="text-sm font-bold text-muted-foreground">{sw.sale.quickPick}</p>
-          <div className="-mx-5 mt-1 flex gap-2 overflow-x-auto px-5 pb-1">
+          <div className="no-scrollbar -mx-[18px] mt-1 flex gap-2 overflow-x-auto px-[18px] pb-1">
             {quick.map(([name, q]) => (
               <button
                 key={name}
@@ -208,7 +208,7 @@ export function SaleForm({
                   setDescription(name);
                   setTotal(String(q.total));
                 }}
-                className="glass min-h-14 shrink-0 rounded-full px-5 py-2 text-left"
+                className="float min-h-14 shrink-0 rounded-2xl border border-border px-4 py-2 text-left"
               >
                 <span className="block text-sm font-extrabold text-foreground">{name}</span>
                 <span className="block text-xs font-bold text-muted-foreground">
@@ -325,7 +325,7 @@ export function RepaymentForm({ replaces, customerId, onDone }: FormProps<Repaym
         <button
           type="button"
           onClick={() => setAmount(String(balance))}
-          className="mt-2 min-h-12 rounded-full bg-sale-soft px-5 text-sm font-extrabold text-sale"
+          className="mt-2 min-h-11 rounded-xl bg-sale-soft px-4 text-sm font-bold text-sale"
         >
           {sw.repayment.payAll}: {formatTsh(balance)}
         </button>

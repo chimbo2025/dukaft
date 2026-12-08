@@ -3,7 +3,8 @@ import { formatTsh } from "@/domain/money";
 import { unpaidAmount, type Customer, type LedgerRecord } from "@/domain/records";
 import { formatDate, formatTime, recordLabel, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { describeRecord } from "./describe";
+import { InfoStrip, Pill, SectionTitle, Sheet } from "@/components/layout";
+import { describeRecord, type Tone } from "./describe";
 import { recordIcon, toneLook } from "./look";
 
 type Row = [label: string, value: string];
@@ -90,6 +91,19 @@ export function recordRows(r: LedgerRecord, customers: Map<string, Customer>): R
   return rows.filter((row): row is Row => row !== false);
 }
 
+/** The big round icon for the detail sheet. */
+export function RecordBadge({ record, tone }: { record: LedgerRecord; tone: Tone }) {
+  const Icon = recordIcon[record.type];
+  return (
+    <span
+      className={cn("grid h-full w-full place-items-center rounded-full", toneLook[tone].circle)}
+    >
+      <Icon className="h-7 w-7" aria-hidden />
+    </span>
+  );
+}
+
+/** Title, amount, pills, a facts strip and every field (.dsheet contents). */
 export function RecordDetails({
   record,
   customers,
@@ -99,49 +113,39 @@ export function RecordDetails({
 }) {
   const v = describeRecord(record, customers);
   const look = toneLook[v.tone];
-  const Icon = recordIcon[record.type];
   const voided = record.voidedAt !== undefined;
   return (
-    // Detail sheet with the icon overlapping its top, as in the references.
-    <section className="glass relative mt-12 rounded-[2rem] px-5 pb-3 pt-14">
-      <span
-        className={cn(
-          "absolute -top-10 left-1/2 grid h-20 w-20 -translate-x-1/2 place-items-center rounded-full ring-[6px] ring-background",
-          look.circle,
-        )}
-      >
-        <Icon className="h-8 w-8" aria-hidden />
-      </span>
-      <div className="text-center">
-        <p className={cn("text-xl font-extrabold text-foreground", voided && "line-through")}>
-          {v.title}
-        </p>
-        <p
-          className={cn(
-            "mt-1 text-[1.75rem] font-extrabold leading-tight tabular-nums tracking-tight",
-            look.amount,
-            voided && "line-through",
-          )}
-        >
-          {v.amount}
-        </p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <span className="rounded-full bg-secondary px-3 py-1.5 text-sm font-bold text-secondary-foreground">
-            {recordLabel(record)}
-          </span>
-          <span className="rounded-full bg-secondary px-3 py-1.5 text-sm font-bold text-secondary-foreground">
-            {formatDate(record.businessDate)}
-          </span>
-        </div>
+    <>
+      <h2 className={cn("text-center text-xl font-bold", voided && "line-through")}>{v.title}</h2>
+      <p className="mb-3 mt-0.5 text-center text-sm text-muted-foreground">
+        <b className={cn("tabular-nums", look.amount, voided && "line-through")}>{v.amount}</b> ·{" "}
+        {formatDate(record.businessDate)}
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Pill>{recordLabel(record)}</Pill>
+        {v.detail && <Pill>{v.detail}</Pill>}
+        {voided && <Pill className="bg-expense-soft text-expense">{sw.records.voided}</Pill>}
       </div>
-      <dl className="mt-4 divide-y divide-border">
+
+      <div className="mt-4">
+        <InfoStrip
+          items={[
+            { label: sw.records.type, value: recordLabel(record) },
+            { label: sw.common.date, value: formatDate(record.businessDate) },
+            { label: sw.records.time, value: formatTime(record.createdAt) },
+          ]}
+        />
+      </div>
+
+      <SectionTitle>{sw.records.details}</SectionTitle>
+      <Sheet>
         {recordRows(record, customers).map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-right text-base font-extrabold text-foreground">{value}</dd>
+            <span className="text-[13px] text-muted-foreground">{label}</span>
+            <span className="text-right text-[14.5px] font-bold text-foreground">{value}</span>
           </div>
         ))}
-      </dl>
-    </section>
+      </Sheet>
+    </>
   );
 }

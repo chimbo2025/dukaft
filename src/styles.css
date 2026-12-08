@@ -7,35 +7,27 @@
 /*
  * Design system definition. See docs/08-design-standards.md.
  *
+ * The look copies "Mobile App Prototype.html": frost white and sky blue in
+ * light mode, night slate in dark mode, and navy glass ("bank") for the
+ * customers and reports screens. Plus Jakarta Sans, 15 px base.
+ *
  * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
+ * classes (e.g. --color-primary -> bg-primary, text-primary). All colours use
+ * oklch, and every text/background pair must pass src/styles.contrast.test.ts.
+ * Where the prototype's own colours fell short of 4.5:1 (grey text, sky-blue
+ * text, green on white) they are a shade darker here.
  *
- * The :root (light) and .dark blocks define the actual color values using
- * oklch. All colors MUST use oklch format, and every text/background pair
- * must pass the contrast test in src/styles.contrast.test.ts.
- *
- * Light mode follows the "Job Finder" references: soft glow, white glass
- * cards, sky-blue gradients. Dark mode follows the banking app: navy, glass
- * cards, lists on a light sheet (.surface-light), gold action.
- * Money colours keep their meaning in both: sale green, expense red, deni amber.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- * 3. Add its pairs to the contrast test
+ * Money colours keep their meaning everywhere: sale green, expense red,
+ * deni amber.
  */
 
-/*
- * Calmer type, as in the references: "bold" is medium and "extrabold" is
- * semibold. Poppins loads only 400, 500, 600 and 700.
- */
 @theme {
-  --font-weight-bold: 500;
-  --font-weight-extrabold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
 }
 
 @theme inline {
-  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-hero: var(--hero-from);
   --color-sale: var(--sale);
   --color-sale-soft: var(--sale-soft);
@@ -48,6 +40,7 @@
   --color-deni-foreground: var(--deni-foreground);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-line: var(--border);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -95,197 +88,275 @@
   color-scheme: light;
   --radius: 1rem;
 
-  /* Job Finder: near-white with a cool tint, white cards, sky blue. */
-  --background: oklch(0.975 0.008 235);
-  --foreground: oklch(0.27 0.045 255);
+  /* Frost white page, white cards, soft grey fills, sky blue. */
+  --background: oklch(0.978 0.005 258.3);
+  --foreground: oklch(0.215 0.018 255.7);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.27 0.045 255);
+  --card-foreground: oklch(0.215 0.018 255.7);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.27 0.045 255);
+  --popover-foreground: oklch(0.215 0.018 255.7);
 
-  --primary: oklch(0.52 0.12 238);
-  --primary-foreground: oklch(0.99 0.005 240);
-  --secondary: oklch(0.95 0.015 235);
-  --secondary-foreground: oklch(0.27 0.045 255);
-  --muted: oklch(0.955 0.012 235);
-  --muted-foreground: oklch(0.48 0.03 250);
-  --accent: oklch(0.94 0.03 232);
-  --accent-foreground: oklch(0.27 0.045 255);
-  --destructive: oklch(0.52 0.19 25);
-  --destructive-foreground: oklch(0.99 0.005 240);
-  --border: oklch(0.92 0.012 235);
-  --input: oklch(0.92 0.012 235);
-  --ring: oklch(0.52 0.12 238);
+  --primary: oklch(0.52 0.122 244);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.959 0.007 247.9);
+  --secondary-foreground: oklch(0.215 0.018 255.7);
+  --muted: oklch(0.959 0.007 247.9);
+  --muted-foreground: oklch(0.517 0.024 255);
+  --accent: oklch(0.948 0.023 231.8);
+  --accent-foreground: oklch(0.215 0.018 255.7);
+  --destructive: oklch(0.55 0.19 23.4);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.935 0.008 253.9);
+  --input: oklch(0.935 0.008 253.9);
+  --ring: oklch(0.692 0.128 236.1);
 
-  --sale: oklch(0.5 0.13 152);
-  --sale-soft: oklch(0.95 0.04 152);
-  --sale-foreground: oklch(0.99 0.005 240);
-  --expense: oklch(0.52 0.19 25);
-  --expense-soft: oklch(0.95 0.03 25);
-  --expense-foreground: oklch(0.99 0.005 240);
-  --deni: oklch(0.52 0.12 60);
-  --deni-soft: oklch(0.96 0.04 80);
-  --deni-foreground: oklch(0.99 0.005 240);
-  --gold: oklch(0.82 0.14 80);
-  --gold-foreground: oklch(0.27 0.045 255);
+  --sale: oklch(0.51 0.12 155.4);
+  --sale-soft: oklch(0.96 0.022 159.1);
+  --sale-foreground: oklch(1 0 0);
+  --expense: oklch(0.55 0.19 23.4);
+  --expense-soft: oklch(0.965 0.016 17.6);
+  --expense-foreground: oklch(1 0 0);
+  --deni: oklch(0.531 0.116 63.7);
+  --deni-soft: oklch(0.959 0.033 82);
+  --deni-foreground: oklch(1 0 0);
+  /* The wallet's "Pay Now" gold. */
+  --gold: oklch(0.867 0.147 85.2);
+  --gold-to: oklch(0.784 0.154 76);
+  --gold-foreground: oklch(0.296 0.056 83.9);
 
-  /* Highlight card: sky-blue gradient. Text sits on the darker start. */
-  --hero-from: oklch(0.52 0.12 240);
-  --hero-to: oklch(0.7 0.11 226);
-  --hero-foreground: oklch(0.99 0.005 240);
-  /* Brand gradient for the add button and main actions. */
-  --brand-from: oklch(0.52 0.12 240);
-  --brand-to: oklch(0.68 0.11 228);
-  --brand-foreground: oklch(0.99 0.005 240);
-  /* Tinted panel, like the references' reminder card. */
-  --tint: oklch(0.95 0.028 232);
-  --tint-to: oklch(0.975 0.012 232);
-  --glass-border: oklch(1 0 0 / 0.9);
-  --shadow-soft: 0 12px 32px -20px oklch(0.45 0.1 240 / 0.45);
-  --shadow-glow: 0 18px 36px -14px oklch(0.6 0.13 235 / 0.65);
-  --glow-1: oklch(0.88 0.06 230 / 0.75);
-  --glow-2: oklch(0.94 0.035 210 / 0.9);
+  /* The "hot" card: sky gradient, white text (large text sits on it). */
+  --hero-from: oklch(0.66 0.13 241);
+  --hero-to: oklch(0.594 0.131 243.9);
+  --hero-foreground: oklch(1 0 0);
+  --hero-shadow: 0 14px 28px rgb(47 151 214 / 0.35);
+  /* The raised add button and the slide button. */
+  --brand-from: oklch(0.798 0.094 232.6);
+  --brand-to: oklch(0.5 0.124 248.2);
+  --brand-foreground: oklch(1 0 0);
+  --brand-shadow: 0 10px 24px rgb(31 134 198 / 0.45);
+  /* The reminder panel: accent fading out. */
+  --tint: oklch(0.948 0.023 231.8);
+  --tint-to: oklch(0.978 0.005 258.3 / 0);
+  --shadow-soft: 0 4px 14px rgb(30 50 80 / 0.07);
+  --nav-shadow: 0 -6px 30px rgb(58 167 224 / 0.18);
 
-  --chart-1: oklch(0.52 0.12 238);
-  --chart-2: oklch(0.5 0.13 152);
-  --chart-3: oklch(0.52 0.19 25);
-  --chart-4: oklch(0.82 0.14 80);
+  /* Navy wallet screens. */
+  --bank-from: oklch(0.433 0.095 256.4);
+  --bank-to: oklch(0.348 0.08 256.8);
+  --bank-sheet: oklch(0.948 0.012 259.8);
+  --bank-ink: oklch(0.26 0.046 259.1);
+
+  --chart-1: oklch(0.692 0.128 236.1);
+  --chart-2: oklch(0.51 0.12 155.4);
+  --chart-3: oklch(0.55 0.19 23.4);
+  --chart-4: oklch(0.867 0.147 85.2);
   --chart-5: oklch(0.6 0.1 200);
 
-  --sidebar: oklch(0.3 0.06 255);
-  --sidebar-foreground: oklch(0.96 0.01 250);
-  --sidebar-primary: oklch(0.8 0.1 230);
-  --sidebar-primary-foreground: oklch(0.25 0.05 255);
-  --sidebar-accent: oklch(0.36 0.06 255);
-  --sidebar-accent-foreground: oklch(0.96 0.01 250);
+  --sidebar: oklch(0.348 0.08 256.8);
+  --sidebar-foreground: oklch(0.962 0.009 247.9);
+  --sidebar-primary: oklch(0.798 0.094 232.6);
+  --sidebar-primary-foreground: oklch(0.215 0.018 255.7);
+  --sidebar-accent: oklch(0.433 0.095 256.4);
+  --sidebar-accent-foreground: oklch(0.962 0.009 247.9);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.8 0.1 230);
+  --sidebar-ring: oklch(0.798 0.094 232.6);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Banking app: navy with glass cards; lists on a light sheet. */
-  --background: oklch(0.3 0.06 255);
-  --foreground: oklch(0.97 0.008 250);
-  --card: oklch(0.36 0.062 255);
-  --card-foreground: oklch(0.97 0.008 250);
-  --popover: oklch(0.36 0.062 255);
-  --popover-foreground: oklch(0.97 0.008 250);
+  /* Night slate. */
+  --background: oklch(0.206 0.021 254.9);
+  --foreground: oklch(0.962 0.009 247.9);
+  --card: oklch(0.253 0.025 253.7);
+  --card-foreground: oklch(0.962 0.009 247.9);
+  --popover: oklch(0.253 0.025 253.7);
+  --popover-foreground: oklch(0.962 0.009 247.9);
 
-  --primary: oklch(0.82 0.095 228);
-  --primary-foreground: oklch(0.25 0.05 255);
-  --secondary: oklch(0.42 0.06 255);
-  --secondary-foreground: oklch(0.97 0.008 250);
-  --muted: oklch(0.34 0.06 255);
-  --muted-foreground: oklch(0.83 0.03 250);
-  --accent: oklch(0.42 0.065 252);
-  --accent-foreground: oklch(0.97 0.008 250);
-  --destructive: oklch(0.84 0.1 22);
-  --destructive-foreground: oklch(0.25 0.05 255);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.82 0.095 228);
+  --primary: oklch(0.733 0.125 235.7);
+  --primary-foreground: oklch(0.195 0.026 247);
+  --secondary: oklch(0.297 0.028 252.9);
+  --secondary-foreground: oklch(0.962 0.009 247.9);
+  --muted: oklch(0.297 0.028 252.9);
+  --muted-foreground: oklch(0.72 0.027 252);
+  --accent: oklch(0.312 0.049 239.6);
+  --accent-foreground: oklch(0.962 0.009 247.9);
+  --destructive: oklch(0.701 0.19 21.2);
+  --destructive-foreground: oklch(0.195 0.026 247);
+  --border: oklch(0.317 0.032 254.3);
+  --input: oklch(0.317 0.032 254.3);
+  --ring: oklch(0.733 0.125 235.7);
 
-  --sale: oklch(0.85 0.14 152);
-  --sale-soft: oklch(0.32 0.05 170);
-  --sale-foreground: oklch(0.25 0.05 255);
-  --expense: oklch(0.84 0.1 22);
-  --expense-soft: oklch(0.32 0.05 10);
-  --expense-foreground: oklch(0.25 0.05 255);
-  --deni: oklch(0.86 0.12 80);
-  --deni-soft: oklch(0.33 0.045 70);
-  --deni-foreground: oklch(0.25 0.05 255);
-  --gold: oklch(0.82 0.14 80);
-  --gold-foreground: oklch(0.25 0.05 255);
+  --sale: oklch(0.749 0.16 156.6);
+  --sale-soft: oklch(0.301 0.042 168);
+  --sale-foreground: oklch(0.195 0.026 247);
+  --expense: oklch(0.72 0.18 21.2);
+  --expense-soft: oklch(0.277 0.043 5.9);
+  --expense-foreground: oklch(0.195 0.026 247);
+  --deni: oklch(0.817 0.14 80.1);
+  --deni-soft: oklch(0.312 0.037 82.7);
+  --deni-foreground: oklch(0.195 0.026 247);
+  --gold: oklch(0.867 0.147 85.2);
+  --gold-to: oklch(0.784 0.154 76);
+  --gold-foreground: oklch(0.296 0.056 83.9);
 
-  --hero-from: oklch(0.46 0.075 250);
-  --hero-to: oklch(0.37 0.065 258);
-  --hero-foreground: oklch(0.97 0.008 250);
-  --brand-from: oklch(0.84 0.09 226);
-  --brand-to: oklch(0.72 0.11 238);
-  --brand-foreground: oklch(0.25 0.05 255);
-  --tint: oklch(0.38 0.065 252);
-  --tint-to: oklch(0.34 0.062 255);
-  --glass-border: oklch(1 0 0 / 0.12);
-  --shadow-soft: 0 14px 34px -20px oklch(0.12 0.04 255 / 0.9);
-  --shadow-glow: 0 18px 40px -16px oklch(0.12 0.05 255 / 0.95);
-  --glow-1: oklch(0.42 0.08 248 / 0.8);
-  --glow-2: oklch(0.38 0.07 230 / 0.5);
+  --hero-shadow: 0 14px 28px rgb(0 0 0 / 0.35);
+  --brand-shadow: 0 10px 24px rgb(31 134 198 / 0.4);
+  --tint: oklch(0.312 0.049 239.6);
+  --tint-to: oklch(0.206 0.021 254.9 / 0);
+  --shadow-soft: 0 4px 14px rgb(0 0 0 / 0.3);
+  --nav-shadow: 0 -6px 30px rgb(0 0 0 / 0.35);
 
-  --chart-1: oklch(0.82 0.095 228);
-  --chart-2: oklch(0.85 0.14 152);
-  --chart-3: oklch(0.84 0.1 22);
-  --chart-4: oklch(0.82 0.14 80);
+  --bank-from: oklch(0.255 0.051 258.3);
+  --bank-to: oklch(0.177 0.032 258.7);
+  --bank-sheet: oklch(0.263 0.037 260);
+  --bank-ink: oklch(0.947 0.014 258.3);
+
+  --chart-1: oklch(0.733 0.125 235.7);
+  --chart-2: oklch(0.749 0.16 156.6);
+  --chart-3: oklch(0.72 0.18 21.2);
+  --chart-4: oklch(0.867 0.147 85.2);
   --chart-5: oklch(0.75 0.1 200);
 
-  --sidebar: oklch(0.24 0.05 255);
-  --sidebar-foreground: oklch(0.96 0.01 250);
-  --sidebar-primary: oklch(0.82 0.095 228);
-  --sidebar-primary-foreground: oklch(0.25 0.05 255);
-  --sidebar-accent: oklch(0.3 0.06 255);
-  --sidebar-accent-foreground: oklch(0.96 0.01 250);
+  --sidebar: oklch(0.177 0.032 258.7);
+  --sidebar-foreground: oklch(0.962 0.009 247.9);
+  --sidebar-primary: oklch(0.733 0.125 235.7);
+  --sidebar-primary-foreground: oklch(0.195 0.026 247);
+  --sidebar-accent: oklch(0.255 0.051 258.3);
+  --sidebar-accent-foreground: oklch(0.962 0.009 247.9);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.82 0.095 228);
+  --sidebar-ring: oklch(0.733 0.125 235.7);
 }
 
 /*
- * A light sheet inside dark mode, like the banking app's list panel. In
- * light mode it changes nothing. Contrast is tested like the two modes.
+ * Navy wallet screens (customers, reports). Text is white and glass tiles
+ * are see-through white; --card stands for the glass as it looks on navy.
  */
-.dark .surface-light {
-  --background: oklch(0.94 0.014 250);
-  --foreground: oklch(0.27 0.045 255);
-  --card: oklch(0.94 0.014 250);
-  --card-foreground: oklch(0.27 0.045 255);
-  --primary: oklch(0.5 0.12 240);
-  --primary-foreground: oklch(0.99 0.005 240);
-  --secondary: oklch(0.89 0.02 250);
-  --secondary-foreground: oklch(0.27 0.045 255);
-  --muted: oklch(0.91 0.016 250);
-  --muted-foreground: oklch(0.45 0.035 252);
-  --accent: oklch(0.89 0.03 235);
-  --accent-foreground: oklch(0.27 0.045 255);
-  --border: oklch(0.86 0.02 250);
-  --sale: oklch(0.47 0.12 152);
-  --sale-soft: oklch(0.89 0.05 152);
-  --expense: oklch(0.5 0.18 25);
-  --expense-soft: oklch(0.9 0.04 25);
-  --deni: oklch(0.49 0.11 60);
-  --deni-soft: oklch(0.9 0.05 80);
-  --sale-foreground: oklch(0.99 0.005 240);
-  --expense-foreground: oklch(0.99 0.005 240);
-  --deni-foreground: oklch(0.99 0.005 240);
-  --tint: oklch(0.97 0.012 240);
-  --tint-to: oklch(0.99 0.005 240);
-  --glass-border: oklch(1 0 0 / 0.6);
+.bank {
+  --background: oklch(0.348 0.08 256.8);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.472 0.088 257.1);
+  --card-foreground: oklch(1 0 0);
+  --primary: oklch(0.867 0.147 85.2);
+  --primary-foreground: oklch(0.296 0.056 83.9);
+  --secondary: oklch(1 0 0 / 0.14);
+  --secondary-foreground: oklch(1 0 0);
+  --muted: oklch(0.433 0.095 256.4);
+  --muted-foreground: oklch(0.87 0.03 256.4);
+  --accent: oklch(1 0 0 / 0.16);
+  --accent-foreground: oklch(1 0 0);
+  --border: oklch(1 0 0 / 0.12);
+  --sale: oklch(0.86 0.12 155);
+  --sale-soft: oklch(0.86 0.12 155 / 0.18);
+  --expense: oklch(0.84 0.1 18);
+  --expense-soft: oklch(0.84 0.1 18 / 0.18);
+  --deni: oklch(0.867 0.147 85.2);
+  --deni-soft: oklch(0.867 0.147 85.2 / 0.18);
+  --shadow-soft: none;
   color: var(--foreground);
 }
+.dark .bank {
+  --background: oklch(0.177 0.032 258.7);
+  --card: oklch(0.315 0.048 258.3);
+  --muted: oklch(0.255 0.051 258.3);
+}
 
-/* Soft surfaces from the references, built on the tokens above. */
+/* The light sheet of the wallet screens (dark slate in dark mode). */
+.bank-sheet {
+  --background: var(--bank-sheet);
+  --card: var(--bank-sheet);
+  --foreground: var(--bank-ink);
+  --card-foreground: var(--bank-ink);
+  --primary: oklch(0.48 0.12 244);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.916 0.016 257.2);
+  --secondary-foreground: var(--bank-ink);
+  --muted: oklch(0.916 0.016 257.2);
+  --muted-foreground: oklch(0.48 0.038 256.8);
+  --accent: oklch(0.9 0.03 240);
+  --accent-foreground: var(--bank-ink);
+  --border: oklch(0.26 0.046 259.1 / 0.1);
+  --sale: oklch(0.47 0.12 155);
+  --sale-soft: oklch(0.9 0.045 159);
+  --expense: oklch(0.5 0.19 23.4);
+  --expense-soft: oklch(0.92 0.03 17.6);
+  --deni: oklch(0.49 0.11 63.7);
+  --deni-soft: oklch(0.92 0.045 82);
+  --shadow-soft: none;
+  background-color: var(--bank-sheet);
+  color: var(--bank-ink);
+}
+.dark .bank-sheet {
+  --primary: oklch(0.733 0.125 235.7);
+  --primary-foreground: oklch(0.195 0.026 247);
+  --secondary: oklch(0.313 0.047 262.2);
+  --muted: oklch(0.313 0.047 262.2);
+  --muted-foreground: oklch(0.751 0.037 254.9);
+  --accent: oklch(0.313 0.047 262.2);
+  --border: oklch(1 0 0 / 0.08);
+  --sale: oklch(0.749 0.16 156.6);
+  --sale-soft: oklch(0.301 0.042 168);
+  --expense: oklch(0.72 0.18 21.2);
+  --expense-soft: oklch(0.277 0.043 5.9);
+  --deni: oklch(0.817 0.14 80.1);
+  --deni-soft: oklch(0.312 0.037 82.7);
+}
+
+/* Cards: white with a hairline border (the prototype's .jc and .card). */
 @utility glass {
-  background-color: color-mix(in oklch, var(--card) 88%, transparent);
-  border: 1px solid var(--glass-border);
+  background-color: var(--card);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
 }
 @utility sheet {
   background-color: var(--card);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--border);
+}
+/* Round buttons and the search bar float on a soft shadow (.bc, .search). */
+@utility float {
+  background-color: var(--card);
   box-shadow: var(--shadow-soft);
 }
 @utility hero {
-  background-image: linear-gradient(135deg, var(--hero-from) 30%, var(--hero-to));
+  background-image: linear-gradient(140deg, var(--hero-from), var(--hero-to));
   color: var(--hero-foreground);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--hero-shadow);
 }
 @utility brand {
   background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
   color: var(--brand-foreground);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--brand-shadow);
+}
+/* The "Apply Now" slide bar. */
+@utility slide {
+  background-image: linear-gradient(90deg, oklch(0.72 0.115 234), var(--brand-to));
+  color: var(--brand-foreground);
+  box-shadow: 0 10px 24px rgb(31 111 158 / 0.35);
 }
 @utility tint {
-  background-image: linear-gradient(135deg, var(--tint), var(--tint-to));
-  border: 1px solid var(--glass-border);
+  background-image: linear-gradient(180deg, var(--tint), var(--tint-to));
+}
+/* The corner "Apply ↗" strip on list cards. */
+@utility corner {
+  background-image: linear-gradient(90deg, transparent, var(--accent));
+}
+@utility gold {
+  background-image: linear-gradient(180deg, var(--gold), var(--gold-to));
+  color: var(--gold-foreground);
+}
+@utility bank-bg {
+  background-image: linear-gradient(170deg, var(--bank-from), var(--bank-to));
+}
+/* See-through tiles on navy. */
+@utility bank-glass {
+  background-color: rgb(255 255 255 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.13);
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer base {
@@ -295,10 +366,8 @@
 
   body {
     background-color: var(--color-background);
-    background-image:
-      radial-gradient(36rem 24rem at -10% -8%, var(--glow-1), transparent 70%),
-      radial-gradient(30rem 22rem at 115% 4%, var(--glow-2), transparent 70%);
-    background-repeat: no-repeat;
     color: var(--color-foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
   }
 }

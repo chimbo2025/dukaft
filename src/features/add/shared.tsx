@@ -100,7 +100,7 @@ export function CustomerPicker({
     return (
       <div className="mt-4">
         <p className="text-sm font-bold text-muted-foreground">{sw.customers.name}</p>
-        <div className="glass mt-1 flex items-center gap-3 rounded-full p-2 pr-3 ring-2 ring-primary">
+        <div className="sheet mt-1 flex items-center gap-3 rounded-[18px] p-2 pr-3 ring-2 ring-ring">
           <Initials name={selected.name} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-extrabold text-foreground">{selected.name}</p>
@@ -144,7 +144,7 @@ export function CustomerPicker({
                 <button
                   type="button"
                   onClick={() => onChange(c.id)}
-                  className="glass flex min-h-14 w-full items-center gap-3 rounded-full p-2 pr-4 text-left"
+                  className="sheet flex min-h-14 w-full items-center gap-3 rounded-[18px] p-2 pr-4 text-left"
                 >
                   <Initials name={c.name} className="h-10 w-10" />
                   <span className="min-w-0 flex-1 truncate text-base font-bold text-foreground">
@@ -174,7 +174,7 @@ export function CustomerPicker({
                       setAddError(customerErrorText[result.error]);
                     }
                   }}
-                  className="flex min-h-14 w-full items-center gap-2 rounded-full border-2 border-dashed border-primary px-5 text-left text-base font-extrabold text-primary"
+                  className="flex min-h-14 w-full items-center gap-2 rounded-[18px] border-2 border-dashed border-primary px-4 text-left text-base font-bold text-primary"
                 >
                   + {sw.customers.add}: “{trimmed}”
                 </button>

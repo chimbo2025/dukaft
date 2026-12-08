@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BarChart3, Home, List, Plus, Users } from "lucide-react";
 import { sw } from "@/i18n/sw";
+import { cn } from "@/lib/utils";
 
 const left = [
   { to: "/", label: sw.nav.home, icon: Home },
@@ -11,54 +12,61 @@ const right = [
   { to: "/reports", label: sw.nav.reports, icon: BarChart3 },
 ] as const;
 
-function NavItem({ to, label, icon: Icon }: (typeof left)[number] | (typeof right)[number]) {
+type Item = (typeof left)[number] | (typeof right)[number];
+
+function NavItem({ to, label, icon: Icon, bank }: Item & { bank: boolean }) {
   return (
     <Link
       to={to}
       activeOptions={{ exact: to === "/", includeSearch: false }}
-      activeProps={{ className: "text-primary", "aria-current": "page" }}
-      inactiveProps={{ className: "text-muted-foreground" }}
-      className="group flex min-h-16 min-w-0 flex-col items-center justify-center gap-0.5 text-[11px] font-bold tracking-tight"
+      activeProps={{
+        className: bank ? "font-bold text-white" : "font-bold text-primary",
+        "aria-current": "page",
+      }}
+      inactiveProps={{ className: bank ? "text-[#b9c9df]" : "text-muted-foreground" }}
+      className={cn(
+        "flex min-h-12 min-w-12 flex-col items-center justify-center gap-[3px]",
+        bank ? "text-[13px]" : "text-[11px]",
+      )}
     >
-      <Icon className="h-[22px] w-[22px]" aria-hidden />
+      {/* The wallet bar shows words only, as in the prototype. */}
+      {!bank && <Icon className="h-[18px] w-[18px]" aria-hidden />}
       {label}
-      {/* Small dot under the current screen, as in the banking reference. */}
-      <span
-        aria-hidden
-        className="h-1 w-1 rounded-full bg-current opacity-0 group-aria-[current=page]:opacity-100"
-      />
     </Link>
   );
 }
 
 /**
- * Floating glass bar with the add button raised in the middle, as in the
- * Job Finder references. The blur is light, for low-cost phones.
+ * Floating bar with the add button raised as a turned square in the middle
+ * (.nav and .fab). On the navy screens it is dark glass (.bank .nav).
  */
-export function BottomNav() {
+export function BottomNav({ bank = false }: { bank?: boolean }) {
   return (
     <nav
       aria-label={sw.appName}
-      className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-20 px-2.5 pb-[max(18px,env(safe-area-inset-bottom))]"
     >
-      <div className="glass mx-auto grid max-w-md grid-cols-5 items-end rounded-[1.75rem] px-1 backdrop-blur-md">
+      <div
+        className={cn(
+          "mx-auto flex h-[72px] max-w-md items-center justify-around rounded-[28px]",
+          bank
+            ? "border border-white/10 bg-[rgb(10_20_36/0.82)] backdrop-blur-md"
+            : "bg-card shadow-[var(--nav-shadow)]",
+        )}
+      >
         {left.map((item) => (
-          <NavItem key={item.to} {...item} />
+          <NavItem key={item.to} {...item} bank={bank} />
         ))}
-        <div className="flex justify-center">
-          <Link
-            to="/add"
-            search={{}}
-            aria-label={sw.nav.add}
-            className="-mt-9 mb-3 grid h-[4.5rem] w-[4.5rem] place-items-center active:scale-95"
-          >
-            <span className="brand grid h-14 w-14 rotate-45 place-items-center rounded-[1.15rem] ring-[6px] ring-background/80">
-              <Plus className="h-7 w-7 -rotate-45" strokeWidth={2.5} aria-hidden />
-            </span>
-          </Link>
-        </div>
+        <Link
+          to="/add"
+          search={{}}
+          aria-label={sw.nav.add}
+          className="brand grid h-[62px] w-[62px] -translate-y-3.5 rotate-45 place-items-center rounded-[22px] active:scale-95"
+        >
+          <Plus className="h-6 w-6 -rotate-45" strokeWidth={2.2} aria-hidden />
+        </Link>
         {right.map((item) => (
-          <NavItem key={item.to} {...item} />
+          <NavItem key={item.to} {...item} bank={bank} />
         ))}
       </div>
     </nav>

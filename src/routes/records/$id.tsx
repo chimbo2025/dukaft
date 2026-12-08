@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { EmptyState, Page, PageHeader } from "@/components/layout";
+import { DetailHeader, DetailSheet, EmptyState, Page, PageHeader } from "@/components/layout";
+import { describeRecord } from "@/features/records/describe";
 import { RecordActions } from "@/features/records/RecordActions";
-import { RecordDetails } from "@/features/records/RecordDetails";
+import { RecordBadge, RecordDetails } from "@/features/records/RecordDetails";
 import { sw } from "@/i18n/sw";
 import { useCustomerMap, useLedger } from "@/store/ledger";
 
@@ -16,19 +17,24 @@ function RecordScreen() {
   const customers = useCustomerMap();
   const record = records.find((r) => r.id === id);
 
-  return (
-    <Page>
-      <PageHeader title={sw.records.detail} back />
-      <div className="mt-5">
-        {record ? (
-          <>
-            <RecordDetails record={record} customers={customers} />
-            <RecordActions record={record} />
-          </>
-        ) : (
+  if (!record) {
+    return (
+      <Page>
+        <PageHeader title={sw.records.detail} back />
+        <div className="mt-5">
           <EmptyState>{sw.records.notFound}</EmptyState>
-        )}
-      </div>
-    </Page>
+        </div>
+      </Page>
+    );
+  }
+  const tone = describeRecord(record, customers).tone;
+  return (
+    <div className="pb-2">
+      <DetailHeader title={sw.records.detail} />
+      <DetailSheet badge={<RecordBadge record={record} tone={tone} />}>
+        <RecordDetails record={record} customers={customers} />
+        <RecordActions record={record} />
+      </DetailSheet>
+    </div>
   );
 }

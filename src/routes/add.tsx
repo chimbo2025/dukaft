@@ -146,7 +146,7 @@ function AddScreen() {
                 <span className="relative flex items-start justify-between gap-2">
                   <span
                     className={cn(
-                      "grid h-12 w-12 place-items-center rounded-full",
+                      "grid h-12 w-12 place-items-center rounded-[14px]",
                       featured ? "bg-white/95 text-hero" : tone,
                     )}
                   >

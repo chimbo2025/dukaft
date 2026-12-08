@@ -4,64 +4,74 @@ For the mobile app and the web dashboard. Both live in this repository and share
 
 ## Base
 
-| Concern       | Standard                                                                                                       |
-| ------------- | -------------------------------------------------------------------------------------------------------------- |
-| Components    | shadcn/ui from `src/components/ui`, built on Radix                                                             |
-| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`                                                      |
-| Icons         | Lucide                                                                                                         |
-| Font          | Poppins (400–700) with a system fallback; `font-bold` is medium and `font-extrabold` semibold, for a calm look |
-| Forms         | Plain React state; rules checked in `src/domain/validation.ts`, so screens and tests share them                |
-| Accessibility | WCAG 2.2 level AA                                                                                              |
+| Concern       | Standard                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Components    | shadcn/ui from `src/components/ui`, built on Radix                                              |
+| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`                                       |
+| Icons         | Lucide                                                                                          |
+| Font          | Plus Jakarta Sans (400–800) with a system fallback; body text 15 px, as in the prototype        |
+| Forms         | Plain React state; rules checked in `src/domain/validation.ts`, so screens and tests share them |
+| Accessibility | WCAG 2.2 level AA                                                                               |
 
 Use an existing component before writing a new one. Remove kit components that are still unused after the pilot.
 
 ## Visual direction
 
-Reference images are in `design/` (kept local, see [Reference images](#reference-images)). They set the style, not the content: screens follow our own records and flows.
+The look copies **`Mobile App Prototype.html`** (kept local, like the images in `design/`). It sets the style, not the content: screens follow our own records and flows. Comments in the code name the prototype's classes (`.jc`, `.remind`, `.dsheet` …) so the two can be compared.
 
-| Image                                            | Use it for                                   |
-| ------------------------------------------------ | -------------------------------------------- |
-| `Creative & Modern UI design of Banking app.jpg` | Overall look; dark mode                      |
-| The five "Job Finder" images                     | Light mode, cards, chips, search, bottom bar |
-| `a79a692d...jpg` (spacing cheat sheet)           | Grid and spacing                             |
+| Prototype screen         | Our screen                                        |
+| ------------------------ | ------------------------------------------------- |
+| Job Finder home          | Home: shop pill, bell, reminder panel, cards row  |
+| Jobs list                | Records: search, chips, filter sheet              |
+| Job detail               | Record and customer pages: sheet, tabs, slide bar |
+| Profile                  | Settings                                          |
+| Wallet home (navy)       | Customers and debts, with gold **Lipa**           |
+| Wallet statistics (navy) | Reports                                           |
+
+The older images in `design/` are the background the prototype was drawn from.
 
 ### Look
 
-- Soft, layered cards with large rounded corners, gentle shadows and a light frosted feel.
-- A strong header area for the day's key figure, like the banking app's balance card.
-- Lists as rows: icon or initials, name, small detail line, amount on the right, direction arrow.
-- Pill-shaped filter chips; the selected one filled with the brand colour.
-- One highlighted action per row where needed, like "Pay Now", which becomes **Lipa** (repay) on debts.
-- Bottom bar with a raised central button, which is our **add entry** button.
+- Frost white page, white cards with a hairline border and 24 px corners; night slate in dark mode.
+- One sky-blue "hot" card per row of cards; the reminder panel fades from light blue.
+- Lists as rows: square icon tile or initials, name, small detail line, amount on the right with an arrow.
+- Pill chips; the selected one filled blue with a soft glow.
+- The main action is the "Apply Now" slide: a blue bar with the label in a white pill and `›››››`.
+- Bottom bar floats with a raised, turned-square add button. On the navy screens it is dark glass with words only.
+- Detail screens hide the bottom bar, as the prototype does.
 
 ### Surfaces
 
 Utilities in `src/styles.css`, built on the colour tokens:
 
-| Class                     | Use                                                                        |
-| ------------------------- | -------------------------------------------------------------------------- |
-| `glass`                   | Cards: translucent card colour, thin light border, soft shadow             |
-| `hero`                    | The one highlight card per screen: sky gradient (light), navy glass (dark) |
-| `brand`                   | The add button and avatars: brand gradient with a glow                     |
-| `tint`                    | Panels such as drawer cash, like the references' reminder card             |
-| `sheet` + `surface-light` | Lists: a light sheet in both modes, as in the banking app                  |
-
-The bottom bar floats, with light blur only there. The add button is a rounded diamond.
+| Class              | Use                                                                 |
+| ------------------ | ------------------------------------------------------------------- |
+| `sheet`            | Cards and lists: card colour with a hairline border                 |
+| `glass`            | The same with the soft shadow                                       |
+| `float`            | Round buttons and the search bar: card colour and soft shadow       |
+| `hero`             | The one "hot" card: sky gradient                                    |
+| `brand`            | The add button                                                      |
+| `slide`            | The main action bar                                                 |
+| `tint`             | The reminder panel                                                  |
+| `corner`           | The "Fungua ↗" corner on list cards                                 |
+| `gold`             | **Lipa** and other highlighted actions                              |
+| `bank` + `bank-bg` | Navy wallet screens; set by the app shell for customers and reports |
+| `bank-glass`       | See-through tiles on navy                                           |
+| `bank-sheet`       | The light sheet on navy (dark slate in dark mode)                   |
 
 ### Light and dark mode
 
 Both modes are required, follow the phone's setting by default, and can be switched in settings.
 
-| Token role       | Light (Job Finder)          | Dark (Banking app)                 |
-| ---------------- | --------------------------- | ---------------------------------- |
-| Page background  | Near-white with a cool tint | Deep navy                          |
-| Card             | White                       | Lighter navy, slightly translucent |
-| Primary (brand)  | Sky blue                    | Sky blue, lightened                |
-| Highlight action | Gold                        | Gold                               |
-| Main text        | Dark navy                   | Near-white                         |
-| Secondary text   | Mid grey-blue               | Light grey-blue                    |
+| Token role      | Light                             | Dark                  | Wallet screens      |
+| --------------- | --------------------------------- | --------------------- | ------------------- |
+| Page background | Frost white `#f6f8fb`             | Night slate `#111821` | Navy gradient       |
+| Card            | White                             | Slate `#1a232e`       | White glass         |
+| Primary         | Sky blue, a shade darker          | Sky blue `#4cb4ec`    | Gold                |
+| Main text       | Ink `#141a22`                     | Near-white            | White               |
+| Secondary text  | Grey, darker than the prototype's | Grey-blue             | Soft blue `#cdd9ea` |
 
-Exact values are set in task 1 of the [mobile pilot](02-mobile-pilot.md) and must pass the contrast rules below in **both** modes.
+The wallet screens' few fixed colours (soft blue text, income green, spent pink) are typed into those two screens as in the prototype.
 
 ### Money colours
 
@@ -75,10 +85,12 @@ Brand blue is for navigation and actions. Money keeps its own meaning in both mo
 | Reference shows           | We do instead                                       | Why                                     |
 | ------------------------- | --------------------------------------------------- | --------------------------------------- |
 | Pale grey text on white   | Secondary text at least 4.5:1                       | Phones are used in bright shop light    |
+| Sky blue text and chips   | A shade darker blue, at least 4.5:1                 | Same                                    |
+| Sky-blue "hot" card       | Kept, with large bold text only (3:1)               | The user asked for this look            |
 | White text on gold button | Dark text on gold                                   | White on gold is unreadable             |
 | Strong background blur    | Light blur on headers only, or a flat fill fallback | Blur is slow on low-cost Android phones |
 | Customer photos           | Initials in a coloured circle                       | We don't collect photos                 |
-| Small 11–12 px labels     | At least 14 px; amounts larger                      | Readability for all ages                |
+| Small 11–12 px labels     | Kept for secondary labels; names and amounts larger | The user asked for the prototype's look |
 | English, `$` and `₹`      | Swahili text, `TSh 12,500`                          | Our users                               |
 
 ## Visual rules

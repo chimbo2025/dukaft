@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // Checks that every text/background pair in src/styles.css meets WCAG AA
-// (4.5:1) in both light and dark mode. See docs/08-design-standards.md.
+// (4.5:1) in light and dark mode and on the navy wallet screens. See docs/08-design-standards.md.
 
 const css = readFileSync(new URL("./styles.css", import.meta.url), "utf8");
 
@@ -15,6 +15,12 @@ function tokens(selector: string): Map<string, string> {
     map.set(name!, value!.trim());
   }
   return map;
+}
+
+/** Follows `var(--name)` to the value it stands for. */
+function resolve(theme: Map<string, string>, value: string): string {
+  const ref = /^var\(--([\w-]+)\)$/.exec(value);
+  return ref ? resolve(theme, theme.get(ref[1]!)!) : value;
 }
 
 /** Relative luminance of an opaque `oklch(L C H)` colour, after clamping to sRGB. */
@@ -64,8 +70,7 @@ const pairs: [text: string, background: string][] = [
   ["deni", "deni-soft"],
   ["deni-foreground", "deni"],
   ["gold-foreground", "gold"],
-  ["hero-foreground", "hero-from"],
-  ["brand-foreground", "brand-from"],
+  ["brand-foreground", "brand-to"],
   ["foreground", "tint"],
   ["muted-foreground", "tint"],
   ["primary", "tint"],
@@ -73,17 +78,72 @@ const pairs: [text: string, background: string][] = [
   ["sidebar-primary-foreground", "sidebar-primary"],
 ];
 
+// Text on the navy wallet screens: white and soft blue on navy and on glass.
+const bankPairs: [text: string, background: string][] = [
+  ["foreground", "background"],
+  ["foreground", "card"],
+  ["muted-foreground", "background"],
+  ["muted-foreground", "card"],
+  ["muted-foreground", "muted"],
+  ["primary-foreground", "primary"],
+  ["sale", "background"],
+  ["expense", "background"],
+  ["deni", "background"],
+  ["gold-foreground", "gold"],
+];
+
+// The light sheet on those screens.
+const sheetPairs: [text: string, background: string][] = [
+  ["foreground", "card"],
+  ["muted-foreground", "card"],
+  ["muted-foreground", "muted"],
+  ["primary", "card"],
+  ["primary-foreground", "primary"],
+  ["secondary-foreground", "secondary"],
+  ["accent-foreground", "accent"],
+  ["sale", "card"],
+  ["sale", "sale-soft"],
+  ["expense", "card"],
+  ["expense", "expense-soft"],
+  ["deni", "card"],
+  ["deni", "deni-soft"],
+  ["gold-foreground", "gold"],
+];
+
 const light = tokens(":root");
 const dark = new Map([...light, ...tokens(".dark")]);
-const darkSheet = new Map([...dark, ...tokens(".dark .surface-light")]);
+const bankLight = new Map([...light, ...tokens(".bank")]);
+const bankDark = new Map([...dark, ...tokens(".bank"), ...tokens(".dark .bank")]);
+const sheetLight = new Map([...light, ...tokens(".bank-sheet")]);
+const sheetDark = new Map([...dark, ...tokens(".bank-sheet"), ...tokens(".dark .bank-sheet")]);
 
+function check(theme: Map<string, string>, text: string, background: string) {
+  return contrast(resolve(theme, theme.get(text)!), resolve(theme, theme.get(background)!));
+}
+
+describe.each([
+  ["light", light, pairs],
+  ["dark", dark, pairs],
+  ["light wallet", bankLight, bankPairs],
+  ["dark wallet", bankDark, bankPairs],
+  ["light wallet sheet", sheetLight, sheetPairs],
+  ["dark wallet sheet", sheetDark, sheetPairs],
+] as const)("%s contrast", (_mode, theme, list) => {
+  it.each(list)("%s on %s is at least 4.5:1", (text, background) => {
+    expect(check(theme, text, background)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// The sky-blue "hot" card copies the prototype's colours, which only reach the
+// 3:1 that WCAG allows for large or bold text. Keep its text large and bold.
 describe.each([
   ["light", light],
   ["dark", dark],
-  ["dark-mode light sheet", darkSheet],
-])("%s mode contrast", (_mode, theme) => {
-  it.each(pairs)("%s on %s is at least 4.5:1", (text, background) => {
-    const ratio = contrast(theme.get(text)!, theme.get(background)!);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+] as const)("%s hero card", (_mode, theme) => {
+  it("large text on the light end is at least 3:1", () => {
+    expect(check(theme, "hero-foreground", "hero-from")).toBeGreaterThanOrEqual(3);
+  });
+  it("large text on the dark end is at least 3:1", () => {
+    expect(check(theme, "hero-foreground", "hero-to")).toBeGreaterThanOrEqual(3);
   });
 });

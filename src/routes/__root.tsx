@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -19,6 +20,12 @@ import { sw } from "@/i18n/sw";
 import { BottomNav } from "@/components/BottomNav";
 import { themeBootScript } from "@/lib/theme";
 import { registerServiceWorker } from "@/pwa/register";
+import { cn } from "@/lib/utils";
+
+/** Screens drawn in the navy wallet style of the prototype. */
+const BANK_PAGES = new Set(["/customers", "/reports"]);
+/** Detail screens hide the bottom bar, as the prototype does. */
+const DETAIL_PAGE = /^\/(records|customers)\/[^/]+/;
 
 function NotFoundComponent() {
   return (
@@ -81,7 +88,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#006aa5" },
+      { name: "theme-color", content: "#f6f8fb" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: sw.appName },
@@ -103,7 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "manifest", href: "/manifest.webmanifest" },
@@ -134,6 +141,9 @@ function RootShell({ children }: { children: ReactNode }) {
 /** Waits for the phone's data, asks for shop details once, then shows the app. */
 function AppShell() {
   const { status, shop } = useLedger();
+  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") || "/" });
+  const bank = BANK_PAGES.has(pathname);
+  const detail = DETAIL_PAGE.test(pathname);
   if (status === "loading") {
     return (
       <div className="grid min-h-screen place-items-center bg-background" aria-busy="true">
@@ -157,13 +167,13 @@ function AppShell() {
   }
   if (!shop) return <SetupScreen restore={<RestoreButton />} />;
   return (
-    <>
-      <div className="mx-auto min-h-screen w-full max-w-md pb-32">
+    <div className={cn("min-h-screen", bank && "bank bank-bg text-foreground")}>
+      <div className={cn("mx-auto min-h-screen w-full max-w-md", detail ? "pb-8" : "pb-32")}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </div>
-      <BottomNav />
-    </>
+      {!detail && <BottomNav bank={bank} />}
+    </div>
   );
 }
 

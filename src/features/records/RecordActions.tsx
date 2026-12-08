@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { inputClass } from "@/components/form";
+import { slideBarClass, slidePillClass } from "@/components/layout";
 import type { LedgerRecord } from "@/domain/records";
 import { formatDate, formatTime, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
@@ -24,8 +25,8 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
   return (
     <div className="mt-4 space-y-3">
       {!active && (
-        <div className="tint rounded-3xl p-4 text-foreground">
-          <p className="text-base font-extrabold">{sw.records.voided}</p>
+        <div className="rounded-[18px] bg-expense-soft p-4 text-foreground">
+          <p className="text-base font-bold text-expense">{sw.records.voided}</p>
           <p className="mt-1 text-sm">
             {sw.records.voidedAt}: {formatDate(record.voidedAt!.slice(0, 10))}{" "}
             {formatTime(record.voidedAt!)}
@@ -42,31 +43,18 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
         <Link
           to="/records/$id"
           params={{ id: replacement.id }}
-          className="glass flex min-h-14 items-center justify-between rounded-full px-5 text-base font-extrabold text-primary"
+          className="flex min-h-[52px] items-center justify-between rounded-[18px] border border-border px-4 text-[14.5px] font-bold text-primary"
         >
-          {sw.records.replacedBy} →
+          {sw.records.replacedBy} ↗
         </Link>
       )}
       {record.replacesId !== undefined && (
         <Link
           to="/records/$id"
           params={{ id: record.replacesId }}
-          className="glass flex min-h-14 items-center justify-between rounded-full px-5 text-base font-extrabold text-primary"
+          className="flex min-h-[52px] items-center justify-between rounded-[18px] border border-border px-4 text-[14.5px] font-bold text-primary"
         >
-          {sw.records.replaces} →
-        </Link>
-      )}
-
-      {active && !isClosing && (
-        <Link
-          to="/add"
-          search={{ replaces: record.id }}
-          className="brand flex min-h-16 items-center justify-between gap-3 rounded-full p-1.5 pr-5 active:scale-[0.99]"
-        >
-          <span className="flex min-h-[3.25rem] items-center rounded-full bg-white/95 px-6 text-base font-extrabold text-hero shadow-sm">
-            {sw.records.correct}
-          </span>
-          <span className="min-w-0 truncate text-sm font-bold">{sw.records.correctHint}</span>
+          {sw.records.replaces} ↗
         </Link>
       )}
 
@@ -94,7 +82,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
             trigger={
               <button
                 type="button"
-                className="min-h-14 w-full rounded-full border-2 border-expense bg-card px-5 text-base font-extrabold text-expense"
+                className="min-h-[52px] w-full rounded-[18px] bg-expense-soft px-5 text-[15px] font-bold text-expense"
               >
                 {isClosing ? sw.closing.reopen : sw.records.void}
               </button>
@@ -118,6 +106,21 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
             )}
           </ConfirmDialog>
         </>
+      )}
+      {active && !isClosing && (
+        <div className={slideBarClass}>
+          <Link
+            to="/add"
+            search={{ replaces: record.id }}
+            title={sw.records.correctHint}
+            className={slidePillClass}
+          >
+            {sw.records.correct}
+          </Link>
+          <span aria-hidden className="ml-auto font-bold tracking-[2px] text-white/75">
+            ›››››
+          </span>
+        </div>
       )}
     </div>
   );

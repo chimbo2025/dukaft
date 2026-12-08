@@ -1,15 +1,23 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Pencil, Phone } from "lucide-react";
+import { BookOpen, Pencil, Phone, ShoppingBag } from "lucide-react";
+import { Segmented } from "@/components/form";
 import {
+  BoxPair,
+  boxClass,
+  DetailHeader,
+  DetailSheet,
   EmptyState,
   headerButtonClass,
   InfoStrip,
   Initials,
   Page,
   PageHeader,
+  Pill,
   SectionTitle,
   Sheet,
+  slideBarClass,
+  slidePillClass,
 } from "@/components/layout";
 import { RecordCard } from "@/components/RecordCard";
 import { customerBalance } from "@/domain/ledger";
@@ -29,6 +37,7 @@ function CustomerScreen() {
   const { id } = Route.useParams();
   const { customers, records } = useLedger();
   const [editing, setEditing] = useState(false);
+  const [tab, setTab] = useState<"history" | "more">("history");
   const customer = customers.find((c) => c.id === id);
 
   const history = useMemo(
@@ -60,107 +69,124 @@ function CustomerScreen() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={customer.name}
-        back
+    <div className="pb-2">
+      <DetailHeader
+        title={sw.customers.title}
         action={
           <button
             type="button"
-            onClick={() => setEditing((v) => !v)}
+            onClick={() => {
+              setEditing((v) => !v);
+              setTab("more");
+            }}
             aria-expanded={editing}
             aria-label={sw.customers.edit}
             className={headerButtonClass}
           >
-            <Pencil className="h-5 w-5" aria-hidden />
+            <Pencil className="h-[18px] w-[18px]" aria-hidden />
           </button>
         }
       />
 
-      {editing && (
-        <div className="mt-4">
-          <CustomerForm customer={customer} onSaved={() => setEditing(false)} />
-        </div>
-      )}
-
-      {/* Detail sheet with the avatar overlapping its top, as in the references. */}
-      <section className="glass relative mt-14 rounded-[2rem] px-5 pb-5 pt-14 text-center">
-        <Initials
-          name={customer.name}
-          className="brand absolute -top-11 left-1/2 h-[5.5rem] w-[5.5rem] -translate-x-1/2 text-2xl text-[color:var(--brand-foreground)] ring-[6px] ring-background"
-        />
-        <p className="text-sm text-muted-foreground">{sw.customers.balance}</p>
-        <p
-          className={`text-[2rem] font-extrabold leading-tight tabular-nums tracking-tight ${balance > 0 ? "text-deni" : "text-foreground"}`}
-        >
-          {formatTsh(Math.max(balance, 0))}
+      <DetailSheet badge={<Initials name={customer.name} className="h-full w-full text-2xl" />}>
+        <h2 className="text-center text-xl font-bold">{customer.name}</h2>
+        <p className="mb-3 mt-0.5 text-center text-sm text-muted-foreground">
+          {sw.customers.balance}:{" "}
+          <b className={balance > 0 ? "text-deni" : "text-foreground"}>
+            {formatTsh(Math.max(balance, 0))}
+          </b>
+          {balance < 0 && <> · {sw.customers.credit(-balance)}</>}
         </p>
-        {balance < 0 && <p className="mt-1 text-sm font-bold">{sw.customers.credit(-balance)}</p>}
-
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          <span
-            className={`rounded-full px-3 py-1.5 text-sm font-bold ${balance > 0 ? "bg-deni-soft text-deni" : "bg-sale-soft text-sale"}`}
-          >
+        <div className="flex flex-wrap justify-center gap-2">
+          <Pill className={balance > 0 ? "bg-deni-soft text-deni" : "bg-sale-soft text-sale"}>
             {balance > 0 ? sw.customers.owes : sw.customers.clear}
-          </span>
+          </Pill>
           {customer.phone && (
             <a
               href={`tel:${customer.phone}`}
-              className="flex min-h-9 items-center gap-1.5 rounded-full bg-secondary px-3 text-sm font-bold text-secondary-foreground"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted px-3 py-1.5 text-xs font-medium text-foreground"
             >
-              <Phone className="h-3.5 w-3.5" aria-hidden />
+              <Phone className="h-3 w-3" aria-hidden />
               {customer.phone}
             </a>
           )}
+          <Pill>
+            {sw.customers.entries} {history.length}
+          </Pill>
         </div>
 
-        <div className="mt-4">
-          <InfoStrip
-            items={[
-              { label: sw.customers.totalCredit, value: formatTsh(totals.credit) },
-              { label: sw.customers.totalRepaid, value: formatTsh(totals.repaid) },
-              { label: sw.customers.entries, value: history.length },
+        <div className="my-4">
+          <Segmented<"history" | "more">
+            label={customer.name}
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: "history", label: sw.customers.history },
+              { value: "more", label: sw.customers.actions },
             ]}
           />
         </div>
-      </section>
 
-      {balance > 0 && (
-        <Link
-          to="/add"
-          search={{ type: "repayment", customer: id }}
-          className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-gold text-base font-extrabold text-gold-foreground shadow-[var(--shadow-soft)] active:scale-[0.99]"
-        >
-          {sw.customers.recordRepayment}
-        </Link>
-      )}
-      <div className="mt-3 grid grid-cols-2 gap-3">
-        <Link
-          to="/add"
-          search={{ type: "sale", customer: id, credit: true }}
-          className="glass flex min-h-14 items-center justify-center rounded-full px-3 text-center text-sm font-extrabold text-foreground"
-        >
-          {sw.customers.creditSale}
-        </Link>
-        <Link
-          to="/add"
-          search={{ type: "openingDebt", customer: id }}
-          className="glass flex min-h-14 items-center justify-center rounded-full px-3 text-center text-sm font-extrabold text-foreground"
-        >
-          {sw.customers.addOpeningDebt}
-        </Link>
-      </div>
+        <InfoStrip
+          items={[
+            { label: sw.customers.totalCredit, value: formatTsh(totals.credit) },
+            { label: sw.customers.totalRepaid, value: formatTsh(totals.repaid) },
+            { label: sw.customers.entries, value: history.length },
+          ]}
+        />
 
-      <SectionTitle>{sw.customers.history}</SectionTitle>
-      {history.length === 0 ? (
-        <EmptyState>{sw.common.nothingFound}</EmptyState>
-      ) : (
-        <Sheet>
-          {history.map((r) => (
-            <RecordCard key={r.id} record={r} variant="row" />
-          ))}
-        </Sheet>
-      )}
-    </Page>
+        {tab === "history" ? (
+          <>
+            <SectionTitle>{sw.customers.history}</SectionTitle>
+            {history.length === 0 ? (
+              <EmptyState>{sw.common.nothingFound}</EmptyState>
+            ) : (
+              <Sheet>
+                {history.map((r) => (
+                  <RecordCard key={r.id} record={r} variant="row" />
+                ))}
+              </Sheet>
+            )}
+          </>
+        ) : (
+          <>
+            <SectionTitle>{sw.customers.actions}</SectionTitle>
+            <BoxPair>
+              <Link
+                to="/add"
+                search={{ type: "sale", customer: id, credit: true }}
+                className={boxClass}
+              >
+                <ShoppingBag className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
+                {sw.add.sale}
+                <b>{sw.customers.creditSale}</b>
+              </Link>
+              <Link to="/add" search={{ type: "openingDebt", customer: id }} className={boxClass}>
+                <BookOpen className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
+                {sw.customers.amountHeading}
+                <b>{sw.customers.addOpeningDebt}</b>
+              </Link>
+            </BoxPair>
+            {editing && (
+              <>
+                <SectionTitle>{sw.customers.edit}</SectionTitle>
+                <CustomerForm customer={customer} onSaved={() => setEditing(false)} />
+              </>
+            )}
+          </>
+        )}
+
+        {balance > 0 && (
+          <div className={slideBarClass}>
+            <Link to="/add" search={{ type: "repayment", customer: id }} className={slidePillClass}>
+              {sw.customers.recordRepayment}
+            </Link>
+            <span aria-hidden className="ml-auto font-bold tracking-[2px] text-white/75">
+              ›››››
+            </span>
+          </div>
+        )}
+      </DetailSheet>
+    </div>
   );
 }
