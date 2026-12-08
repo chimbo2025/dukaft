@@ -3,7 +3,15 @@ import { HardDrive, Info, Moon } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Field, PrimaryButton, Segmented, TextInput } from "@/components/form";
-import { Card, IconTile, Initials, Page, SectionTitle, Sheet } from "@/components/layout";
+import {
+  Card,
+  IconTile,
+  Initials,
+  Page,
+  PageHeader,
+  SectionTitle,
+  Sheet,
+} from "@/components/layout";
 import { formatTsh } from "@/domain/money";
 import { BackupActions } from "@/features/backup/BackupActions";
 import { RestoreButton } from "@/features/backup/RestoreButton";
@@ -50,8 +58,9 @@ function Settings() {
 
   return (
     <Page>
+      <PageHeader title={sw.settings.title} back />
       {/* Profile: big avatar, name, place (.prof). */}
-      <div className="pt-2.5 text-center">
+      <div className="pt-1 text-center">
         <Initials name={shop.name} className="mx-auto mb-2.5 h-[86px] w-[86px] text-[28px]" />
         <h1 className="text-[22px] font-bold text-foreground">{shop.name}</h1>
         <p className="text-[13.5px] text-muted-foreground">

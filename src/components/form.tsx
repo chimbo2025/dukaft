@@ -146,11 +146,7 @@ export function Chips<T extends string>({
   label: string;
 }) {
   return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="no-scrollbar -mx-[18px] flex gap-2 overflow-x-auto px-[18px] pb-1"
-    >
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <button
           key={o.value}

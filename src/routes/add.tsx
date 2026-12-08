@@ -1,13 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import {
-  ArrowLeftRight,
-  ArrowUpRight,
-  Home,
-  Receipt,
-  ShoppingCart,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowLeftRight, Home, Receipt, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { EmptyState, Page, PageHeader } from "@/components/layout";
 import type { LedgerRecord } from "@/domain/records";
 import {
@@ -124,7 +116,7 @@ function AddScreen() {
     return (
       <Page>
         <PageHeader title={sw.add.title} subtitle={sw.add.subtitle} />
-        <div className="mt-6 grid grid-cols-2 gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-3">
           {tiles.map(({ type: t, label, hint, icon: Icon, tone }, i) => {
             const featured = i === 0;
             return (
@@ -133,17 +125,11 @@ function AddScreen() {
                 to="/add"
                 search={{ type: t }}
                 className={cn(
-                  "relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[1.75rem] p-4 active:scale-[0.99]",
-                  featured ? "hero col-span-2 min-h-40" : "glass",
+                  "flex min-w-0 flex-col justify-between gap-3 rounded-3xl p-4 active:scale-[0.99]",
+                  featured ? "hero col-span-2" : "sheet",
                 )}
               >
-                {featured && (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10"
-                  />
-                )}
-                <span className="relative flex items-start justify-between gap-2">
+                <span className="flex items-start justify-between gap-2">
                   <span
                     className={cn(
                       "grid h-12 w-12 place-items-center rounded-[14px]",
@@ -152,23 +138,9 @@ function AddScreen() {
                   >
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "grid h-9 w-9 shrink-0 place-items-center rounded-full",
-                      featured ? "bg-white/95 text-hero" : "bg-accent text-primary",
-                    )}
-                  >
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
                 </span>
-                <span className="relative min-w-0">
-                  <span
-                    className={cn(
-                      "mt-3 block text-base font-extrabold",
-                      !featured && "text-foreground",
-                    )}
-                  >
+                <span className="min-w-0">
+                  <span className={cn("block text-base font-bold", !featured && "text-foreground")}>
                     {label}
                   </span>
                   <span className={cn("block text-sm", featured ? "" : "text-muted-foreground")}>

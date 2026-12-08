@@ -24,8 +24,8 @@ import { cn } from "@/lib/utils";
 
 /** Screens drawn in the navy wallet style of the prototype. */
 const BANK_PAGES = new Set(["/customers", "/reports"]);
-/** Detail screens hide the bottom bar, as the prototype does. */
-const DETAIL_PAGE = /^\/(records|customers)\/[^/]+/;
+/** The bottom bar shows only on the main tabs and the "add" picker. */
+const TAB_PAGES = new Set(["/", "/records", "/customers", "/reports", "/add"]);
 
 function NotFoundComponent() {
   return (
@@ -141,9 +141,16 @@ function RootShell({ children }: { children: ReactNode }) {
 /** Waits for the phone's data, asks for shop details once, then shows the app. */
 function AppShell() {
   const { status, shop } = useLedger();
-  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") || "/" });
+  const { pathname, hasType } = useRouterState({
+    select: (s) => ({
+      pathname: s.location.pathname.replace(/\/$/, "") || "/",
+      hasType:
+        "type" in (s.location.search as object) || "replaces" in (s.location.search as object),
+    }),
+    structuralSharing: true,
+  });
   const bank = BANK_PAGES.has(pathname);
-  const detail = DETAIL_PAGE.test(pathname);
+  const withNav = TAB_PAGES.has(pathname) && !(pathname === "/add" && hasType);
   if (status === "loading") {
     return (
       <div className="grid min-h-screen place-items-center bg-background" aria-busy="true">
@@ -168,11 +175,11 @@ function AppShell() {
   if (!shop) return <SetupScreen restore={<RestoreButton />} />;
   return (
     <div className={cn("min-h-screen", bank && "bank bank-bg text-foreground")}>
-      <div className={cn("mx-auto min-h-screen w-full max-w-md", detail ? "pb-8" : "pb-32")}>
+      <div className={cn("mx-auto min-h-screen w-full max-w-md", withNav ? "pb-32" : "pb-8")}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
       </div>
-      {!detail && <BottomNav bank={bank} />}
+      {withNav && <BottomNav bank={bank} />}
     </div>
   );
 }

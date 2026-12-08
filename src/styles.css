@@ -336,10 +336,6 @@
 @utility tint {
   background-image: linear-gradient(180deg, var(--tint), var(--tint-to));
 }
-/* The corner "Apply ↗" strip on list cards. */
-@utility corner {
-  background-image: linear-gradient(90deg, transparent, var(--accent));
-}
 @utility gold {
   background-image: linear-gradient(180deg, var(--gold), var(--gold-to));
   color: var(--gold-foreground);

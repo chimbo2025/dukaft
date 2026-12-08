@@ -33,12 +33,19 @@ The older images in `design/` are the background the prototype was drawn from.
 ### Look
 
 - Frost white page, white cards with a hairline border and 24 px corners; night slate in dark mode.
-- One sky-blue "hot" card per row of cards; the reminder panel fades from light blue.
-- Lists as rows: square icon tile or initials, name, small detail line, amount on the right with an arrow.
-- Pill chips; the selected one filled blue with a soft glow.
-- The main action is the "Apply Now" slide: a blue bar with the label in a white pill and `›››››`.
-- Bottom bar floats with a raised, turned-square add button. On the navy screens it is dark glass with words only.
-- Detail screens hide the bottom bar, as the prototype does.
+- One sky-blue card per screen for the main figure; the drawer panel fades from light blue.
+- Lists as rows: square icon tile or initials, then the title and amount on one line and the detail and time on a full-width line below.
+- Pill chips that wrap onto a second line rather than run off the screen; the selected one filled blue.
+- The main action on a detail page is the slide bar: a blue bar with the label in a white pill.
+- Highlighted actions such as **Lipa** are gold.
+
+### Consistency rules
+
+- **Main tabs** (Nyumbani, Kumbukumbu, Wateja, Ripoti) and the add picker show the bottom bar and have no back button. Their title is large and on the left.
+- **Task screens** (forms, closing, settings, record and customer pages) hide the bottom bar and have a back button with a centred title.
+- **Dialogs** rise from the bottom as a sheet with a grab handle, the same as the filter sheet, on every screen size.
+- **Icons only where they mean something**: a record type, an action or a direction. No emoji, badges, fake dropdown arrows, decorative bells or countdowns.
+- **Layout holds from 320 px up**: grids instead of sideways-scrolling card rows, long names truncate with "…", amounts wrap rather than being cut.
 
 ### Surfaces
 

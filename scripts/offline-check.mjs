@@ -186,7 +186,12 @@ try {
   })()`);
   check("offline: buttons respond (app hydrated)", !!switched);
 
+  // Forms hide the bottom bar, so go back to Home first, as a user would.
   const navigated = await evaluate(`(async () => {
+    document.querySelector('button[aria-label="Rudi"]').click();
+    for (let i = 0; i < 20 && !document.querySelector('a[href="/reports"]'); i++) {
+      await new Promise((r) => setTimeout(r, 200));
+    }
     document.querySelector('a[href="/reports"]').click();
     for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, 200));

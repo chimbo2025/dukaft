@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BookOpen, Pencil, Phone, ShoppingBag } from "lucide-react";
-import { Segmented } from "@/components/form";
 import {
   BoxPair,
   boxClass,
@@ -37,7 +36,6 @@ function CustomerScreen() {
   const { id } = Route.useParams();
   const { customers, records } = useLedger();
   const [editing, setEditing] = useState(false);
-  const [tab, setTab] = useState<"history" | "more">("history");
   const customer = customers.find((c) => c.id === id);
 
   const history = useMemo(
@@ -75,10 +73,7 @@ function CustomerScreen() {
         action={
           <button
             type="button"
-            onClick={() => {
-              setEditing((v) => !v);
-              setTab("more");
-            }}
+            onClick={() => setEditing((v) => !v)}
             aria-expanded={editing}
             aria-label={sw.customers.edit}
             className={headerButtonClass}
@@ -110,70 +105,51 @@ function CustomerScreen() {
               {customer.phone}
             </a>
           )}
-          <Pill>
-            {sw.customers.entries} {history.length}
-          </Pill>
         </div>
 
-        <div className="my-4">
-          <Segmented<"history" | "more">
-            label={customer.name}
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: "history", label: sw.customers.history },
-              { value: "more", label: sw.customers.actions },
+        <div className="mt-4">
+          <InfoStrip
+            items={[
+              { label: sw.customers.totalCredit, value: formatTsh(totals.credit) },
+              { label: sw.customers.totalRepaid, value: formatTsh(totals.repaid) },
+              { label: sw.customers.entries, value: history.length },
             ]}
           />
         </div>
 
-        <InfoStrip
-          items={[
-            { label: sw.customers.totalCredit, value: formatTsh(totals.credit) },
-            { label: sw.customers.totalRepaid, value: formatTsh(totals.repaid) },
-            { label: sw.customers.entries, value: history.length },
-          ]}
-        />
+        <BoxPair>
+          <Link
+            to="/add"
+            search={{ type: "sale", customer: id, credit: true }}
+            className={boxClass}
+          >
+            <ShoppingBag className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
+            {sw.add.sale}
+            <b>{sw.customers.creditSale}</b>
+          </Link>
+          <Link to="/add" search={{ type: "openingDebt", customer: id }} className={boxClass}>
+            <BookOpen className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
+            {sw.customers.amountHeading}
+            <b>{sw.customers.addOpeningDebt}</b>
+          </Link>
+        </BoxPair>
 
-        {tab === "history" ? (
+        {editing && (
           <>
-            <SectionTitle>{sw.customers.history}</SectionTitle>
-            {history.length === 0 ? (
-              <EmptyState>{sw.common.nothingFound}</EmptyState>
-            ) : (
-              <Sheet>
-                {history.map((r) => (
-                  <RecordCard key={r.id} record={r} variant="row" />
-                ))}
-              </Sheet>
-            )}
+            <SectionTitle>{sw.customers.edit}</SectionTitle>
+            <CustomerForm customer={customer} onSaved={() => setEditing(false)} />
           </>
+        )}
+
+        <SectionTitle>{sw.customers.history}</SectionTitle>
+        {history.length === 0 ? (
+          <EmptyState>{sw.common.nothingFound}</EmptyState>
         ) : (
-          <>
-            <SectionTitle>{sw.customers.actions}</SectionTitle>
-            <BoxPair>
-              <Link
-                to="/add"
-                search={{ type: "sale", customer: id, credit: true }}
-                className={boxClass}
-              >
-                <ShoppingBag className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
-                {sw.add.sale}
-                <b>{sw.customers.creditSale}</b>
-              </Link>
-              <Link to="/add" search={{ type: "openingDebt", customer: id }} className={boxClass}>
-                <BookOpen className="mb-1.5 h-[18px] w-[18px]" aria-hidden />
-                {sw.customers.amountHeading}
-                <b>{sw.customers.addOpeningDebt}</b>
-              </Link>
-            </BoxPair>
-            {editing && (
-              <>
-                <SectionTitle>{sw.customers.edit}</SectionTitle>
-                <CustomerForm customer={customer} onSaved={() => setEditing(false)} />
-              </>
-            )}
-          </>
+          <Sheet>
+            {history.map((r) => (
+              <RecordCard key={r.id} record={r} variant="row" />
+            ))}
+          </Sheet>
         )}
 
         {balance > 0 && (

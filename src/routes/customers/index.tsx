@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowDownLeft, LayoutGrid, Plus, Search } from "lucide-react";
-import { BankSheet, EmptyState, Initials, Page } from "@/components/layout";
+import { ArrowDownLeft, Plus, Search } from "lucide-react";
+import { BankSheet, EmptyState, Initials, Page, TabHeader } from "@/components/layout";
 import { customerBalances, daySummary } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
 import { CustomerForm } from "@/features/customers/CustomerForm";
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/customers/")({
 
 /** Customers and debts, drawn as the prototype's navy wallet home. */
 function Customers() {
-  const { shop, customers, records } = useLedger();
+  const { customers, records } = useLedger();
   const { today } = useToday();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -35,61 +35,44 @@ function Customers() {
 
   const owing = [...balances.values()].filter((b) => b > 0);
   const total = owing.reduce((a, b) => a + b, 0);
-  const shopName = shop?.name ?? "";
-  const shortName = shopName.replace(/^duka la\s+/i, "");
 
   return (
     <Page>
-      {/* Square face and the glass "card" with the total (.hi, .face, .pcard). */}
-      <div className="flex gap-3 pt-2">
-        <div className="shrink-0">
-          <Initials
-            name={shopName}
-            colours="#9bb7da,#4a6c99"
-            className="h-16 w-16 rounded-[18px] text-[22px] font-extrabold"
-          />
-          <p className="mt-3 max-w-[7.5rem] text-[13px] text-[#cdd9ea]">
-            {sw.customers.welcome} <b className="text-white">{shortName}!</b>
-          </p>
-        </div>
-        <div className="bank-glass min-w-0 flex-1 rounded-[20px] px-3.5 py-3 text-xs">
-          <span className="flex justify-between gap-2">
-            {sw.customers.totalOwed}
-            <LayoutGrid className="h-[18px] w-[18px] shrink-0" aria-hidden />
-          </span>
-          <span className="mt-1.5 block truncate text-[22px] font-extrabold tabular-nums">
-            {formatTsh(total)}
-          </span>
-          <span className="text-[#cdd9ea]">{sw.home.debtors(owing.length)}</span>
-        </div>
+      <TabHeader title={sw.customers.title} subtitle={sw.customers.subtitle} />
+
+      {/* Total owed on a glass card (.pcard). */}
+      <div className="bank-glass rounded-[20px] px-4 py-3.5">
+        <p className="text-[13px] text-muted-foreground">{sw.customers.totalOwed}</p>
+        <p className="mt-1 break-words text-[28px] font-extrabold leading-tight tabular-nums">
+          {formatTsh(total)}
+        </p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{sw.home.debtors(owing.length)}</p>
       </div>
 
-      <h1 className="mt-4 whitespace-pre-line text-2xl font-bold leading-tight">
-        {sw.customers.headline}
-      </h1>
-
       {/* Two glass action tiles (.acts). */}
-      <div className="mt-4 grid grid-cols-[1fr_1.4fr] gap-2.5">
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => setAdding((v) => !v)}
           aria-expanded={adding}
-          className="bank-glass flex min-h-16 items-center gap-2.5 rounded-[18px] p-3.5 text-left font-bold"
+          className="bank-glass flex min-h-16 min-w-0 items-center gap-2.5 rounded-[18px] p-3.5 text-left text-[14.5px] font-bold"
         >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20">
+          <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 min-[360px]:grid">
             <Plus className="h-[18px] w-[18px]" aria-hidden />
           </span>
           {sw.customers.add}
         </button>
-        <div className="bank-glass flex min-h-16 items-center gap-2.5 rounded-[18px] p-3.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20">
+        <div className="bank-glass flex min-h-16 min-w-0 items-center gap-2.5 rounded-[18px] p-3.5">
+          <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-white/20 min-[360px]:grid">
             <ArrowDownLeft className="h-[18px] w-[18px]" aria-hidden />
           </span>
           <div className="min-w-0">
-            <small className="block text-[11px] font-medium text-[#cdd9ea]">
+            <small className="block truncate text-[11.5px] font-medium text-muted-foreground">
               {sw.customers.repaidToday}
             </small>
-            <span className="block truncate font-bold tabular-nums">{formatTsh(repaidToday)}</span>
+            <span className="block break-words text-[14.5px] font-bold tabular-nums">
+              {formatTsh(repaidToday)}
+            </span>
           </div>
         </div>
       </div>

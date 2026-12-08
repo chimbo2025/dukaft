@@ -24,21 +24,18 @@ function NavItem({ to, label, icon: Icon, bank }: Item & { bank: boolean }) {
         "aria-current": "page",
       }}
       inactiveProps={{ className: bank ? "text-[#b9c9df]" : "text-muted-foreground" }}
-      className={cn(
-        "flex min-h-12 min-w-12 flex-col items-center justify-center gap-[3px]",
-        bank ? "text-[13px]" : "text-[11px]",
-      )}
+      className="flex min-h-12 min-w-0 flex-col items-center justify-center gap-[3px] text-[10px] min-[360px]:text-[10.5px] min-[390px]:text-[11px]"
     >
-      {/* The wallet bar shows words only, as in the prototype. */}
-      {!bank && <Icon className="h-[18px] w-[18px]" aria-hidden />}
-      {label}
+      <Icon className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="max-w-full truncate">{label}</span>
     </Link>
   );
 }
 
 /**
  * Floating bar with the add button raised as a turned square in the middle
- * (.nav and .fab). On the navy screens it is dark glass (.bank .nav).
+ * (.nav and .fab). Five equal columns, so labels never run into each other.
+ * On the navy screens it is dark glass with the same items.
  */
 export function BottomNav({ bank = false }: { bank?: boolean }) {
   return (
@@ -48,7 +45,7 @@ export function BottomNav({ bank = false }: { bank?: boolean }) {
     >
       <div
         className={cn(
-          "mx-auto flex h-[72px] max-w-md items-center justify-around rounded-[28px]",
+          "mx-auto grid h-[72px] max-w-md grid-cols-5 items-center rounded-[28px]",
           bank
             ? "border border-white/10 bg-[rgb(10_20_36/0.82)] backdrop-blur-md"
             : "bg-card shadow-[var(--nav-shadow)]",
@@ -61,7 +58,7 @@ export function BottomNav({ bank = false }: { bank?: boolean }) {
           to="/add"
           search={{}}
           aria-label={sw.nav.add}
-          className="brand grid h-[62px] w-[62px] -translate-y-3.5 rotate-45 place-items-center rounded-[22px] active:scale-95"
+          className="brand mx-auto grid h-14 w-14 -translate-y-3.5 rotate-45 place-items-center rounded-[20px] active:scale-95 min-[375px]:h-[62px] min-[375px]:w-[62px] min-[375px]:rounded-[22px]"
         >
           <Plus className="h-6 w-6 -rotate-45" strokeWidth={2.2} aria-hidden />
         </Link>

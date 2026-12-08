@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { BadgeCheck, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +50,30 @@ export function PageHeader({
         {subtitle && <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>}
       </div>
       {action ?? <span aria-hidden />}
+    </header>
+  );
+}
+
+/**
+ * Title of a main tab (Kumbukumbu, Wateja, Ripoti): large and on the left,
+ * with an optional control on the right. Main tabs have no back button.
+ */
+export function TabHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+}) {
+  return (
+    <header className="mb-3 mt-2 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold leading-tight text-foreground">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>}
+      </div>
+      {action}
     </header>
   );
 }
@@ -156,36 +180,6 @@ export function IconTile({
   );
 }
 
-/** A labelled figure in a bordered tile (.stats); glass on the navy screens (.sum). */
-export function Stat({
-  label,
-  value,
-  tone = "default",
-  icon,
-  className,
-}: {
-  label: string;
-  value: string;
-  tone?: keyof typeof toneText;
-  icon?: IconType;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "sheet flex items-center gap-3 rounded-[18px] p-3 [.bank_&]:bank-glass",
-        className,
-      )}
-    >
-      {icon && <IconTile icon={icon} tone={tone} />}
-      <div className="min-w-0">
-        <p className="truncate text-xs text-muted-foreground">{label}</p>
-        <p className={cn("truncate text-base font-bold tabular-nums", toneText[tone])}>{value}</p>
-      </div>
-    </div>
-  );
-}
-
 /** The prototype's avatar colours. */
 const AVATAR_COLOURS = [
   "#f6a35c,#c5653a",
@@ -236,22 +230,6 @@ export function Initials({
   );
 }
 
-/** Overlapping small avatars with a "+n" end (.stk). */
-export function AvatarStack({ names, more }: { names: string[]; more?: number }) {
-  return (
-    <div className="flex pr-[9px]">
-      {names.slice(0, 3).map((n) => (
-        <Initials key={n} name={n} className="-mr-[9px] h-7 w-7 border-2 border-card text-[10px]" />
-      ))}
-      {!!more && (
-        <span className="-mr-[9px] grid h-7 min-w-7 place-items-center rounded-full border-2 border-card bg-muted px-1 text-[10px] font-bold text-foreground">
-          +{more}
-        </span>
-      )}
-    </div>
-  );
-}
-
 /** Small grey pill (.pill). */
 export function Pill({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -266,7 +244,7 @@ export function Pill({ children, className }: { children: ReactNode; className?:
   );
 }
 
-/** Detail screen top: back, a title with a tick, and an action (.dh). */
+/** Detail screen top: back, title and an optional action (.dh). */
 export function DetailHeader({ title, action }: { title: string; action?: ReactNode }) {
   const router = useRouter();
   return (
@@ -279,10 +257,7 @@ export function DetailHeader({ title, action }: { title: string; action?: ReactN
       >
         <ChevronLeft className="h-5 w-5" aria-hidden />
       </button>
-      <h1 className="flex min-w-0 items-center gap-1.5 text-[17px] font-bold text-foreground">
-        <span className="truncate">{title}</span>
-        <BadgeCheck className="h-[17px] w-[17px] shrink-0 fill-[#2f8ff0] text-white" aria-hidden />
-      </h1>
+      <h1 className="min-w-0 truncate text-[17px] font-bold text-foreground">{title}</h1>
       {action ?? <span aria-hidden className="w-12" />}
     </header>
   );

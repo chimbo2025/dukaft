@@ -130,7 +130,7 @@ export function RecordDetails({
       <div className="mt-4">
         <InfoStrip
           items={[
-            { label: sw.records.type, value: recordLabel(record) },
+            { label: sw.records.amount, value: v.amount },
             { label: sw.common.date, value: formatDate(record.businessDate) },
             { label: sw.records.time, value: formatTime(record.createdAt) },
           ]}

@@ -39,20 +39,20 @@ export function ConfirmDialog({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>
-      <AlertDialogContent className="max-w-sm rounded-3xl">
+      <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-xl font-extrabold">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-base">{body}</AlertDialogDescription>
+          <AlertDialogTitle className="text-lg font-bold">{title}</AlertDialogTitle>
+          <AlertDialogDescription className="text-[14.5px]">{body}</AlertDialogDescription>
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter className="gap-2">
-          <AlertDialogCancel className="min-h-12 rounded-2xl text-base font-extrabold">
+          <AlertDialogCancel className="mt-0 min-h-[52px] rounded-[18px] border-0 bg-muted text-[15px] font-bold text-foreground">
             {sw.common.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             disabled={busy || !canConfirm}
             className={cn(
-              "min-h-12 rounded-2xl text-base font-extrabold",
+              "mt-0 min-h-[52px] rounded-[18px] border-0 bg-muted text-[15px] font-bold text-foreground",
               danger
                 ? "bg-expense text-expense-foreground hover:bg-expense/90"
                 : "bg-primary text-primary-foreground",

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { Chips } from "@/components/form";
-import { EmptyState, Page, PageHeader, Sheet } from "@/components/layout";
+import { EmptyState, Page, Sheet, TabHeader } from "@/components/layout";
 import { RecordCard } from "@/components/RecordCard";
 import {
   byNewest,
@@ -60,10 +60,7 @@ function Records() {
 
   return (
     <Page>
-      <header className="mb-3 mt-2">
-        <h1 className="text-2xl font-bold text-foreground">{sw.records.title}</h1>
-        <p className="text-[13px] text-muted-foreground">{sw.records.subtitle}</p>
-      </header>
+      <TabHeader title={sw.records.title} subtitle={sw.records.subtitle} />
 
       {/* Search bar with the filter square (.search and .sq). */}
       <label className="float flex w-full items-center gap-2.5 rounded-2xl py-1.5 pl-3.5 pr-1.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring/25">
@@ -158,7 +155,7 @@ function Records() {
             <p className="mb-2 mt-3.5 text-[13px] text-muted-foreground">
               {sw.records.moreFilters}
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
               {(
                 [
                   [sw.common.from, from, setFrom],

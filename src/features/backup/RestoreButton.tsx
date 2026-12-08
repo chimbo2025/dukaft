@@ -66,12 +66,12 @@ export function RestoreButton() {
       </SecondaryButton>
 
       <AlertDialog open={!!pending} onOpenChange={(open) => !open && setPending(null)}>
-        <AlertDialogContent className="max-w-sm rounded-3xl">
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-xl font-extrabold">
+            <AlertDialogTitle className="text-lg font-bold">
               {sw.settings.restoreTitle}
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
+            <AlertDialogDescription className="text-[14.5px]">
               {pending &&
                 sw.settings.restoreSummary(
                   pending.shop?.name ?? "",
@@ -83,7 +83,7 @@ export function RestoreButton() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel className="min-h-12 rounded-2xl text-base font-extrabold">
+            <AlertDialogCancel className="mt-0 min-h-[52px] rounded-[18px] border-0 bg-muted text-[15px] font-bold text-foreground">
               {sw.common.cancel}
             </AlertDialogCancel>
             <AlertDialogAction
@@ -92,7 +92,7 @@ export function RestoreButton() {
                 e.preventDefault();
                 void restore();
               }}
-              className="min-h-12 rounded-2xl bg-expense text-base font-extrabold text-expense-foreground hover:bg-expense/90"
+              className="min-h-[52px] rounded-[18px] bg-expense text-[15px] font-bold text-expense-foreground hover:bg-expense/90"
             >
               {sw.settings.restore}
             </AlertDialogAction>

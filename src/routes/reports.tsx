@@ -1,7 +1,7 @@
-import { ArrowDownLeft, ArrowUpRight, ChevronLeft, Users } from "lucide-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowDownLeft, ArrowUpRight, Users } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { BankSheet, IconTile, Initials, Page, headerButtonClass } from "@/components/layout";
+import { BankSheet, IconTile, Page, TabHeader } from "@/components/layout";
 import { addDays } from "@/domain/dates";
 import { daySummary, moneyIn, moneyOut, sumSummaries, type DaySummary } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
@@ -67,40 +67,40 @@ function Reports() {
   ];
 
   return (
-    <Page className="pt-2">
-      {/* Back, title and period select (.wbar). */}
-      <div className="flex min-h-[52px] items-center justify-between gap-2">
-        <Link to="/" aria-label={sw.common.back} className={headerButtonClass}>
-          <ChevronLeft className="h-5 w-5" aria-hidden />
-        </Link>
-        <h1 className="text-lg font-bold">{sw.reports.title}</h1>
-        <select
-          value={range}
-          onChange={(e) => setRange(e.target.value as Range)}
-          aria-label={sw.reports.period}
-          className="min-h-11 rounded-[10px] border border-white/35 bg-transparent px-2 text-sm text-white [&>option]:text-black"
-        >
-          <option value="week">{sw.reports.week}</option>
-          <option value="month">{sw.reports.month}</option>
-        </select>
-      </div>
-
-      <p className="mt-2 text-[13px] text-[#cdd9ea]">
+    <Page>
+      <TabHeader
+        title={sw.reports.title}
+        subtitle={sw.reports.subtitle}
+        action={
+          <select
+            value={range}
+            onChange={(e) => setRange(e.target.value as Range)}
+            aria-label={sw.reports.period}
+            className="min-h-11 shrink-0 rounded-xl border border-white/35 bg-transparent px-2 text-sm text-white [&>option]:text-black"
+          >
+            <option value="week">{sw.reports.week}</option>
+            <option value="month">{sw.reports.month}</option>
+          </select>
+        }
+      />
+      <p className="mt-2 text-[13px] text-muted-foreground">
         {sw.reports.sales} · {formatDate(view.from)} – {formatDate(today)}
       </p>
-      <p className="text-[2rem] font-extrabold leading-tight tabular-nums">{formatTsh(t.sales)}</p>
+      <p className="break-words text-[28px] font-extrabold leading-tight tabular-nums">
+        {formatTsh(t.sales)}
+      </p>
 
       {/* Income and spent tiles (.sum). */}
-      <div className="mb-3.5 mt-3 grid grid-cols-2 gap-2.5">
-        <div className="bank-glass rounded-[18px] px-3.5 py-3 text-xs text-[#cdd9ea]">
+      <div className="mb-3.5 mt-3 grid grid-cols-2 gap-2.5 [&>div]:min-w-0">
+        <div className="bank-glass rounded-[18px] px-3.5 py-3 text-xs text-muted-foreground">
           {sw.reports.moneyIn}
-          <b className="block truncate text-lg font-bold tabular-nums text-[#7fe0a6]">
+          <b className="block break-words text-base font-bold leading-tight tabular-nums text-sale">
             +{formatTsh(moneyIn(t))}
           </b>
         </div>
-        <div className="bank-glass rounded-[18px] px-3.5 py-3 text-xs text-[#cdd9ea]">
+        <div className="bank-glass rounded-[18px] px-3.5 py-3 text-xs text-muted-foreground">
           {sw.reports.moneyOut}
-          <b className="block truncate text-lg font-bold tabular-nums text-[#ffb3b5]">
+          <b className="block break-words text-base font-bold leading-tight tabular-nums text-expense">
             −{formatTsh(moneyOut(t))}
           </b>
         </div>
@@ -128,7 +128,7 @@ function Reports() {
           {view.bars.map((b) => (
             <span
               key={b.title}
-              className="min-w-0 flex-1 truncate text-center text-[10.5px] text-[#cdd9ea]"
+              className="min-w-0 flex-1 truncate text-center text-[10.5px] text-muted-foreground"
             >
               {b.label}
             </span>
@@ -171,11 +171,10 @@ function Reports() {
         </div>
         {view.top.map(([item, total], i) => (
           <div key={item} className="flex items-center gap-3 py-[9px]">
-            <Initials name={item} />
-            <span className="min-w-0 flex-1">
-              <b className="block truncate text-sm font-bold">{item}</b>
-              <small className="text-[11px] text-muted-foreground">#{i + 1}</small>
+            <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-sale-soft text-sm font-bold text-sale">
+              {i + 1}
             </span>
+            <b className="min-w-0 flex-1 truncate text-sm font-bold">{item}</b>
             <span className="shrink-0 text-sm font-bold tabular-nums text-sale">
               {formatTsh(total)}
             </span>
