@@ -14,8 +14,9 @@
  * oklch. All colors MUST use oklch format, and every text/background pair
  * must pass the contrast test in src/styles.contrast.test.ts.
  *
- * Light mode follows the "Job Finder" references (white cards, sky blue).
- * Dark mode follows the banking app reference (deep navy, gold action).
+ * Light mode follows the "Job Finder" references: soft glow, white glass
+ * cards, sky-blue gradients. Dark mode follows the banking app: navy, glass
+ * cards, lists on a light sheet (.surface-light), gold action.
  * Money colours keep their meaning in both: sale green, expense red, deni amber.
  *
  * To add a new semantic color:
@@ -24,8 +25,18 @@
  * 3. Add its pairs to the contrast test
  */
 
+/*
+ * Calmer type, as in the references: "bold" is medium and "extrabold" is
+ * semibold. Poppins loads only 400, 500, 600 and 700.
+ */
+@theme {
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+}
+
 @theme inline {
-  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --color-hero: var(--hero-from);
   --color-sale: var(--sale);
   --color-sale-soft: var(--sale-soft);
   --color-sale-foreground: var(--sale-foreground);
@@ -84,26 +95,27 @@
   color-scheme: light;
   --radius: 1rem;
 
-  --background: oklch(0.975 0.008 240);
-  --foreground: oklch(0.26 0.05 255);
+  /* Job Finder: near-white with a cool tint, white cards, sky blue. */
+  --background: oklch(0.975 0.008 235);
+  --foreground: oklch(0.27 0.045 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.26 0.05 255);
+  --card-foreground: oklch(0.27 0.045 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.26 0.05 255);
+  --popover-foreground: oklch(0.27 0.045 255);
 
-  --primary: oklch(0.5 0.13 240);
+  --primary: oklch(0.52 0.12 238);
   --primary-foreground: oklch(0.99 0.005 240);
-  --secondary: oklch(0.95 0.02 240);
-  --secondary-foreground: oklch(0.26 0.05 255);
-  --muted: oklch(0.95 0.015 240);
+  --secondary: oklch(0.95 0.015 235);
+  --secondary-foreground: oklch(0.27 0.045 255);
+  --muted: oklch(0.955 0.012 235);
   --muted-foreground: oklch(0.48 0.03 250);
-  --accent: oklch(0.94 0.03 235);
-  --accent-foreground: oklch(0.26 0.05 255);
+  --accent: oklch(0.94 0.03 232);
+  --accent-foreground: oklch(0.27 0.045 255);
   --destructive: oklch(0.52 0.19 25);
   --destructive-foreground: oklch(0.99 0.005 240);
-  --border: oklch(0.91 0.015 240);
-  --input: oklch(0.91 0.015 240);
-  --ring: oklch(0.5 0.13 240);
+  --border: oklch(0.92 0.012 235);
+  --input: oklch(0.92 0.012 235);
+  --ring: oklch(0.52 0.12 238);
 
   --sale: oklch(0.5 0.13 152);
   --sale-soft: oklch(0.95 0.04 152);
@@ -115,74 +127,165 @@
   --deni-soft: oklch(0.96 0.04 80);
   --deni-foreground: oklch(0.99 0.005 240);
   --gold: oklch(0.82 0.14 80);
-  --gold-foreground: oklch(0.26 0.05 255);
+  --gold-foreground: oklch(0.27 0.045 255);
 
-  --chart-1: oklch(0.5 0.13 240);
+  /* Highlight card: sky-blue gradient. Text sits on the darker start. */
+  --hero-from: oklch(0.52 0.12 240);
+  --hero-to: oklch(0.7 0.11 226);
+  --hero-foreground: oklch(0.99 0.005 240);
+  /* Brand gradient for the add button and main actions. */
+  --brand-from: oklch(0.52 0.12 240);
+  --brand-to: oklch(0.68 0.11 228);
+  --brand-foreground: oklch(0.99 0.005 240);
+  /* Tinted panel, like the references' reminder card. */
+  --tint: oklch(0.95 0.028 232);
+  --tint-to: oklch(0.975 0.012 232);
+  --glass-border: oklch(1 0 0 / 0.9);
+  --shadow-soft: 0 12px 32px -20px oklch(0.45 0.1 240 / 0.45);
+  --shadow-glow: 0 18px 36px -14px oklch(0.6 0.13 235 / 0.65);
+  --glow-1: oklch(0.88 0.06 230 / 0.75);
+  --glow-2: oklch(0.94 0.035 210 / 0.9);
+
+  --chart-1: oklch(0.52 0.12 238);
   --chart-2: oklch(0.5 0.13 152);
   --chart-3: oklch(0.52 0.19 25);
   --chart-4: oklch(0.82 0.14 80);
   --chart-5: oklch(0.6 0.1 200);
 
-  --sidebar: oklch(0.26 0.05 255);
+  --sidebar: oklch(0.3 0.06 255);
   --sidebar-foreground: oklch(0.96 0.01 250);
-  --sidebar-primary: oklch(0.74 0.12 235);
-  --sidebar-primary-foreground: oklch(0.2 0.045 255);
-  --sidebar-accent: oklch(0.32 0.05 255);
+  --sidebar-primary: oklch(0.8 0.1 230);
+  --sidebar-primary-foreground: oklch(0.25 0.05 255);
+  --sidebar-accent: oklch(0.36 0.06 255);
   --sidebar-accent-foreground: oklch(0.96 0.01 250);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.74 0.12 235);
+  --sidebar-ring: oklch(0.8 0.1 230);
 }
 
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.2 0.045 255);
-  --foreground: oklch(0.96 0.01 250);
-  --card: oklch(0.26 0.05 255);
-  --card-foreground: oklch(0.96 0.01 250);
-  --popover: oklch(0.26 0.05 255);
-  --popover-foreground: oklch(0.96 0.01 250);
+  /* Banking app: navy with glass cards; lists on a light sheet. */
+  --background: oklch(0.3 0.06 255);
+  --foreground: oklch(0.97 0.008 250);
+  --card: oklch(0.36 0.062 255);
+  --card-foreground: oklch(0.97 0.008 250);
+  --popover: oklch(0.36 0.062 255);
+  --popover-foreground: oklch(0.97 0.008 250);
 
-  --primary: oklch(0.74 0.12 235);
-  --primary-foreground: oklch(0.2 0.045 255);
-  --secondary: oklch(0.3 0.05 255);
-  --secondary-foreground: oklch(0.96 0.01 250);
-  --muted: oklch(0.3 0.05 255);
-  --muted-foreground: oklch(0.76 0.03 250);
-  --accent: oklch(0.32 0.05 255);
-  --accent-foreground: oklch(0.96 0.01 250);
-  --destructive: oklch(0.74 0.15 25);
-  --destructive-foreground: oklch(0.2 0.045 255);
+  --primary: oklch(0.82 0.095 228);
+  --primary-foreground: oklch(0.25 0.05 255);
+  --secondary: oklch(0.42 0.06 255);
+  --secondary-foreground: oklch(0.97 0.008 250);
+  --muted: oklch(0.34 0.06 255);
+  --muted-foreground: oklch(0.83 0.03 250);
+  --accent: oklch(0.42 0.065 252);
+  --accent-foreground: oklch(0.97 0.008 250);
+  --destructive: oklch(0.84 0.1 22);
+  --destructive-foreground: oklch(0.25 0.05 255);
   --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.74 0.12 235);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.82 0.095 228);
 
-  --sale: oklch(0.78 0.15 152);
-  --sale-soft: oklch(0.32 0.06 152);
-  --sale-foreground: oklch(0.2 0.045 255);
-  --expense: oklch(0.74 0.15 25);
-  --expense-soft: oklch(0.32 0.06 25);
-  --expense-foreground: oklch(0.2 0.045 255);
-  --deni: oklch(0.82 0.13 80);
-  --deni-soft: oklch(0.33 0.05 75);
-  --deni-foreground: oklch(0.2 0.045 255);
+  --sale: oklch(0.85 0.14 152);
+  --sale-soft: oklch(0.32 0.05 170);
+  --sale-foreground: oklch(0.25 0.05 255);
+  --expense: oklch(0.84 0.1 22);
+  --expense-soft: oklch(0.32 0.05 10);
+  --expense-foreground: oklch(0.25 0.05 255);
+  --deni: oklch(0.86 0.12 80);
+  --deni-soft: oklch(0.33 0.045 70);
+  --deni-foreground: oklch(0.25 0.05 255);
   --gold: oklch(0.82 0.14 80);
-  --gold-foreground: oklch(0.2 0.045 255);
+  --gold-foreground: oklch(0.25 0.05 255);
 
-  --chart-1: oklch(0.74 0.12 235);
-  --chart-2: oklch(0.78 0.15 152);
-  --chart-3: oklch(0.74 0.15 25);
+  --hero-from: oklch(0.46 0.075 250);
+  --hero-to: oklch(0.37 0.065 258);
+  --hero-foreground: oklch(0.97 0.008 250);
+  --brand-from: oklch(0.84 0.09 226);
+  --brand-to: oklch(0.72 0.11 238);
+  --brand-foreground: oklch(0.25 0.05 255);
+  --tint: oklch(0.38 0.065 252);
+  --tint-to: oklch(0.34 0.062 255);
+  --glass-border: oklch(1 0 0 / 0.12);
+  --shadow-soft: 0 14px 34px -20px oklch(0.12 0.04 255 / 0.9);
+  --shadow-glow: 0 18px 40px -16px oklch(0.12 0.05 255 / 0.95);
+  --glow-1: oklch(0.42 0.08 248 / 0.8);
+  --glow-2: oklch(0.38 0.07 230 / 0.5);
+
+  --chart-1: oklch(0.82 0.095 228);
+  --chart-2: oklch(0.85 0.14 152);
+  --chart-3: oklch(0.84 0.1 22);
   --chart-4: oklch(0.82 0.14 80);
-  --chart-5: oklch(0.7 0.1 200);
+  --chart-5: oklch(0.75 0.1 200);
 
-  --sidebar: oklch(0.17 0.04 255);
+  --sidebar: oklch(0.24 0.05 255);
   --sidebar-foreground: oklch(0.96 0.01 250);
-  --sidebar-primary: oklch(0.74 0.12 235);
-  --sidebar-primary-foreground: oklch(0.2 0.045 255);
-  --sidebar-accent: oklch(0.26 0.05 255);
+  --sidebar-primary: oklch(0.82 0.095 228);
+  --sidebar-primary-foreground: oklch(0.25 0.05 255);
+  --sidebar-accent: oklch(0.3 0.06 255);
   --sidebar-accent-foreground: oklch(0.96 0.01 250);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.74 0.12 235);
+  --sidebar-ring: oklch(0.82 0.095 228);
+}
+
+/*
+ * A light sheet inside dark mode, like the banking app's list panel. In
+ * light mode it changes nothing. Contrast is tested like the two modes.
+ */
+.dark .surface-light {
+  --background: oklch(0.94 0.014 250);
+  --foreground: oklch(0.27 0.045 255);
+  --card: oklch(0.94 0.014 250);
+  --card-foreground: oklch(0.27 0.045 255);
+  --primary: oklch(0.5 0.12 240);
+  --primary-foreground: oklch(0.99 0.005 240);
+  --secondary: oklch(0.89 0.02 250);
+  --secondary-foreground: oklch(0.27 0.045 255);
+  --muted: oklch(0.91 0.016 250);
+  --muted-foreground: oklch(0.45 0.035 252);
+  --accent: oklch(0.89 0.03 235);
+  --accent-foreground: oklch(0.27 0.045 255);
+  --border: oklch(0.86 0.02 250);
+  --sale: oklch(0.47 0.12 152);
+  --sale-soft: oklch(0.89 0.05 152);
+  --expense: oklch(0.5 0.18 25);
+  --expense-soft: oklch(0.9 0.04 25);
+  --deni: oklch(0.49 0.11 60);
+  --deni-soft: oklch(0.9 0.05 80);
+  --sale-foreground: oklch(0.99 0.005 240);
+  --expense-foreground: oklch(0.99 0.005 240);
+  --deni-foreground: oklch(0.99 0.005 240);
+  --tint: oklch(0.97 0.012 240);
+  --tint-to: oklch(0.99 0.005 240);
+  --glass-border: oklch(1 0 0 / 0.6);
+  color: var(--foreground);
+}
+
+/* Soft surfaces from the references, built on the tokens above. */
+@utility glass {
+  background-color: color-mix(in oklch, var(--card) 88%, transparent);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
+}
+@utility sheet {
+  background-color: var(--card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
+}
+@utility hero {
+  background-image: linear-gradient(135deg, var(--hero-from) 30%, var(--hero-to));
+  color: var(--hero-foreground);
+  box-shadow: var(--shadow-glow);
+}
+@utility brand {
+  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
+  color: var(--brand-foreground);
+  box-shadow: var(--shadow-glow);
+}
+@utility tint {
+  background-image: linear-gradient(135deg, var(--tint), var(--tint-to));
+  border: 1px solid var(--glass-border);
 }
 
 @layer base {
@@ -192,6 +295,10 @@
 
   body {
     background-color: var(--color-background);
+    background-image:
+      radial-gradient(36rem 24rem at -10% -8%, var(--glow-1), transparent 70%),
+      radial-gradient(30rem 22rem at 115% 4%, var(--glow-2), transparent 70%);
+    background-repeat: no-repeat;
     color: var(--color-foreground);
   }
 }

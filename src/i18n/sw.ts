@@ -115,6 +115,8 @@ export const sw = {
     cashNow: "Pesa ya droo inayotarajiwa",
     debtsOwed: "Deni unalodai",
     debtors: (n: number) => (n === 1 ? "mteja 1" : `wateja ${n}`),
+    noDebts: "Hakuna anayedaiwa",
+    noDebtsHint: "Madeni yote yamelipwa",
     closeDay: "Funga siku",
     dayClosed: "Siku imefungwa",
     recent: "Kumbukumbu za karibuni",

@@ -64,16 +64,23 @@ const pairs: [text: string, background: string][] = [
   ["deni", "deni-soft"],
   ["deni-foreground", "deni"],
   ["gold-foreground", "gold"],
+  ["hero-foreground", "hero-from"],
+  ["brand-foreground", "brand-from"],
+  ["foreground", "tint"],
+  ["muted-foreground", "tint"],
+  ["primary", "tint"],
   ["sidebar-foreground", "sidebar"],
   ["sidebar-primary-foreground", "sidebar-primary"],
 ];
 
 const light = tokens(":root");
 const dark = new Map([...light, ...tokens(".dark")]);
+const darkSheet = new Map([...dark, ...tokens(".dark .surface-light")]);
 
 describe.each([
   ["light", light],
   ["dark", dark],
+  ["dark-mode light sheet", darkSheet],
 ])("%s mode contrast", (_mode, theme) => {
   it.each(pairs)("%s on %s is at least 4.5:1", (text, background) => {
     const ratio = contrast(theme.get(text)!, theme.get(background)!);

@@ -4,14 +4,14 @@ For the mobile app and the web dashboard. Both live in this repository and share
 
 ## Base
 
-| Concern       | Standard                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------- |
-| Components    | shadcn/ui from `src/components/ui`, built on Radix                                              |
-| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`                                       |
-| Icons         | Lucide                                                                                          |
-| Font          | Nunito, with a system fallback                                                                  |
-| Forms         | Plain React state; rules checked in `src/domain/validation.ts`, so screens and tests share them |
-| Accessibility | WCAG 2.2 level AA                                                                               |
+| Concern       | Standard                                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------------------- |
+| Components    | shadcn/ui from `src/components/ui`, built on Radix                                                             |
+| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`                                                      |
+| Icons         | Lucide                                                                                                         |
+| Font          | Poppins (400–700) with a system fallback; `font-bold` is medium and `font-extrabold` semibold, for a calm look |
+| Forms         | Plain React state; rules checked in `src/domain/validation.ts`, so screens and tests share them                |
+| Accessibility | WCAG 2.2 level AA                                                                                              |
 
 Use an existing component before writing a new one. Remove kit components that are still unused after the pilot.
 
@@ -33,6 +33,20 @@ Reference images are in `design/` (kept local, see [Reference images](#reference
 - Pill-shaped filter chips; the selected one filled with the brand colour.
 - One highlighted action per row where needed, like "Pay Now", which becomes **Lipa** (repay) on debts.
 - Bottom bar with a raised central button, which is our **add entry** button.
+
+### Surfaces
+
+Utilities in `src/styles.css`, built on the colour tokens:
+
+| Class                     | Use                                                                        |
+| ------------------------- | -------------------------------------------------------------------------- |
+| `glass`                   | Cards: translucent card colour, thin light border, soft shadow             |
+| `hero`                    | The one highlight card per screen: sky gradient (light), navy glass (dark) |
+| `brand`                   | The add button and avatars: brand gradient with a glow                     |
+| `tint`                    | Panels such as drawer cash, like the references' reminder card             |
+| `sheet` + `surface-light` | Lists: a light sheet in both modes, as in the banking app                  |
+
+The bottom bar floats, with light blur only there. The add button is a rounded diamond.
 
 ### Light and dark mode
 

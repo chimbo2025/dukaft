@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { sw } from "@/i18n/sw";
@@ -27,13 +27,15 @@ export function PageHeader({
           type="button"
           aria-label={sw.common.back}
           onClick={() => router.history.back()}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-card text-foreground shadow-sm active:scale-95"
+          className="glass grid h-12 w-12 shrink-0 place-items-center rounded-full text-foreground active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
       )}
       <div className="min-w-0 flex-1 pt-1">
-        <h1 className="text-2xl font-extrabold leading-tight text-foreground">{title}</h1>
+        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">
+          {title}
+        </h1>
         {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {action}
@@ -42,13 +44,13 @@ export function PageHeader({
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-3xl bg-card p-4 shadow-sm", className)}>{children}</div>;
+  return <div className={cn("glass rounded-3xl p-4", className)}>{children}</div>;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 mt-6 flex items-center justify-between gap-3">
-      <h2 className="text-lg font-extrabold text-foreground">{children}</h2>
+      <h2 className="text-base font-extrabold text-foreground">{children}</h2>
       {action}
     </div>
   );
@@ -56,22 +58,24 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-3xl bg-card px-4 py-10 text-center text-sm font-bold text-muted-foreground shadow-sm">
+    <p className="glass rounded-3xl px-4 py-10 text-center text-sm font-bold text-muted-foreground">
       {children}
     </p>
   );
 }
 
-/** A labelled figure, e.g. in summary tiles. */
+/** A labelled figure, e.g. in summary tiles, with an optional icon in a soft circle. */
 export function Stat({
   label,
   value,
   tone = "default",
+  icon: Icon,
   className,
 }: {
   label: string;
   value: string;
   tone?: "default" | "sale" | "expense" | "deni";
+  icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
   className?: string;
 }) {
   const color = {
@@ -80,10 +84,25 @@ export function Stat({
     expense: "text-expense",
     deni: "text-deni",
   }[tone];
+  const circle = {
+    default: "bg-accent text-primary",
+    sale: "bg-sale-soft text-sale",
+    expense: "bg-expense-soft text-expense",
+    deni: "bg-deni-soft text-deni",
+  }[tone];
   return (
-    <div className={cn("rounded-3xl bg-card p-4 shadow-sm", className)}>
-      <p className="text-sm font-bold text-muted-foreground">{label}</p>
-      <p className={cn("mt-1 text-xl font-extrabold tabular-nums", color)}>{value}</p>
+    <div className={cn("glass rounded-3xl p-4", className)}>
+      <p className="text-sm font-bold leading-tight text-muted-foreground">{label}</p>
+      <div className="mt-2 flex items-center gap-2">
+        {Icon && (
+          <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-full", circle)}>
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
+        )}
+        <p className={cn("min-w-0 text-lg font-extrabold tabular-nums tracking-tight", color)}>
+          {value}
+        </p>
+      </div>
     </div>
   );
 }

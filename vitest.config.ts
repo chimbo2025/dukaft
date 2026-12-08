@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  // Separate from the build's cache: sharing it made test runs fail at random.
+  cacheDir: "node_modules/.vitest",
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",

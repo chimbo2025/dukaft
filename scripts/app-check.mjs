@@ -158,8 +158,18 @@ const step = async (name, body) => {
   check(name, out === true, out === true ? "" : JSON.stringify(out));
   return out === true;
 };
+// FULL_PAGE=1 captures whole screens instead of the phone viewport.
 const screenshot = async (name) => {
-  const r = await send("Page.captureScreenshot", { format: "png" });
+  const options = { format: "png" };
+  if (process.env.FULL_PAGE) {
+    const { result } = await send("Page.getLayoutMetrics");
+    const height = Math.ceil(result.cssContentSize.height);
+    Object.assign(options, {
+      captureBeyondViewport: true,
+      clip: { x: 0, y: 0, width: 390, height, scale: 1 },
+    });
+  }
+  const r = await send("Page.captureScreenshot", options);
   writeFileSync(join(shots, `${name}.png`), Buffer.from(r.result.data, "base64"));
 };
 
