@@ -42,7 +42,7 @@ One codebase serves both.
 | Used by    | Shopkeepers and staff                   | Owners, managers and platform admin                 |
 | For        | Sales, debts, repayments, daily closing | Reports, statements, products, staff, subscriptions |
 | Connection | Works offline                           | Online                                              |
-| Available  | Pilot, installed from the browser (PWA) | Stage 2, with the backend                           |
+| Available  | Pilot, installed from the browser (PWA) | Being built now, with the backend                   |
 
 - What a user sees depends on their role, not on screen size or signal. The server enforces permissions.
 - Sync goes both ways. It runs while the app is open and shows what is waiting or was rejected.
@@ -77,12 +77,13 @@ Proposed pass mark, to confirm before starting: of 10 pilot shops, 5 still recor
 
 ## Roadmap
 
-| Stage             | Features                                                                                                          |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 1. Pilot          | The checklist above                                                                                               |
-| 2. If it passes   | Backend and two-way sync, owner web dashboard, customer credit limits, WhatsApp reminder drafts, wholesaler debts |
-| 3. If shops ask   | Stock and local units, staff roles, customer statements, restock and expiry alerts                                |
-| 4. AI experiments | Swahili text and voice entry first; later receipt photos and questions about the shop                             |
+| Stage                  | Features                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| 1. Pilot               | The checklist above                                                                    |
+| 2. Now (Dec 2026)      | Backend, web system for owners, managers and employees, admin panel; then two-way sync |
+| 3. If the pilot passes | Customer credit limits, WhatsApp reminder drafts, wholesaler debts                     |
+| 4. If shops ask        | Stock and local units, restock and expiry alerts                                       |
+| 5. AI experiments      | Swahili text and voice entry first; later receipt photos and questions about the shop  |
 
 Pricing is not decided. It will be set from what pilot shops are willing to pay.
 
@@ -99,7 +100,7 @@ Pricing is not decided. It will be set from what pilot shops are willing to pay.
 
 **Now:** React 19, TypeScript, TanStack Start and Router, Tailwind CSS 4, Vite.
 
-**Planned backend (stage 2):** Django, Django REST Framework and PostgreSQL, as a single modular application.
+**Backend (being built):** Django and Django REST Framework in the separate `dukaft-backend` repository; SQLite for now, PostgreSQL once hosted. Plan: [docs/03-backend.md](docs/03-backend.md).
 
 | Path                   | Contents                                                                |
 | ---------------------- | ----------------------------------------------------------------------- |

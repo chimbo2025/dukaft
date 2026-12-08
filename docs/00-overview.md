@@ -11,21 +11,23 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | Mobile pilot     | Offline counter app (PWA)                          | [02-mobile-pilot.md](02-mobile-pilot.md)         |
 | Backend          | Django API and database                            | [03-backend.md](03-backend.md)                   |
 | Sync             | Two-way exchange between phones and backend        | [04-sync.md](04-sync.md)                         |
-| Web dashboard    | Owner and manager screens                          | [05-web-dashboard.md](05-web-dashboard.md)       |
+| Web system       | Owner, manager and employee screens                | [05-web-dashboard.md](05-web-dashboard.md)       |
 | Admin & packages | Platform staff manage shops, packages and features | [06-admin-packages.md](06-admin-packages.md)     |
 | AI model         | Swahili entry assistant                            | [07-ai-model.md](07-ai-model.md)                 |
 
 ## Order of work
 
-| Step | Work                                  | Starts when                     | Status                                                          |
-| ---- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------- |
-| 1    | Data model                            | Now                             | Done                                                            |
-| 2    | Mobile pilot                          | Data model is agreed            | Tasks 1 and 3–11 done; 2, 12 and 13 need a phone and a reviewer |
-| 3    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                     |
-| 4    | Backend, then sync                    | Pilot passes                    | Outline                                                         |
-| 5    | Web dashboard                         | Sync works                      | Outline                                                         |
-| 6    | Admin and packages                    | Before charging through the app | Outline                                                         |
-| 7    | AI model                              | Ledger is in daily use          | Outline                                                         |
+| Step | Work                                  | Starts when                     | Status                                                                              |
+| ---- | ------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| 1    | Data model                            | Now                             | Done                                                                                |
+| 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                             |
+| 3    | Backend and web system                | December 2026, before the pilot | Started: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md) |
+| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                         |
+| 5    | Sync between phones and backend       | Backend stores records          | Outline                                                                             |
+| 6    | Admin packages and payments           | Before charging through the app | Outline; the admin panel itself is backend task 8                                   |
+| 7    | AI model                              | Ledger is in daily use          | Outline                                                                             |
+
+The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 
 During the pilot, any payment is collected by hand.
 
