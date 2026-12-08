@@ -13,7 +13,7 @@ export function BottomNav() {
       <Link
         to="/add"
         aria-label="Add entry"
-        className="fixed bottom-20 left-1/2 z-20 grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full bg-sale text-primary-foreground shadow-lg shadow-sale/40 active:scale-95"
+        className="fixed bottom-20 left-1/2 z-20 grid h-16 w-16 -translate-x-1/2 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/40 active:scale-95"
       >
         <Plus className="h-8 w-8" strokeWidth={3} />
       </Link>
@@ -25,7 +25,7 @@ export function BottomNav() {
               key={to}
               to={to}
               activeOptions={{ exact: to === "/" }}
-              activeProps={{ className: "text-sale" }}
+              activeProps={{ className: "text-primary" }}
               inactiveProps={{ className: "text-muted-foreground" }}
               className="flex flex-col items-center gap-1 py-3 text-xs font-bold"
             >

@@ -2,6 +2,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLedger } from "@/store/ledger";
 import { todayISO, type EntryType } from "@/data/entries";
+import { formatTsh, MAX_AMOUNT, parseAmount, type AmountError } from "@/domain/money";
+import { validateBusinessDate, type BusinessDateError } from "@/domain/dates";
 
 export const Route = createFileRoute("/add")({
   head: () => ({
@@ -16,10 +18,24 @@ export const Route = createFileRoute("/add")({
 });
 
 const types: { key: EntryType; label: string; active: string }[] = [
-  { key: "sale", label: "Mauzo", active: "bg-sale text-primary-foreground" },
-  { key: "expense", label: "Matumizi", active: "bg-expense text-primary-foreground" },
-  { key: "deni", label: "Deni", active: "bg-deni text-primary-foreground" },
+  { key: "sale", label: "Mauzo", active: "bg-sale text-sale-foreground" },
+  { key: "expense", label: "Matumizi", active: "bg-expense text-expense-foreground" },
+  { key: "deni", label: "Deni", active: "bg-deni text-deni-foreground" },
 ];
+
+// Wording is replaced by reviewed Swahili in the language task.
+const amountErrors: Record<AmountError, string> = {
+  required: "Please write an amount.",
+  invalid: "Write the amount in whole shillings, for example 6400.",
+  zero: "The amount must be more than zero.",
+  too_large: `The amount is too large. The maximum is ${formatTsh(MAX_AMOUNT)}.`,
+};
+
+const dateErrors: Record<BusinessDateError, string> = {
+  required: "Please choose a date.",
+  invalid: "Please choose a valid date.",
+  future: "The date cannot be in the future.",
+};
 
 function AddEntry() {
   const { addEntry } = useLedger();
@@ -34,21 +50,30 @@ function AddEntry() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const value = Number(amount);
-    if (!item.trim() || !value || value <= 0) {
-      setError("Please write the item and an amount.");
+    if (!item.trim()) {
+      setError("Please write the item.");
+      return;
+    }
+    const parsedAmount = parseAmount(amount);
+    if (!parsedAmount.ok) {
+      setError(amountErrors[parsedAmount.error]);
       return;
     }
     if (type === "deni" && !customer.trim()) {
       setError("Please write the customer name for deni.");
       return;
     }
+    const parsedDate = validateBusinessDate(date);
+    if (!parsedDate.ok) {
+      setError(dateErrors[parsedDate.error]);
+      return;
+    }
     addEntry({
       type,
       item: item.trim(),
-      amount: value,
+      amount: parsedAmount.value,
       ...(type === "deni" ? { customer: customer.trim() } : {}),
-      date,
+      date: parsedDate.value,
       status: type === "deni" ? "unpaid" : "paid",
     });
 
@@ -56,7 +81,7 @@ function AddEntry() {
   }
 
   const inputClass =
-    "mt-1 w-full rounded-2xl border border-border bg-card px-4 py-4 text-lg font-bold outline-none focus:border-sale";
+    "mt-1 w-full rounded-2xl border border-border bg-card px-4 py-4 text-lg font-bold outline-none focus:border-primary";
 
   return (
     <form onSubmit={submit} className="px-4 pt-6">
@@ -113,14 +138,20 @@ function AddEntry() {
 
       <label className="mt-4 block text-sm font-bold text-muted-foreground">
         Date / Tarehe
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
+        <input
+          type="date"
+          value={date}
+          max={todayISO()}
+          onChange={(e) => setDate(e.target.value)}
+          className={inputClass}
+        />
       </label>
 
       {error && <p className="mt-3 text-sm font-bold text-expense">{error}</p>}
 
       <button
         type="submit"
-        className="mt-6 w-full rounded-2xl bg-sale py-5 text-lg font-extrabold text-primary-foreground active:scale-[0.99]"
+        className="mt-6 w-full rounded-2xl bg-primary py-5 text-lg font-extrabold text-primary-foreground active:scale-[0.99]"
       >
         Save entry
       </button>

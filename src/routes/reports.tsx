@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLedger } from "@/store/ledger";
-import { formatTsh } from "@/data/entries";
+import { formatTsh } from "@/domain/money";
+import { addDays, businessDate, weekdayShort } from "@/domain/dates";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({
@@ -19,9 +20,7 @@ export const Route = createFileRoute("/reports")({
 });
 
 function isoDaysAgo(days: number) {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return d.toISOString().slice(0, 10);
+  return addDays(businessDate(), -days);
 }
 
 function Reports() {
@@ -42,7 +41,7 @@ function Reports() {
     const to = isoDaysAgo(startOffset);
     const inRange = scoped.filter((e) => e.date >= from && e.date <= to);
     return {
-      label: range === "week" ? new Date(from).toLocaleDateString("en", { weekday: "short" }) : to.slice(5),
+      label: range === "week" ? weekdayShort(from) : to.slice(5),
       sales: inRange.filter((e) => e.type === "sale").reduce((s, e) => s + e.amount, 0),
       expenses: inRange.filter((e) => e.type === "expense").reduce((s, e) => s + e.amount, 0),
     };
@@ -50,7 +49,9 @@ function Reports() {
 
   const max = Math.max(1, ...chart.flatMap((c) => [c.sales, c.expenses]));
   const totalSales = scoped.filter((e) => e.type === "sale").reduce((s, e) => s + e.amount, 0);
-  const totalExpenses = scoped.filter((e) => e.type === "expense").reduce((s, e) => s + e.amount, 0);
+  const totalExpenses = scoped
+    .filter((e) => e.type === "expense")
+    .reduce((s, e) => s + e.amount, 0);
 
   const topItems = Object.entries(
     scoped
@@ -74,7 +75,7 @@ function Reports() {
             key={r}
             onClick={() => setRange(r)}
             className={`rounded-xl py-3 text-sm font-extrabold ${
-              range === r ? "bg-sale text-primary-foreground" : "text-muted-foreground"
+              range === r ? "bg-primary text-primary-foreground" : "text-muted-foreground"
             }`}
           >
             {r === "week" ? "This week" : "This month"}
@@ -116,7 +117,9 @@ function Reports() {
                   style={{ height: `${(c.expenses / max) * 100}%` }}
                 />
               </div>
-              <span className="truncate text-[11px] font-bold text-muted-foreground">{c.label}</span>
+              <span className="truncate text-[11px] font-bold text-muted-foreground">
+                {c.label}
+              </span>
             </div>
           ))}
         </div>

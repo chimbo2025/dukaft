@@ -12,7 +12,7 @@
 
 Do them in order. Each should fit in one working session.
 
-- [ ] **1. Foundations.** Add a test runner. Shop-time date helper. Date and amount validation. Folder structure. Light and dark colour tokens from the design standards, passing contrast in both modes, with a mode switch.
+- [x] **1. Foundations.** Add a test runner. Shop-time date helper. Date and amount validation. Folder structure. Light and dark colour tokens from the design standards, passing contrast in both modes, with a mode switch.
       _Check:_ tests cover the hours between midnight and 3 a.m.
 - [ ] **2. Offline install spike.** Make the app installable and openable without internet, with the current TanStack Start and Lovable build.
       _Check:_ opens on an Android phone in flight mode. If it cannot, decide on another approach before continuing.

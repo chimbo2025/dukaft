@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useLedger } from "@/store/ledger";
 import { formatTsh, SHOP_LOCATION, SHOP_NAME, todayISO } from "@/data/entries";
 import { EntryCard } from "@/components/EntryCard";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,19 +35,20 @@ function Home() {
     .reduce((s, e) => s + e.amount, 0);
   const profit = sales - expenses;
 
-  const recent = [...entries]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 6);
+  const recent = [...entries].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
 
   return (
     <div className="px-4 pt-6">
-      <header>
-        <p className="text-sm font-bold text-muted-foreground">Karibu</p>
-        <h1 className="text-2xl font-extrabold leading-tight text-foreground">{SHOP_NAME}</h1>
-        <p className="text-sm text-muted-foreground">{SHOP_LOCATION}</p>
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-bold text-muted-foreground">Karibu</p>
+          <h1 className="text-2xl font-extrabold leading-tight text-foreground">{SHOP_NAME}</h1>
+          <p className="text-sm text-muted-foreground">{SHOP_LOCATION}</p>
+        </div>
+        <ThemeToggle />
       </header>
 
-      <section className="mt-5 rounded-3xl bg-sale p-5 text-primary-foreground shadow-sm">
+      <section className="mt-5 rounded-3xl bg-sale p-5 text-sale-foreground shadow-sm">
         <p className="text-sm font-bold opacity-90">Mauzo ya leo · Today's sales</p>
         <p className="mt-1 text-4xl font-extrabold">{formatTsh(sales)}</p>
       </section>
@@ -76,7 +78,7 @@ function Home() {
       <section className="mt-6">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-extrabold text-foreground">Recent entries</h2>
-          <Link to="/records" className="text-sm font-bold text-sale">
+          <Link to="/records" className="text-sm font-bold text-primary">
             See all
           </Link>
         </div>

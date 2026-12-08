@@ -74,18 +74,13 @@ Brand blue is for navigation and actions. Money keeps its own meaning in both mo
 - Touch targets are at least 48 × 48 px.
 - Money is shown as `TSh 12,500`, through one shared formatter.
 
-### Colours to fix
+### Colour tokens
 
-Measured from the current light tokens, before the new palette:
+Defined in `src/styles.css` for light and dark mode. `src/styles.contrast.test.ts` checks every text and background pair at 4.5:1 in both modes, so a colour change that breaks contrast fails the tests.
 
-| Use                              | Contrast  | Result                     |
-| -------------------------------- | --------- | -------------------------- |
-| Orange debt text and buttons     | 2.5 – 3.0 | Fails                      |
-| Green text and buttons           | 3.4 – 4.0 | Fails for normal text      |
-| Red expense text on pale red     | 4.1       | Just below for normal text |
-| Red buttons, grey secondary text | 5.0 – 5.1 | Passes                     |
-
-The current dark theme is the kit's default and does not use our colours.
+- Each money colour has a matching `-foreground` token for text on a filled button.
+- Brand blue (`primary`) is for navigation and actions; `gold` is the highlight action, with dark text.
+- The mode follows the phone unless the user picks light or dark; the choice is kept on the device.
 
 ## Layout and spacing
 

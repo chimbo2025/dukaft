@@ -13,7 +13,10 @@ export const Route = createFileRoute("/records")({
   head: () => ({
     meta: [
       { title: "Records — dukaLedger" },
-      { name: "description", content: "Search and filter every sale, expense and deni in your duka." },
+      {
+        name: "description",
+        content: "Search and filter every sale, expense and deni in your duka.",
+      },
       { property: "og:title", content: "Records — dukaLedger" },
       { property: "og:description", content: "Your full duka ledger with search and filters." },
     ],
@@ -58,7 +61,7 @@ function Records() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search item or customer…"
-        className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-base outline-none focus:border-sale"
+        className="mt-4 w-full rounded-2xl border border-border bg-card px-4 py-3.5 text-base outline-none focus:border-primary"
       />
 
       <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -67,7 +70,9 @@ function Records() {
             key={f.key}
             onClick={() => navigate({ search: { type: f.key } })}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-extrabold ${
-              type === f.key ? "bg-sale text-primary-foreground" : "bg-card text-muted-foreground"
+              type === f.key
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground"
             }`}
           >
             {f.label}
