@@ -9,7 +9,6 @@ A mobile-first shop ledger for dukas in Zanzibar. The goal is to help a shop own
 Still to do before the pilot starts (see [docs/02-mobile-pilot.md](docs/02-mobile-pilot.md)):
 
 - Install it on a real phone over https and check that it works offline (task 2).
-- Have a Swahili speaker review every word on the screens (task 12).
 - Hold a practice day with a shopkeeper (task 13, [docs/pilot-practice-day.md](docs/pilot-practice-day.md)).
 
 The Lovable demo link (https://dukaft.lovable.app) may show an older version.
@@ -63,7 +62,7 @@ One codebase serves both.
 - [x] Daily closing: expected cash against counted cash
 - [x] Data saved on the phone, with backup and restore
 - [x] Corrections that keep a history instead of overwriting
-- [x] Swahili interface (built; review by a Swahili speaker pending)
+- [x] Swahili interface, reviewed by a Swahili speaker
 - [x] Dates use Zanzibar time; reports show no misleading profit figure
 
 The pilot must accept a typed item and amount. Shops should not have to set up a product list before their first sale.

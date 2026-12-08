@@ -16,7 +16,7 @@ Do them in order. Each should fit in one working session.
       _Check:_ tests cover the hours between midnight and 3 a.m.
 - [ ] **2. Offline install spike.** Make the app installable and openable without internet, with the current TanStack Start and Lovable build.
       _Check:_ opens on an Android phone in flight mode. If it cannot, decide on another approach before continuing.
-      _Status:_ built; `npm run check:offline` passes in desktop Chrome. No https host for now (December 2026), so the app is tested in a desktop browser at phone sizes on localhost; see [Browser check at phone size](#browser-check-at-phone-size). The phone check waits until there is an https host.
+      _Status:_ built; `npm run check:offline` passes in desktop Chrome. No https host for now (December 2026), so the app is tested in a desktop browser at phone sizes on localhost; see [Browser check at phone size](#browser-check-at-phone-size). The browser check passed in December 2026. The phone check waits until there is an https host.
 - [x] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
       _Check:_ tests for partial payments, voids and transfers.
 - [x] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
@@ -34,8 +34,8 @@ Do them in order. Each should fit in one working session.
 - [x] **11. Backup and restore.** Export to a file and restore it on another phone.
       _Check:_ totals match after restoring.
       _Done:_ download or share a JSON file from Settings; restore from Settings or the setup screen, after a confirmation. Checked in `npm run check:app`.
-- [ ] **12. Swahili interface.** All text in Swahili, reviewed by a local speaker.
-      _Status:_ all text is in `src/i18n/sw.ts` and the page language is `sw`. Waiting for the review; see [Wording review](#wording-review).
+- [x] **12. Swahili interface.** All text in Swahili, reviewed by a local speaker.
+      _Done:_ all text is in `src/i18n/sw.ts` and the page language is `sw`. Reviewed in December 2026; no corrections were needed.
 - [ ] **13. Pre-pilot check.** One full practice day on a low-cost Android phone, offline.
       _Status:_ the same day runs in headless Chrome in `npm run check:app`. Waiting for the phone; follow [pilot-practice-day.md](pilot-practice-day.md).
 
