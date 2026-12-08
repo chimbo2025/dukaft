@@ -28,8 +28,9 @@
 
 Do them in order. Each should fit in one working session.
 
-- [ ] **1. Project setup.** Django project, settings from environment variables, SQLite, custom user model with email login (before the first migration), tests with pytest, lint with ruff, a README with how to run it.
+- [x] **1. Project setup.** Django project, settings from environment variables, SQLite, custom user model with email login (before the first migration), tests with pytest, lint with ruff, a README with how to run it.
       _Check:_ `pytest` passes; the admin panel opens at `http://localhost:8000/admin/` and a platform staff user can log in.
+      _Done:_ `accounts.User` logs in by email (stored in lower case, no username); settings from `.env`; 8 tests; admin login checked on a running server.
 - [ ] **2. Shops and roles.** `Shop`, `Membership` (user, shop, role), `Customer`. Admin pages for them.
       _Check:_ tests for roles; a user with no membership sees no shop.
 - [ ] **3. Login API.** Log in, log out, "who am I" with the user's shops and roles. CORS for the web app on `localhost:3000`.
