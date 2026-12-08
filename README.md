@@ -34,8 +34,27 @@ A **Swahili, offline-first shop-control system**: quick to use at the counter, w
 
 It will start serving people as a **pilot** with a small number of real shops.
 
+### Mobile and web
+
+One codebase serves both.
+
+|             | Mobile counter app                          | Web dashboard                                       |
+| ----------- | ------------------------------------------- | --------------------------------------------------- |
+| Used by     | Shopkeepers and staff                       | Owners, managers and platform admin                 |
+| For         | Sales, debts, repayments, daily closing     | Reports, statements, products, staff, subscriptions |
+| Connection  | Works offline                               | Online                                              |
+| Available   | Pilot, installed from the browser (PWA)     | Stage 2, with the backend                           |
+
+- What a user sees depends on their role, not on screen size or signal. The server enforces permissions.
+- Sync goes both ways. It runs while the app is open and shows what is waiting or was rejected.
+- Each record has a unique ID, and the server notes when it arrived, because phone clocks can be wrong.
+- The dashboard shows when each phone last synced.
+- Browser storage can be cleared, so the pilot needs backup and restore.
+- Still to check: PWA support with the current TanStack Start and Lovable build.
+
 ### Pilot version (next to build)
 
+- [ ] Installable on a phone and usable offline
 - [ ] Cash and credit sales, recorded in a few seconds
 - [ ] Partial and full repayments
 - [ ] Balance for each customer
@@ -62,7 +81,7 @@ Proposed pass mark, to confirm before starting: of 10 pilot shops, 5 still recor
 | Stage               | Features                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------- |
 | 1. Pilot            | The checklist above                                                                    |
-| 2. If it passes     | Backend and sync, customer credit limits, WhatsApp reminder drafts, wholesaler debts   |
+| 2. If it passes     | Backend and two-way sync, owner web dashboard, customer credit limits, WhatsApp reminder drafts, wholesaler debts   |
 | 3. If shops ask     | Stock and local units, staff roles, customer statements, restock and expiry alerts     |
 | 4. AI experiments   | Swahili text and voice entry first; later receipt photos and questions about the shop |
 
