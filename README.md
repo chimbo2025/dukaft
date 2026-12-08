@@ -2,31 +2,31 @@
 
 A mobile-first shop ledger for dukas in Zanzibar. The goal is to help a shop owner see, every day, where the money went: sales, customer debts, expenses, household use and cash on hand.
 
-**Demo**: https://dukaft.lovable.app
-
 ## Current status (December 2026)
 
-**Prototype. Not ready for real bookkeeping.** It runs on sample data and nothing is saved: reloading the page loses every change.
+**The pilot app is built and works offline.** Records are saved on the phone (IndexedDB) and can be backed up to a file and restored. It has not yet been used in a real shop.
+
+Still to do before the pilot starts (see [docs/02-mobile-pilot.md](docs/02-mobile-pilot.md)):
+
+- Install it on a real phone over https and check that it works offline (task 2).
+- Have a Swahili speaker review every word on the screens (task 12).
+- Hold a practice day with a shopkeeper (task 13, [docs/pilot-practice-day.md](docs/pilot-practice-day.md)).
+
+The Lovable demo link (https://dukaft.lovable.app) may show an older version.
 
 ### What works
 
-| Screen  | What it does                                                          |
-| ------- | --------------------------------------------------------------------- |
-| Home    | Today's sales, expenses and profit, total unpaid debts, recent entries |
-| Add     | Record a sale (_mauzo_), expense (_matumizi_) or debt (_deni_)        |
-| Records | Search and filter entries by type, text and date; mark a debt as paid |
-| Reports | Sales against expenses for the last 7 or 30 days, top 5 items         |
+| Screen                       | What it does                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home (_Nyumbani_)            | Cash in the drawer, today's sales, money in and out, customers' debts, recent records, backup reminder                                              |
+| Add (_Ongeza_)               | Sales paid in cash, mobile money, on credit or part-paid; repayments; old debts; expenses and stock; household cash or goods; cash/mobile transfers |
+| Records (_Kumbukumbu_)       | Search and filter by type and date; open a record; void it or correct it, keeping the history                                                       |
+| Customers (_Wateja_)         | Balance per customer, history, partial or full repayments                                                                                           |
+| Close the day (_Funga siku_) | Expected cash against counted cash, with the difference saved                                                                                       |
+| Reports (_Ripoti_)           | Sales, money in and out for a period, a daily chart and top items. No profit figure, because stock bought is not a loss                             |
+| Settings (_Mipangilio_)      | Shop details, light or dark theme, storage, backup and restore                                                                                      |
 
-### Known problems
-
-- No data storage, backend or user accounts.
-- Credit sales and repaid debts are not counted in sales or profit.
-- No partial repayments and no total per customer.
-- The date is taken in UTC, so "today" is wrong between midnight and 3 a.m. in Zanzibar.
-- Profit is sales minus all expenses, so buying stock looks like a loss.
-- Entries accept empty or future dates, and cannot be edited or removed.
-- The interface mixes English and Swahili.
-- No automated tests.
+A sample shop with 20 days of records can be loaded from the first screen, to try the app before using it for real.
 
 ## The product we are building
 
@@ -38,33 +38,33 @@ It will start serving people as a **pilot** with a small number of real shops.
 
 One codebase serves both.
 
-|             | Mobile counter app                          | Web dashboard                                       |
-| ----------- | ------------------------------------------- | --------------------------------------------------- |
-| Used by     | Shopkeepers and staff                       | Owners, managers and platform admin                 |
-| For         | Sales, debts, repayments, daily closing     | Reports, statements, products, staff, subscriptions |
-| Connection  | Works offline                               | Online                                              |
-| Available   | Pilot, installed from the browser (PWA)     | Stage 2, with the backend                           |
+|            | Mobile counter app                      | Web dashboard                                       |
+| ---------- | --------------------------------------- | --------------------------------------------------- |
+| Used by    | Shopkeepers and staff                   | Owners, managers and platform admin                 |
+| For        | Sales, debts, repayments, daily closing | Reports, statements, products, staff, subscriptions |
+| Connection | Works offline                           | Online                                              |
+| Available  | Pilot, installed from the browser (PWA) | Stage 2, with the backend                           |
 
 - What a user sees depends on their role, not on screen size or signal. The server enforces permissions.
 - Sync goes both ways. It runs while the app is open and shows what is waiting or was rejected.
 - Each record has a unique ID, and the server notes when it arrived, because phone clocks can be wrong.
 - The dashboard shows when each phone last synced.
 - Browser storage can be cleared, so the pilot needs backup and restore.
-- Still to check: PWA support with the current TanStack Start and Lovable build.
+- The pilot is a PWA: a service worker keeps it working offline once it has been opened over https.
 
-### Pilot version (next to build)
+### Pilot version (stage 1)
 
-- [ ] Installable on a phone and usable offline
-- [ ] Cash and credit sales, recorded in a few seconds
-- [ ] Partial and full repayments
-- [ ] Balance for each customer
-- [ ] Household withdrawals (cash or goods), kept apart from shop expenses
-- [ ] Cash and mobile money tracked separately
-- [ ] Daily closing: expected cash against counted cash
-- [ ] Data saved on the phone, with backup and restore
-- [ ] Corrections that keep a history instead of overwriting
-- [ ] Swahili interface
-- [ ] Fix the date and profit problems above
+- [x] Installable on a phone and usable offline (built; still to check on a real phone)
+- [x] Cash and credit sales, recorded in a few seconds
+- [x] Partial and full repayments
+- [x] Balance for each customer
+- [x] Household withdrawals (cash or goods), kept apart from shop expenses
+- [x] Cash and mobile money tracked separately
+- [x] Daily closing: expected cash against counted cash
+- [x] Data saved on the phone, with backup and restore
+- [x] Corrections that keep a history instead of overwriting
+- [x] Swahili interface (built; review by a Swahili speaker pending)
+- [x] Dates use Zanzibar time; reports show no misleading profit figure
 
 The pilot must accept a typed item and amount. Shops should not have to set up a product list before their first sale.
 
@@ -78,12 +78,12 @@ Proposed pass mark, to confirm before starting: of 10 pilot shops, 5 still recor
 
 ## Roadmap
 
-| Stage               | Features                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| 1. Pilot            | The checklist above                                                                    |
-| 2. If it passes     | Backend and two-way sync, owner web dashboard, customer credit limits, WhatsApp reminder drafts, wholesaler debts   |
-| 3. If shops ask     | Stock and local units, staff roles, customer statements, restock and expiry alerts     |
-| 4. AI experiments   | Swahili text and voice entry first; later receipt photos and questions about the shop |
+| Stage             | Features                                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1. Pilot          | The checklist above                                                                                               |
+| 2. If it passes   | Backend and two-way sync, owner web dashboard, customer credit limits, WhatsApp reminder drafts, wholesaler debts |
+| 3. If shops ask   | Stock and local units, staff roles, customer statements, restock and expiry alerts                                |
+| 4. AI experiments | Swahili text and voice entry first; later receipt photos and questions about the shop                             |
 
 Pricing is not decided. It will be set from what pilot shops are willing to pay.
 
@@ -102,12 +102,18 @@ Pricing is not decided. It will be set from what pilot shops are willing to pay.
 
 **Planned backend (stage 2):** Django, Django REST Framework and PostgreSQL, as a single modular application.
 
-| Path                  | Contents                                  |
-| --------------------- | ----------------------------------------- |
-| `src/routes/`         | The four screens and the root layout      |
-| `src/store/ledger.tsx` | In-memory ledger state                    |
-| `src/data/entries.ts` | Entry type, formatting and sample entries |
-| `src/components/`     | Entry card, bottom navigation, UI kit     |
+| Path                   | Contents                                                                |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `src/routes/`          | Screens and the root layout                                             |
+| `src/features/`        | Larger screen parts: home, add, records, customers, backup, setup       |
+| `src/domain/`          | Records, money, dates, validation and the ledger arithmetic, with tests |
+| `src/storage/`         | IndexedDB storage, the ledger service, backup and restore, sample shop  |
+| `src/store/ledger.tsx` | React state on top of the ledger service                                |
+| `src/components/`      | Shared layout, forms, record cards, bottom navigation, UI kit           |
+| `src/i18n/sw.ts`       | Every Swahili word on the screens                                       |
+| `src/pwa/`             | Service worker and its registration                                     |
+| `scripts/`             | Node build, offline and app checks, icon maker                          |
+| `docs/`                | The plans; start with [docs/00-overview.md](docs/00-overview.md)        |
 
 ## Development
 
@@ -119,6 +125,19 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+Checks to run before committing:
+
+```sh
+npm test              # unit tests
+npm run typecheck
+npm run lint
+npm run build:node    # build that runs with node .output/server/index.mjs
+npm run check:offline # starts the node build itself; run build:node first
+npm run check:app     # starts the node build itself; run build:node first
+```
+
+The offline app only works over https or on localhost, because browsers only run service workers there.
 
 ## Lovable
 
