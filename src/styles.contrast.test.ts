@@ -50,6 +50,8 @@ const pairs: [text: string, background: string][] = [
   ["primary", "card"],
   ["primary", "background"],
   ["primary-foreground", "primary"],
+  ["accent-foreground", "accent"],
+  ["secondary-foreground", "secondary"],
   ["destructive-foreground", "destructive"],
   ["sale", "card"],
   ["sale", "background"],

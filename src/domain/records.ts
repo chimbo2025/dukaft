@@ -93,6 +93,8 @@ export type Shop = {
   /** Business date of the opening cash count. */
   openingDate: string;
   createdAt: string;
+  /** Sample shop for trying the app; can be cleared to start for real. */
+  demo?: boolean;
 };
 
 export type Customer = {
@@ -106,6 +108,13 @@ export type Customer = {
 export function createId(): string {
   return crypto.randomUUID();
 }
+
+/** A new record as a form produces it, before the ledger adds id, shop and time. */
+export type NewRecord = LedgerRecord extends infer R
+  ? R extends LedgerRecord
+    ? Omit<R, "id" | "shopId" | "createdAt" | "voidedAt" | "voidReason">
+    : never
+  : never;
 
 export function isActive(record: LedgerRecord): boolean {
   return record.voidedAt === undefined;

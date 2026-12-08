@@ -1,0 +1,247 @@
+import { describe, expect, it } from "vitest";
+import { customerBalance } from "@/domain/ledger";
+import { createLedger, normalisePhone } from "./ledger-service";
+import { createMemoryStore } from "./store";
+
+const NOW = new Date("2026-12-07T10:00:00Z"); // 13:00 in Zanzibar
+const TODAY = "2026-12-07";
+
+async function setup() {
+  const store = createMemoryStore();
+  const ledger = createLedger(store, () => NOW);
+  const shop = await ledger.createShop({
+    name: " Duka la Mama ",
+    location: "Unguja",
+    openingCash: "50,000",
+  });
+  if (!shop.ok) throw new Error(shop.error);
+  return { store, ledger };
+}
+
+describe("ledger service", () => {
+  it("creates the shop with opening cash dated today", async () => {
+    const { ledger } = await setup();
+    expect(ledger.getData().shop).toMatchObject({
+      name: "Duka la Mama",
+      openingCash: 50000,
+      openingDate: TODAY,
+    });
+  });
+
+  it("rejects a shop without a name or with a bad opening amount", async () => {
+    const ledger = createLedger(createMemoryStore(), () => NOW);
+    expect(await ledger.createShop({ name: " ", location: "", openingCash: "0" })).toEqual({
+      ok: false,
+      error: "name_required",
+    });
+    expect(await ledger.createShop({ name: "Duka", location: "", openingCash: "abc" })).toEqual({
+      ok: false,
+      error: "opening_cash_invalid",
+    });
+  });
+
+  it("saves records so they are there after reopening", async () => {
+    const { store, ledger } = await setup();
+    await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Mkate",
+      total: 500,
+      paidCash: 500,
+      paidMobile: 0,
+    });
+    const reopened = createLedger(store, () => NOW);
+    await reopened.load();
+    expect(reopened.getData().records).toHaveLength(1);
+    expect(reopened.getData().shop?.name).toBe("Duka la Mama");
+  });
+
+  it("does not save a record that fails validation", async () => {
+    const { store, ledger } = await setup();
+    const result = await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Mkate",
+      total: 500,
+      paidCash: 0,
+      paidMobile: 0,
+    });
+    expect(result).toEqual({ ok: false, error: ["credit_needs_customer"] });
+    expect((await store.load()).records).toHaveLength(0);
+  });
+
+  it("handles a credit sale, partial repayment and full repayment", async () => {
+    const { ledger } = await setup();
+    const c = await ledger.addCustomer({ name: "Juma", phone: "" });
+    if (!c.ok) throw new Error();
+    const id = c.value.id;
+    await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Mchele",
+      total: 18500,
+      paidCash: 0,
+      paidMobile: 0,
+      customerId: id,
+    });
+    await ledger.addRecord({
+      type: "repayment",
+      businessDate: TODAY,
+      customerId: id,
+      amount: 3000,
+      method: "cash",
+    });
+    expect(customerBalance(ledger.getData().records, id)).toBe(15500);
+    const tooMuch = await ledger.addRecord({
+      type: "repayment",
+      businessDate: TODAY,
+      customerId: id,
+      amount: 15501,
+      method: "cash",
+    });
+    expect(tooMuch.ok).toBe(false);
+    await ledger.addRecord({
+      type: "repayment",
+      businessDate: TODAY,
+      customerId: id,
+      amount: 15500,
+      method: "mobile",
+    });
+    expect(customerBalance(ledger.getData().records, id)).toBe(0);
+  });
+
+  it("corrects a record by voiding it and saving the replacement together", async () => {
+    const { store, ledger } = await setup();
+    const sale = await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Sukari",
+      total: 32000,
+      paidCash: 32000,
+      paidMobile: 0,
+    });
+    if (!sale.ok) throw new Error();
+    const fixed = await ledger.correctRecord(
+      sale.value.id,
+      {
+        type: "sale",
+        businessDate: TODAY,
+        description: "Sukari",
+        total: 3200,
+        paidCash: 3200,
+        paidMobile: 0,
+      },
+      "Sifuri moja zaidi",
+    );
+    if (!fixed.ok) throw new Error(String(fixed.error));
+    const saved = (await store.load()).records;
+    expect(saved).toHaveLength(2);
+    expect(saved.find((r) => r.id === sale.value.id)).toMatchObject({
+      voidReason: "Sifuri moja zaidi",
+    });
+    expect(fixed.value.replacesId).toBe(sale.value.id);
+    // Cannot correct the same record twice.
+    const again = await ledger.correctRecord(
+      sale.value.id,
+      { type: "sale", businessDate: TODAY, description: "x", total: 1, paidCash: 1, paidMobile: 0 },
+      "x",
+    );
+    expect(again).toEqual({ ok: false, error: "already_voided" });
+  });
+
+  it("lets a corrected repayment use the balance the original used", async () => {
+    const { ledger } = await setup();
+    const c = await ledger.addCustomer({ name: "Ali", phone: "" });
+    if (!c.ok) throw new Error();
+    await ledger.addRecord({
+      type: "openingDebt",
+      businessDate: TODAY,
+      customerId: c.value.id,
+      amount: 5000,
+    });
+    const pay = await ledger.addRecord({
+      type: "repayment",
+      businessDate: TODAY,
+      customerId: c.value.id,
+      amount: 4000,
+      method: "cash",
+    });
+    if (!pay.ok) throw new Error();
+    const fixed = await ledger.correctRecord(
+      pay.value.id,
+      {
+        type: "repayment",
+        businessDate: TODAY,
+        customerId: c.value.id,
+        amount: 5000,
+        method: "cash",
+      },
+      "Alilipa yote",
+    );
+    expect(fixed.ok).toBe(true);
+  });
+
+  it("keeps a failed correction from voiding the original", async () => {
+    const { ledger } = await setup();
+    const sale = await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Soda",
+      total: 1000,
+      paidCash: 1000,
+      paidMobile: 0,
+    });
+    if (!sale.ok) throw new Error();
+    const bad = await ledger.correctRecord(
+      sale.value.id,
+      {
+        type: "sale",
+        businessDate: "2026-12-09",
+        description: "Soda",
+        total: 1000,
+        paidCash: 1000,
+        paidMobile: 0,
+      },
+      "x",
+    );
+    expect(bad).toEqual({ ok: false, error: ["date_future"] });
+    expect(ledger.getData().records[0]!.voidedAt).toBeUndefined();
+  });
+
+  it("checks customer names and phone numbers", async () => {
+    const { ledger } = await setup();
+    expect((await ledger.addCustomer({ name: "Bi Zainab", phone: "0777 123 456" })).ok).toBe(true);
+    expect(await ledger.addCustomer({ name: "bi  zainab", phone: "" })).toEqual({
+      ok: false,
+      error: "duplicate_name",
+    });
+    expect(await ledger.addCustomer({ name: "Haji", phone: "12" })).toEqual({
+      ok: false,
+      error: "phone_invalid",
+    });
+    expect(await ledger.addCustomer({ name: "", phone: "" })).toEqual({
+      ok: false,
+      error: "name_required",
+    });
+  });
+
+  it("removes a phone number when it is cleared", async () => {
+    const { ledger } = await setup();
+    const c = await ledger.addCustomer({ name: "Ali", phone: "0712345678" });
+    if (!c.ok) throw new Error();
+    const updated = await ledger.updateCustomer(c.value.id, { name: "Ali Juma", phone: "" });
+    expect(updated.ok && updated.value).toEqual(
+      expect.not.objectContaining({ phone: expect.anything() }),
+    );
+  });
+});
+
+describe("normalisePhone", () => {
+  it.each([
+    ["0777 123 456", "0777123456"],
+    ["+255 777-123-456", "+255777123456"],
+  ])("accepts %s", (input, out) => expect(normalisePhone(input)).toBe(out));
+  it.each(["123", "abc", "0777 12a 456", "+255 777 123 456 789 012"])("rejects %s", (input) =>
+    expect(normalisePhone(input)).toBeNull(),
+  );
+});

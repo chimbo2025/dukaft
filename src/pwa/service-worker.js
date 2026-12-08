@@ -10,7 +10,7 @@ const ASSETS = __DUKAFT_ASSETS__; // hashed JS and CSS from this build
 
 const CACHE = `dukaft-app-${VERSION}`;
 const FONT_CACHE = "dukaft-fonts";
-const PAGES = ["/", "/add", "/records", "/reports"];
+const PAGES = ["/", "/add", "/records", "/customers", "/closing", "/reports", "/settings"];
 const STATIC = [
   "/manifest.webmanifest",
   "/favicon.ico",

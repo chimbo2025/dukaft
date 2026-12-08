@@ -12,15 +12,15 @@
 
 ## Fields on every record
 
-| Field          | Meaning                                  |
-| -------------- | ---------------------------------------- |
-| `id`           | UUID                                     |
-| `shopId`       | Shop that owns the record                |
-| `businessDate` | `YYYY-MM-DD` in shop time                |
-| `createdAt`    | Device timestamp                         |
-| `voidedAt`     | Set when voided                          |
-| `voidReason`   | Why                                      |
-| `replacesId`   | The voided record this one corrects      |
+| Field          | Meaning                             |
+| -------------- | ----------------------------------- |
+| `id`           | UUID                                |
+| `shopId`       | Shop that owns the record           |
+| `businessDate` | `YYYY-MM-DD` in shop time           |
+| `createdAt`    | Device timestamp                    |
+| `voidedAt`     | Set when voided                     |
+| `voidReason`   | Why                                 |
+| `replacesId`   | The voided record this one corrects |
 
 The backend adds `receivedAt` and `recordedBy`.
 
@@ -38,7 +38,7 @@ Every record has a `type` saying what it is. `method` is `cash` or `mobile`. Cod
 | `transfer`    | `amount`, `from`, `to`                                          | Between cash and mobile money                              |
 | `dayClosing`  | `expectedCash`, `countedCash`, `note?`                          | One active closing per business date                       |
 
-`Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited.
+`Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited. A sample shop for trying the app has `demo: true`; the app shows a banner and offers to clear it, and it is never mixed with a real shop.
 
 Checks before saving are in `src/domain/validation.ts`; they return every problem at once as error codes.
 
@@ -62,12 +62,12 @@ Real profit needs the buying cost of what was sold, which the pilot does not rec
 
 ## Mapping to the backend
 
-| Phone         | Backend entity (blueprint)               |
-| ------------- | ---------------------------------------- |
+| Phone         | Backend entity (blueprint)                |
+| ------------- | ----------------------------------------- |
 | `Sale`        | `Sale` (line items and products optional) |
-| `Repayment`   | `CustomerPayment`                        |
-| `Expense`     | `Expense` or `Purchase`, by `kind`       |
-| `Transfer`    | `CashMovement`                           |
-| `DayClosing`  | `CashSession`                            |
-| `OpeningDebt` | New                                      |
-| `Withdrawal`  | New                                      |
+| `Repayment`   | `CustomerPayment`                         |
+| `Expense`     | `Expense` or `Purchase`, by `kind`        |
+| `Transfer`    | `CashMovement`                            |
+| `DayClosing`  | `CashSession`                             |
+| `OpeningDebt` | New                                       |
+| `Withdrawal`  | New                                       |

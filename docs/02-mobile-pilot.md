@@ -19,19 +19,25 @@ Do them in order. Each should fit in one working session.
       _Status:_ built; `npm run check:offline` passes in desktop Chrome. Waiting for the phone check.
 - [x] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
       _Check:_ tests for partial payments, voids and transfers.
-- [ ] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
+- [x] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
       _Check:_ entries survive closing the app.
-- [ ] **5. Sales.** Cash, mobile money, credit and part-paid.
+      _Done:_ `src/storage/`; the sample shop is separate and marked `demo`. Checked by reloading in `npm run check:app` and reopening in `ledger-service.test.ts`.
+- [x] **5. Sales.** Cash, mobile money, credit and part-paid.
       _Check:_ a cash sale takes under 10 seconds.
-- [ ] **6. Customers and debts.** Customer list, balance, history, opening debt, partial and full repayment.
-- [ ] **7. Money out.** Expenses, household withdrawals, cash and mobile transfers.
-- [ ] **8. Corrections.** Void with a reason, and re-enter. History stays visible.
-- [ ] **9. Daily closing.** Expected against counted cash, difference and note.
-- [ ] **10. Home and reports.** Rebuild on the new records and replace the misleading profit figure.
-- [ ] **11. Backup and restore.** Export to a file and restore it on another phone.
+      _Done:_ a repeat item is two taps (quick pick, Hifadhi); a new item is name, price, Hifadhi. Time it again on the phone in task 13.
+- [x] **6. Customers and debts.** Customer list, balance, history, opening debt, partial and full repayment.
+- [x] **7. Money out.** Expenses, household withdrawals, cash and mobile transfers.
+- [x] **8. Corrections.** Void with a reason, and re-enter. History stays visible.
+- [x] **9. Daily closing.** Expected against counted cash, difference and note.
+- [x] **10. Home and reports.** Rebuild on the new records and replace the misleading profit figure.
+      _Done:_ reports show sales, money in and out, credit, top items and a note on why profit is not shown yet.
+- [x] **11. Backup and restore.** Export to a file and restore it on another phone.
       _Check:_ totals match after restoring.
+      _Done:_ download or share a JSON file from Settings; restore from Settings or the setup screen, after a confirmation. Checked in `npm run check:app`.
 - [ ] **12. Swahili interface.** All text in Swahili, reviewed by a local speaker.
+      _Status:_ all text is in `src/i18n/sw.ts` and the page language is `sw`. Waiting for the review; see [Wording review](#wording-review).
 - [ ] **13. Pre-pilot check.** One full practice day on a low-cost Android phone, offline.
+      _Status:_ the same day runs in headless Chrome in `npm run check:app`. Waiting for the phone; follow [pilot-practice-day.md](pilot-practice-day.md).
 
 ## Ready for shops when
 
@@ -46,7 +52,7 @@ How the app works without internet (task 2):
 
 - `public/manifest.webmanifest` and `public/icons/` make it installable. Redraw icons with `npm run icons`.
 - `src/pwa/service-worker.js` is a template. The build fills in that build's file list and writes `/sw.js`.
-- On the first online visit, the phone stores the app files and the four screens.
+- On the first online visit, the phone stores the app files and the main screens. Detail screens open from the stored home screen.
 - Screens come from the network if it answers within 4 seconds, otherwise from the phone.
 - A new deploy takes effect after the app is fully closed and reopened.
 - The service worker runs only in production builds, never in the dev server or Lovable's preview.
@@ -58,3 +64,27 @@ How the app works without internet (task 2):
 2. Choose **Install app** or **Add to Home screen** from the menu.
 3. Turn on flight mode and close the app completely.
 4. Open it from the home screen and visit every screen.
+
+## Checks
+
+| Command                 | What it does                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `npm test`              | Unit tests: dates, money, records, ledger, storage, backup, colour contrast     |
+| `npm run typecheck`     | TypeScript                                                                      |
+| `npm run build:node`    | Production build that runs locally                                              |
+| `npm run check:offline` | The built app installs, and opens every main screen with the server stopped     |
+| `npm run check:app`     | A full shop day in Chrome at phone size; screenshots go to `.output/app-check/` |
+
+`check:app` sets up a shop, sells for cash and on credit, takes a repayment, records an expense, a household withdrawal and a transfer, corrects and voids records, closes the day, reloads, backs up, restores, and switches to dark mode.
+
+## Wording review
+
+For task 12. All visible text is in `src/i18n/sw.ts`. Ask the reviewer to check in particular:
+
+- Record names: Mauzo, Malipo ya deni, Deni la zamani, Matumizi, Matumizi ya nyumbani, Kuhamisha pesa, Kufunga siku.
+- Closing words: Pesa inayotarajiwa kwenye droo, Imezidi, Imepungua.
+- Short weekday names on the reports chart (Jtt, Jnn, Jtn, Alh, Iju, Jmo, Jpi) and month names (Jan … Des).
+- Error messages: they should say what to do next.
+- Whether "droo", "nakala" and "taslimu" are the words shopkeepers use.
+
+Change wording only in `sw.ts`, then run `npm test` and `npm run check:app`, which look for some of these words.

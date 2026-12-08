@@ -4,14 +4,14 @@ For the mobile app and the web dashboard. Both live in this repository and share
 
 ## Base
 
-| Concern       | Standard                                                    |
-| ------------- | ----------------------------------------------------------- |
-| Components    | shadcn/ui from `src/components/ui`, built on Radix          |
-| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`   |
-| Icons         | Lucide                                                      |
-| Font          | Nunito, with a system fallback                              |
-| Forms         | React Hook Form with Zod validation                         |
-| Accessibility | WCAG 2.2 level AA                                           |
+| Concern       | Standard                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Components    | shadcn/ui from `src/components/ui`, built on Radix                                              |
+| Styling       | Tailwind CSS 4 with the colour tokens in `src/styles.css`                                       |
+| Icons         | Lucide                                                                                          |
+| Font          | Nunito, with a system fallback                                                                  |
+| Forms         | Plain React state; rules checked in `src/domain/validation.ts`, so screens and tests share them |
+| Accessibility | WCAG 2.2 level AA                                                                               |
 
 Use an existing component before writing a new one. Remove kit components that are still unused after the pilot.
 
@@ -19,11 +19,11 @@ Use an existing component before writing a new one. Remove kit components that a
 
 Reference images are in `design/` (kept local, see [Reference images](#reference-images)). They set the style, not the content: screens follow our own records and flows.
 
-| Image                                         | Use it for                                       |
-| --------------------------------------------- | ------------------------------------------------ |
-| `Creative & Modern UI design of Banking app.jpg` | Overall look; dark mode                       |
-| The five "Job Finder" images                  | Light mode, cards, chips, search, bottom bar     |
-| `a79a692d...jpg` (spacing cheat sheet)        | Grid and spacing                                 |
+| Image                                            | Use it for                                   |
+| ------------------------------------------------ | -------------------------------------------- |
+| `Creative & Modern UI design of Banking app.jpg` | Overall look; dark mode                      |
+| The five "Job Finder" images                     | Light mode, cards, chips, search, bottom bar |
+| `a79a692d...jpg` (spacing cheat sheet)           | Grid and spacing                             |
 
 ### Look
 
@@ -38,14 +38,14 @@ Reference images are in `design/` (kept local, see [Reference images](#reference
 
 Both modes are required, follow the phone's setting by default, and can be switched in settings.
 
-| Token role       | Light (Job Finder)           | Dark (Banking app)                 |
-| ---------------- | ---------------------------- | ---------------------------------- |
-| Page background  | Near-white with a cool tint  | Deep navy                          |
-| Card             | White                        | Lighter navy, slightly translucent |
-| Primary (brand)  | Sky blue                     | Sky blue, lightened                |
-| Highlight action | Gold                         | Gold                               |
-| Main text        | Dark navy                    | Near-white                         |
-| Secondary text   | Mid grey-blue                | Light grey-blue                    |
+| Token role       | Light (Job Finder)          | Dark (Banking app)                 |
+| ---------------- | --------------------------- | ---------------------------------- |
+| Page background  | Near-white with a cool tint | Deep navy                          |
+| Card             | White                       | Lighter navy, slightly translucent |
+| Primary (brand)  | Sky blue                    | Sky blue, lightened                |
+| Highlight action | Gold                        | Gold                               |
+| Main text        | Dark navy                   | Near-white                         |
+| Secondary text   | Mid grey-blue               | Light grey-blue                    |
 
 Exact values are set in task 1 of the [mobile pilot](02-mobile-pilot.md) and must pass the contrast rules below in **both** modes.
 
@@ -58,14 +58,14 @@ Brand blue is for navigation and actions. Money keeps its own meaning in both mo
 
 ### Where we differ from the references
 
-| Reference shows                 | We do instead                                        | Why                                               |
-| ------------------------------- | ---------------------------------------------------- | ------------------------------------------------- |
-| Pale grey text on white         | Secondary text at least 4.5:1                        | Phones are used in bright shop light              |
-| White text on gold button       | Dark text on gold                                    | White on gold is unreadable                       |
-| Strong background blur          | Light blur on headers only, or a flat fill fallback  | Blur is slow on low-cost Android phones           |
-| Customer photos                 | Initials in a coloured circle                        | We don't collect photos                           |
-| Small 11–12 px labels           | At least 14 px; amounts larger                       | Readability for all ages                          |
-| English, `$` and `₹`            | Swahili text, `TSh 12,500`                           | Our users                                         |
+| Reference shows           | We do instead                                       | Why                                     |
+| ------------------------- | --------------------------------------------------- | --------------------------------------- |
+| Pale grey text on white   | Secondary text at least 4.5:1                       | Phones are used in bright shop light    |
+| White text on gold button | Dark text on gold                                   | White on gold is unreadable             |
+| Strong background blur    | Light blur on headers only, or a flat fill fallback | Blur is slow on low-cost Android phones |
+| Customer photos           | Initials in a coloured circle                       | We don't collect photos                 |
+| Small 11–12 px labels     | At least 14 px; amounts larger                      | Readability for all ages                |
+| English, `$` and `₹`      | Swahili text, `TSh 12,500`                          | Our users                               |
 
 ## Visual rules
 
@@ -86,18 +86,18 @@ Defined in `src/styles.css` for light and dark mode. `src/styles.contrast.test.t
 
 From the spacing cheat sheet, on a 390 px wide phone:
 
-| Item              | Value                                   |
-| ----------------- | --------------------------------------- |
-| Grid              | 4 columns, 20 px side margin, 20 px gutter |
-| Spacing scale     | Multiples of 4 px                       |
-| Gap between sections | 24 px                                |
-| Card corners      | About 24 px; chips and buttons fully rounded |
+| Item                 | Value                                        |
+| -------------------- | -------------------------------------------- |
+| Grid                 | 4 columns, 20 px side margin, 20 px gutter   |
+| Spacing scale        | Multiples of 4 px                            |
+| Gap between sections | 24 px                                        |
+| Card corners         | About 24 px; chips and buttons fully rounded |
 
-| Screen | Mobile counter                          | Web dashboard                         |
-| ------ | --------------------------------------- | ------------------------------------- |
-| Shape  | One column                              | Sidebar and wide content              |
-| Nav    | Bottom bar with raised add button       | Sidebar, navy in both modes           |
-| Data   | Card rows                               | Tables that become card rows when narrow |
+| Screen | Mobile counter                    | Web dashboard                            |
+| ------ | --------------------------------- | ---------------------------------------- |
+| Shape  | One column                        | Sidebar and wide content                 |
+| Nav    | Bottom bar with raised add button | Sidebar, navy in both modes              |
+| Data   | Card rows                         | Tables that become card rows when narrow |
 
 ## Behaviour
 

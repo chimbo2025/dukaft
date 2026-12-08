@@ -1,0 +1,208 @@
+/**
+ * The ledger as the app uses it: holds the shop's data in memory, validates
+ * every change, saves it to the store, then tells subscribers. Screens use
+ * it through src/store/ledger.tsx. Nothing here depends on React.
+ */
+import { businessDate } from "@/domain/dates";
+import { parseAmount } from "@/domain/money";
+import {
+  createId,
+  isActive,
+  voidRecord,
+  type Customer,
+  type LedgerRecord,
+  type NewRecord,
+  type Shop,
+  type VoidError,
+} from "@/domain/records";
+import { validateRecord, type RecordError } from "@/domain/validation";
+import { emptyData, type LedgerData, type LedgerStore } from "./store";
+
+export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
+
+export type ShopInput = { name: string; location: string; openingCash: string };
+export type ShopError = "name_required" | "opening_cash_invalid";
+
+export type CustomerInput = { name: string; phone: string };
+export type CustomerError = "name_required" | "phone_invalid" | "duplicate_name" | "not_found";
+
+export type VoidResultError = VoidError | "not_found";
+
+/** Digits only, 9 to 15 of them; spaces, dashes and a leading + are allowed. */
+export function normalisePhone(input: string): string | null {
+  const trimmed = input.trim();
+  if (!/^\+?[\d\s-]+$/.test(trimmed)) return null;
+  const digits = trimmed.replace(/[\s-]/g, "");
+  const count = digits.replace("+", "").length;
+  return count >= 9 && count <= 15 ? digits : null;
+}
+
+export function createLedger(store: LedgerStore, clock: () => Date = () => new Date()) {
+  let data: LedgerData = emptyData();
+  const listeners = new Set<() => void>();
+
+  const set = (next: LedgerData) => {
+    data = next;
+    for (const listener of listeners) listener();
+  };
+  const today = () => businessDate(clock());
+  const now = () => clock().toISOString();
+
+  function requireShop(): Shop {
+    if (!data.shop) throw new Error("No shop set up");
+    return data.shop;
+  }
+
+  function checkCustomer(
+    input: CustomerInput,
+    exceptId?: string,
+  ): Result<{ name: string; phone?: string }, CustomerError> {
+    const name = input.name.trim().replace(/\s+/g, " ");
+    if (!name) return { ok: false, error: "name_required" };
+    const taken = data.customers.some(
+      (c) => c.id !== exceptId && c.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+    );
+    if (taken) return { ok: false, error: "duplicate_name" };
+    if (!input.phone.trim()) return { ok: true, value: { name } };
+    const phone = normalisePhone(input.phone);
+    if (!phone) return { ok: false, error: "phone_invalid" };
+    return { ok: true, value: { name, phone } };
+  }
+
+  function complete(draft: NewRecord): LedgerRecord {
+    return { ...draft, id: createId(), shopId: requireShop().id, createdAt: now() } as LedgerRecord;
+  }
+
+  function context() {
+    return {
+      records: data.records,
+      customerIds: new Set(data.customers.map((c) => c.id)),
+      today: today(),
+    };
+  }
+
+  const replaceRecords = (changed: LedgerRecord[]) => {
+    const byId = new Map(data.records.map((r) => [r.id, r]));
+    for (const r of changed) byId.set(r.id, r);
+    return [...byId.values()];
+  };
+
+  return {
+    getData: () => data,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    today,
+
+    async load() {
+      set(await store.load());
+    },
+
+    async createShop(input: ShopInput, demo = false): Promise<Result<Shop, ShopError>> {
+      const name = input.name.trim();
+      if (!name) return { ok: false, error: "name_required" };
+      const raw = input.openingCash.trim();
+      const cash = raw === "0" || raw === "" ? { ok: true as const, value: 0 } : parseAmount(raw);
+      if (!cash.ok) return { ok: false, error: "opening_cash_invalid" };
+      const shop: Shop = {
+        id: createId(),
+        name,
+        location: input.location.trim(),
+        openingCash: cash.value,
+        openingDate: today(),
+        createdAt: now(),
+        ...(demo ? { demo: true } : {}),
+      };
+      await store.saveShop(shop);
+      set({ ...data, shop });
+      return { ok: true, value: shop };
+    },
+
+    async updateShop(input: { name: string; location: string }): Promise<Result<Shop, ShopError>> {
+      const name = input.name.trim();
+      if (!name) return { ok: false, error: "name_required" };
+      const shop = { ...requireShop(), name, location: input.location.trim() };
+      await store.saveShop(shop);
+      set({ ...data, shop });
+      return { ok: true, value: shop };
+    },
+
+    async addCustomer(input: CustomerInput): Promise<Result<Customer, CustomerError>> {
+      const checked = checkCustomer(input);
+      if (!checked.ok) return checked;
+      const customer: Customer = {
+        id: createId(),
+        shopId: requireShop().id,
+        ...checked.value,
+        createdAt: now(),
+      };
+      await store.saveCustomer(customer);
+      set({ ...data, customers: [...data.customers, customer] });
+      return { ok: true, value: customer };
+    },
+
+    async updateCustomer(
+      id: string,
+      input: CustomerInput,
+    ): Promise<Result<Customer, CustomerError>> {
+      const existing = data.customers.find((c) => c.id === id);
+      if (!existing) return { ok: false, error: "not_found" };
+      const checked = checkCustomer(input, id);
+      if (!checked.ok) return checked;
+      const { phone: _old, ...rest } = existing;
+      const customer: Customer = { ...rest, ...checked.value };
+      await store.saveCustomer(customer);
+      set({ ...data, customers: data.customers.map((c) => (c.id === id ? customer : c)) });
+      return { ok: true, value: customer };
+    },
+
+    async addRecord(draft: NewRecord): Promise<Result<LedgerRecord, RecordError[]>> {
+      const record = complete(draft);
+      const errors = validateRecord(record, context());
+      if (errors.length) return { ok: false, error: errors };
+      await store.saveRecords([record]);
+      set({ ...data, records: [...data.records, record] });
+      return { ok: true, value: record };
+    },
+
+    async voidRecord(id: string, reason: string): Promise<Result<LedgerRecord, VoidResultError>> {
+      const original = data.records.find((r) => r.id === id);
+      if (!original) return { ok: false, error: "not_found" };
+      const result = voidRecord(original, reason, clock());
+      if (!result.ok) return result;
+      await store.saveRecords([result.value]);
+      set({ ...data, records: replaceRecords([result.value]) });
+      return result;
+    },
+
+    /** Voids the original and saves its replacement in one step. */
+    async correctRecord(
+      id: string,
+      draft: NewRecord,
+      reason: string,
+    ): Promise<Result<LedgerRecord, RecordError[] | VoidResultError>> {
+      const original = data.records.find((r) => r.id === id);
+      if (!original) return { ok: false, error: "not_found" };
+      if (!isActive(original)) return { ok: false, error: "already_voided" };
+      const voided = voidRecord(original, reason, clock());
+      if (!voided.ok) return voided;
+      const replacement = complete({ ...draft, replacesId: id } as NewRecord);
+      const errors = validateRecord(replacement, {
+        ...context(),
+        records: replaceRecords([voided.value]),
+      });
+      if (errors.length) return { ok: false, error: errors };
+      await store.saveRecords([voided.value, replacement]);
+      set({ ...data, records: [...replaceRecords([voided.value]), replacement] });
+      return { ok: true, value: replacement };
+    },
+
+    async replaceAll(next: LedgerData) {
+      await store.replaceAll(next);
+      set(structuredClone(next));
+    },
+  };
+}
+
+export type Ledger = ReturnType<typeof createLedger>;

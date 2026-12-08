@@ -120,7 +120,14 @@ try {
       })()`),
     20000,
   );
-  check("app files and screens stored", !!cached, cached ? `${cached.length} entries` : "none");
+  const cacheState = cached
+    ? `${cached.length} entries`
+    : await evaluate(`(async () => {
+        const names = await caches.keys();
+        const counts = await Promise.all(names.map(async (n) => n + ":" + (await (await caches.open(n)).keys()).length));
+        return counts.join(", ") || "no caches";
+      })()`);
+  check("app files and screens stored", !!cached, cacheState);
   const manifestOk = await evaluate(
     "fetch('/manifest.webmanifest').then(r => r.json()).then(m => m.icons.length === 3 && m.display === 'standalone')",
   );
@@ -128,6 +135,19 @@ try {
   const install = await send("Page.getInstallabilityErrors");
   const errors = install.result?.installabilityErrors ?? ["(no answer)"];
   check("Chrome says installable", errors.length === 0, JSON.stringify(errors));
+
+  // Start the sample shop so the screens have data (it is saved in IndexedDB).
+  const started = await evaluate(`(async () => {
+    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Jaribu kwa mfano'));
+    if (!btn) return false;
+    btn.click();
+    for (let i = 0; i < 25; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      if (document.body.innerText.includes('Kumbukumbu za karibuni')) return true;
+    }
+    return false;
+  })()`);
+  check("sample shop starts", !!started);
 
   // 2. Go offline: stop the server.
   server.kill();
@@ -140,10 +160,13 @@ try {
   check("server stopped", true);
 
   for (const [path, text] of [
-    ["/", "Recent entries"],
-    ["/add", "Add Entry"],
-    ["/records?type=deni", "Records"],
-    ["/reports", "Top 5 selling items"],
+    ["/", "Kumbukumbu za karibuni"],
+    ["/add", "Chagua unachotaka kuandika"],
+    ["/records?type=deni", "Kumbukumbu zote za duka"],
+    ["/customers", "Bi Zainab"],
+    ["/reports", "Bidhaa 5 zinazouzwa zaidi"],
+    ["/closing", "Pesa inayotarajiwa kwenye droo"],
+    ["/settings", "Nakala ya kumbukumbu"],
   ]) {
     await go(`${ORIGIN}${path}`);
     const body = await evaluate("document.body.innerText");
@@ -153,10 +176,13 @@ try {
   // 3. The app works offline, not just shows HTML: hydration and client navigation.
   await go(`${ORIGIN}/add`);
   const switched = await evaluate(`(async () => {
-    const btn = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Deni');
-    btn.click();
-    await new Promise((r) => setTimeout(r, 300));
-    return !!document.querySelector('input[placeholder="Bi Zainab"]');
+    const tile = [...document.querySelectorAll('a,button')].find((b) => b.textContent.includes('Mauzo'));
+    tile.click();
+    for (let i = 0; i < 15; i++) {
+      await new Promise((r) => setTimeout(r, 200));
+      if (document.querySelector('input[inputmode=numeric]')) return true;
+    }
+    return false;
   })()`);
   check("offline: buttons respond (app hydrated)", !!switched);
 
@@ -164,7 +190,7 @@ try {
     document.querySelector('a[href="/reports"]').click();
     for (let i = 0; i < 20; i++) {
       await new Promise((r) => setTimeout(r, 200));
-      if (document.body.innerText.includes('Top 5 selling items')) return location.pathname;
+      if (document.body.innerText.includes('Bidhaa 5 zinazouzwa zaidi')) return location.pathname;
     }
     return null;
   })()`);
@@ -176,7 +202,7 @@ try {
   await go(`${ORIGIN}/`);
   check(
     "online again: page loads",
-    !!(await evaluate("document.body.innerText.includes('Recent entries')")),
+    !!(await evaluate("document.body.innerText.includes('Kumbukumbu za karibuni')")),
   );
 } finally {
   ws.close();

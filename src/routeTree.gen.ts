@@ -11,8 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AddRouteImport } from './routes/add'
-import { Route as RecordsRouteImport } from './routes/records'
+import { Route as ClosingRouteImport } from './routes/closing'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as CustomersIndexRouteImport } from './routes/customers/index'
+import { Route as CustomersIdRouteImport } from './routes/customers/$id'
+import { Route as RecordsIndexRouteImport } from './routes/records/index'
+import { Route as RecordsIdRouteImport } from './routes/records/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,9 +29,9 @@ const AddRoute = AddRouteImport.update({
   path: '/add',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecordsRoute = RecordsRouteImport.update({
-  id: '/records',
-  path: '/records',
+const ClosingRoute = ClosingRouteImport.update({
+  id: '/closing',
+  path: '/closing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -34,39 +39,112 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomersIndexRoute = CustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomersIdRoute = CustomersIdRouteImport.update({
+  id: '/customers/$id',
+  path: '/customers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsIndexRoute = RecordsIndexRouteImport.update({
+  id: '/records/',
+  path: '/records/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecordsIdRoute = RecordsIdRouteImport.update({
+  id: '/records/$id',
+  path: '/records/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
-  '/records': typeof RecordsRoute
+  '/closing': typeof ClosingRoute
   '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/customers/$id': typeof CustomersIdRoute
+  '/records/$id': typeof RecordsIdRoute
+  '/customers/': typeof CustomersIndexRoute
+  '/records/': typeof RecordsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
-  '/records': typeof RecordsRoute
+  '/closing': typeof ClosingRoute
   '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/customers/$id': typeof CustomersIdRoute
+  '/records/$id': typeof RecordsIdRoute
+  '/customers': typeof CustomersIndexRoute
+  '/records': typeof RecordsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/add': typeof AddRoute
-  '/records': typeof RecordsRoute
+  '/closing': typeof ClosingRoute
   '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/customers/$id': typeof CustomersIdRoute
+  '/records/$id': typeof RecordsIdRoute
+  '/customers/': typeof CustomersIndexRoute
+  '/records/': typeof RecordsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/add' | '/records' | '/reports'
+  fullPaths:
+    | '/'
+    | '/add'
+    | '/closing'
+    | '/reports'
+    | '/settings'
+    | '/customers/$id'
+    | '/records/$id'
+    | '/customers/'
+    | '/records/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/add' | '/records' | '/reports'
-  id: '__root__' | '/' | '/add' | '/records' | '/reports'
+  to:
+    | '/'
+    | '/add'
+    | '/closing'
+    | '/reports'
+    | '/settings'
+    | '/customers/$id'
+    | '/records/$id'
+    | '/customers'
+    | '/records'
+  id:
+    | '__root__'
+    | '/'
+    | '/add'
+    | '/closing'
+    | '/reports'
+    | '/settings'
+    | '/customers/$id'
+    | '/records/$id'
+    | '/customers/'
+    | '/records/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddRoute: typeof AddRoute
-  RecordsRoute: typeof RecordsRoute
+  ClosingRoute: typeof ClosingRoute
   ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
+  CustomersIdRoute: typeof CustomersIdRoute
+  RecordsIdRoute: typeof RecordsIdRoute
+  CustomersIndexRoute: typeof CustomersIndexRoute
+  RecordsIndexRoute: typeof RecordsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -85,11 +163,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AddRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/records': {
-      id: '/records'
-      path: '/records'
-      fullPath: '/records'
-      preLoaderRoute: typeof RecordsRouteImport
+    '/closing': {
+      id: '/closing'
+      path: '/closing'
+      fullPath: '/closing'
+      preLoaderRoute: typeof ClosingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -99,14 +177,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customers/': {
+      id: '/customers/'
+      path: '/customers'
+      fullPath: '/customers/'
+      preLoaderRoute: typeof CustomersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customers/$id': {
+      id: '/customers/$id'
+      path: '/customers/$id'
+      fullPath: '/customers/$id'
+      preLoaderRoute: typeof CustomersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records/': {
+      id: '/records/'
+      path: '/records'
+      fullPath: '/records/'
+      preLoaderRoute: typeof RecordsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/records/$id': {
+      id: '/records/$id'
+      path: '/records/$id'
+      fullPath: '/records/$id'
+      preLoaderRoute: typeof RecordsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddRoute: AddRoute,
-  RecordsRoute: RecordsRoute,
+  ClosingRoute: ClosingRoute,
   ReportsRoute: ReportsRoute,
+  SettingsRoute: SettingsRoute,
+  CustomersIdRoute: CustomersIdRoute,
+  RecordsIdRoute: RecordsIdRoute,
+  CustomersIndexRoute: CustomersIndexRoute,
+  RecordsIndexRoute: RecordsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

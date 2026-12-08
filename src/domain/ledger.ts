@@ -62,6 +62,8 @@ export type DaySummary = {
   stockPurchases: number;
   householdMoney: number;
   householdGoods: number;
+  /** Moved between cash and mobile money; included in the in/out figures below. */
+  transfers: number;
   cashIn: number;
   cashOut: number;
   mobileIn: number;
@@ -78,6 +80,7 @@ export function daySummary(records: readonly LedgerRecord[], date: string): DayS
     stockPurchases: 0,
     householdMoney: 0,
     householdGoods: 0,
+    transfers: 0,
     cashIn: 0,
     cashOut: 0,
     mobileIn: 0,
@@ -96,6 +99,8 @@ export function daySummary(records: readonly LedgerRecord[], date: string): DayS
     } else if (r.type === "withdrawal") {
       if (r.form === "money") s.householdMoney += r.amount;
       else s.householdGoods += r.amount;
+    } else if (r.type === "transfer") {
+      s.transfers += r.amount;
     }
     const cash = moneyMovement(r, "cash");
     const mobile = moneyMovement(r, "mobile");
@@ -107,20 +112,40 @@ export function daySummary(records: readonly LedgerRecord[], date: string): DayS
   return s;
 }
 
+export type CashBreakdown = {
+  sales: number;
+  repayments: number;
+  transfersIn: number;
+  expenses: number;
+  household: number;
+  transfersOut: number;
+};
+
+export type CashPosition = {
+  /** Counted cash of the last closing before `date`, or the shop's opening cash. */
+  start: number;
+  /** Business date of that closing, or undefined when starting from opening cash. */
+  lastClosingDate: string | undefined;
+  breakdown: CashBreakdown;
+  /** start + money in − money out. */
+  expected: number;
+};
+
 /**
- * Cash that should be in the drawer at the end of `date`.
+ * Cash that should be in the drawer at the end of `date`, and how it adds up.
  *
  * Starts from the last day closing before `date` (its counted cash), or from
  * the shop's opening cash, then adds every cash movement after it up to and
  * including `date`. A closing dated `date` itself is ignored, so this also
  * gives the figure to show while closing that day.
  */
-export function expectedCash(
+export function cashPosition(
   records: readonly LedgerRecord[],
   shop: Pick<Shop, "openingCash" | "openingDate">,
   date: string,
-): number {
+): CashPosition {
   let start = shop.openingCash;
+  let lastClosingDate: string | undefined;
   // Records after this date (exclusive) count. The opening count is taken at
   // the start of the opening date, so that day's records count.
   let after = addDays(shop.openingDate, -1);
@@ -128,15 +153,44 @@ export function expectedCash(
   for (const r of records) {
     if (r.type === "dayClosing" && isActive(r) && r.businessDate < date && r.businessDate > after) {
       start = r.countedCash;
+      lastClosingDate = r.businessDate;
       after = r.businessDate;
     }
   }
 
-  let cash = start;
+  const b: CashBreakdown = {
+    sales: 0,
+    repayments: 0,
+    transfersIn: 0,
+    expenses: 0,
+    household: 0,
+    transfersOut: 0,
+  };
   for (const r of records) {
-    if (r.businessDate > after && r.businessDate <= date) cash += moneyMovement(r, "cash");
+    if (r.businessDate <= after || r.businessDate > date) continue;
+    const cash = moneyMovement(r, "cash");
+    if (cash === 0) continue;
+    if (r.type === "sale") b.sales += cash;
+    else if (r.type === "repayment") b.repayments += cash;
+    else if (r.type === "expense") b.expenses -= cash;
+    else if (r.type === "withdrawal") b.household -= cash;
+    else if (r.type === "transfer") {
+      if (cash > 0) b.transfersIn += cash;
+      else b.transfersOut -= cash;
+    }
   }
-  return cash;
+  const expected =
+    start + b.sales + b.repayments + b.transfersIn - b.expenses - b.household - b.transfersOut;
+  return { start, lastClosingDate, breakdown: b, expected };
+}
+
+/** Cash that should be in the drawer at the end of `date`. See cashPosition. */
+export function expectedCash(
+  records: readonly LedgerRecord[],
+  shop: Pick<Shop, "openingCash" | "openingDate">,
+  date: string,
+): number {
+  return cashPosition(records, shop, date).expected;
 }
 
 /** Counted minus expected: positive means extra cash, negative means cash missing. */
@@ -147,4 +201,23 @@ export function closingDifference(closing: { expectedCash: number; countedCash: 
 /** The active closing for a date, if the day has been closed. */
 export function closingFor(records: readonly LedgerRecord[], date: string) {
   return records.find((r) => r.type === "dayClosing" && isActive(r) && r.businessDate === date);
+}
+
+/** Money that came into the shop, leaving out moves between cash and mobile money. */
+export function moneyIn(s: DaySummary): number {
+  return s.cashIn + s.mobileIn - s.transfers;
+}
+
+/** Money that left the shop, leaving out moves between cash and mobile money. */
+export function moneyOut(s: DaySummary): number {
+  return s.cashOut + s.mobileOut - s.transfers;
+}
+
+/** Adds day summaries together, for weekly and monthly reports. */
+export function sumSummaries(list: readonly DaySummary[]): DaySummary {
+  const total = { ...list[0]! };
+  for (const key of Object.keys(total) as (keyof DaySummary)[]) {
+    total[key] = list.reduce((sum, s) => sum + s[key], 0);
+  }
+  return total;
 }

@@ -1,31 +1,78 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { sampleEntries, type Entry } from "@/data/entries";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { addDays } from "@/domain/dates";
+import type { Customer } from "@/domain/records";
+import { createIndexedDbStore, requestPersistentStorage } from "@/storage/indexeddb";
+import { createLedger, type Ledger } from "@/storage/ledger-service";
+import type { LedgerStore } from "@/storage/store";
 
-type LedgerContext = {
-  entries: Entry[];
-  addEntry: (e: Omit<Entry, "id">) => void;
-  markPaid: (id: string) => void;
-};
+export type LedgerStatus = "loading" | "ready" | "unavailable";
 
-const Ctx = createContext<LedgerContext | null>(null);
+const Ctx = createContext<{ ledger: Ledger; status: LedgerStatus } | null>(null);
 
-export function LedgerProvider({ children }: { children: ReactNode }) {
-  const [entries, setEntries] = useState<Entry[]>(sampleEntries);
+/**
+ * Loads the shop's ledger from the phone once the page is running in the
+ * browser. Server rendering always sees "loading": the data lives only on
+ * the phone.
+ */
+export function LedgerProvider({ children, store }: { children: ReactNode; store?: LedgerStore }) {
+  const [ledger] = useState(() => createLedger(store ?? createIndexedDbStore()));
+  const [status, setStatus] = useState<LedgerStatus>("loading");
 
-  const addEntry = useCallback((e: Omit<Entry, "id">) => {
-    setEntries((prev) => [{ ...e, id: `n${Date.now()}` }, ...prev]);
-  }, []);
+  useEffect(() => {
+    let cancelled = false;
+    ledger.load().then(
+      () => {
+        if (cancelled) return;
+        setStatus("ready");
+        if (ledger.getData().shop) void requestPersistentStorage();
+      },
+      (error: unknown) => {
+        console.error(error);
+        if (!cancelled) setStatus("unavailable");
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [ledger]);
 
-  const markPaid = useCallback((id: string) => {
-    setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, status: "paid" } : e)));
-  }, []);
-
-  const value = useMemo(() => ({ entries, addEntry, markPaid }), [entries, addEntry, markPaid]);
+  const value = useMemo(() => ({ ledger, status }), [ledger, status]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export function useLedger() {
+function useLedgerContext() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useLedger must be used inside LedgerProvider");
   return ctx;
+}
+
+/** The shop's data and the actions that change it. */
+export function useLedger() {
+  const { ledger, status } = useLedgerContext();
+  const data = useSyncExternalStore(ledger.subscribe, ledger.getData, ledger.getData);
+  return { ...data, status, ledger };
+}
+
+/** Shop's today and yesterday, refreshed every minute so the day rolls over at midnight. */
+export function useToday() {
+  const { ledger } = useLedgerContext();
+  const [today, setToday] = useState(ledger.today);
+  useEffect(() => {
+    const timer = setInterval(() => setToday(ledger.today()), 60_000);
+    return () => clearInterval(timer);
+  }, [ledger]);
+  return { today, yesterday: addDays(today, -1) };
+}
+
+export function useCustomerMap(): Map<string, Customer> {
+  const { customers } = useLedger();
+  return useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
 }

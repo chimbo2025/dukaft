@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  cashPosition,
   closingDifference,
   customerBalance,
   customerBalances,
   daySummary,
   expectedCash,
+  moneyIn,
   moneyMovement,
+  moneyOut,
+  sumSummaries,
 } from "./ledger";
 import { unpaidAmount, voidRecord, type LedgerRecord } from "./records";
 import {
@@ -119,6 +123,18 @@ describe("transfers", () => {
     expect(s.sales + s.runningExpenses + s.stockPurchases).toBe(0);
     expect(s.cashOut).toBe(20000);
     expect(s.mobileIn).toBe(20000);
+    expect(s.transfers).toBe(20000);
+    expect(moneyIn(s)).toBe(0);
+    expect(moneyOut(s)).toBe(0);
+  });
+
+  it("add up across days", () => {
+    const total = sumSummaries([
+      daySummary([sale(D1, { total: 100, paidCash: 100 })], D1),
+      daySummary([sale(D2, { total: 50, paidCash: 0, paidMobile: 50 })], D2),
+    ]);
+    expect(total.sales).toBe(150);
+    expect(moneyIn(total)).toBe(150);
   });
 
   it("can go from mobile to cash", () => {
@@ -150,6 +166,7 @@ describe("day summary", () => {
       stockPurchases: 85000,
       householdMoney: 5000,
       householdGoods: 2600,
+      transfers: 0,
       cashIn: 6400 + 2500,
       cashOut: 10000 + 5000,
       mobileIn: 3200 + 3000,
@@ -220,6 +237,34 @@ describe("expected cash", () => {
     ];
     expect(expectedCash(records, shop, D2)).toBe(50100);
     expect(expectedCash(records, shop, D3)).toBe(50300);
+  });
+
+  it("explains itself: start plus each kind of cash in, minus cash out", () => {
+    const records = [
+      sale(D1, { total: 6400, paidCash: 6400 }),
+      closing(D1, { countedCash: 56000 }),
+      sale(D2, { total: 3000, paidCash: 1000, customerId: "juma" }),
+      repayment(D2, { amount: 2000 }),
+      expense(D2, { amount: 500 }),
+      cashWithdrawal(D2, 700),
+      transfer(D2, { amount: 4000, from: "mobile", to: "cash" }),
+      transfer(D2, { amount: 100, from: "cash", to: "mobile" }),
+    ];
+    const p = cashPosition(records, shop, D2);
+    expect(p).toEqual({
+      start: 56000,
+      lastClosingDate: D1,
+      breakdown: {
+        sales: 1000,
+        repayments: 2000,
+        transfersIn: 4000,
+        expenses: 500,
+        household: 700,
+        transfersOut: 100,
+      },
+      expected: 56000 + 1000 + 2000 + 4000 - 500 - 700 - 100,
+    });
+    expect(p.expected).toBe(expectedCash(records, shop, D2));
   });
 
   it("ignores records before the opening date", () => {

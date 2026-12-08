@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { customerBalances, daySummary, expectedCash } from "@/domain/ledger";
+import { backupFileName, createBackup, parseBackup } from "./backup";
+import { demoData } from "./demo";
+import { createLedger } from "./ledger-service";
+import { createMemoryStore, emptyData } from "./store";
+
+const TODAY = "2026-12-07";
+const NOW = new Date("2026-12-07T15:00:00Z");
+
+describe("backup", () => {
+  it("restores to the same totals on another phone", async () => {
+    const original = demoData(TODAY, NOW);
+    const text = JSON.stringify(createBackup(original, NOW));
+
+    const restored = parseBackup(text);
+    if (!restored.ok) throw new Error("backup did not parse");
+
+    const otherPhone = createLedger(createMemoryStore(), () => NOW);
+    const { exportedAt, ...data } = restored.value;
+    await otherPhone.replaceAll(data);
+    const after = otherPhone.getData();
+
+    expect(exportedAt).toBe(NOW.toISOString());
+    expect(after).toEqual(original);
+    expect(customerBalances(after.records)).toEqual(customerBalances(original.records));
+    expect(daySummary(after.records, TODAY)).toEqual(daySummary(original.records, TODAY));
+    expect(expectedCash(after.records, after.shop!, TODAY)).toBe(
+      expectedCash(original.records, original.shop!, TODAY),
+    );
+  });
+
+  it("keeps voided records and corrections", async () => {
+    const ledger = createLedger(createMemoryStore(), () => NOW);
+    await ledger.createShop({ name: "Duka", location: "", openingCash: "0" });
+    const sale = await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Mkate",
+      total: 500,
+      paidCash: 500,
+      paidMobile: 0,
+    });
+    if (!sale.ok) throw new Error();
+    await ledger.correctRecord(
+      sale.value.id,
+      {
+        type: "sale",
+        businessDate: TODAY,
+        description: "Mkate",
+        total: 600,
+        paidCash: 600,
+        paidMobile: 0,
+      },
+      "Bei",
+    );
+    const restored = parseBackup(JSON.stringify(createBackup(ledger.getData(), NOW)));
+    if (!restored.ok) throw new Error();
+    expect(restored.value.records).toHaveLength(2);
+    expect(restored.value.records.filter((r) => r.voidedAt)).toHaveLength(1);
+  });
+
+  it.each([
+    ["not JSON", "hello"],
+    ["empty object", "{}"],
+    ["another app's file", JSON.stringify({ format: "other", version: 1 })],
+  ])("rejects %s", (_name, text) => {
+    expect(parseBackup(text)).toEqual({ ok: false, error: "invalid" });
+  });
+
+  const valid = () => createBackup(demoData(TODAY, NOW), NOW);
+
+  it("rejects a newer backup version", () => {
+    expect(parseBackup(JSON.stringify({ ...valid(), version: 2 })).ok).toBe(false);
+  });
+
+  it("rejects fractional or negative amounts", () => {
+    const b = valid();
+    const first = b.records.find((r) => r.type === "sale")!;
+    const bad = { ...b, records: b.records.map((r) => (r === first ? { ...r, total: 10.5 } : r)) };
+    expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
+  });
+
+  it("rejects records that refer to missing customers or another shop", () => {
+    const b = valid();
+    const noCustomers = { ...b, customers: [] };
+    expect(parseBackup(JSON.stringify(noCustomers)).ok).toBe(false);
+    const otherShop = { ...b, records: b.records.map((r) => ({ ...r, shopId: "other" })) };
+    expect(parseBackup(JSON.stringify(otherShop)).ok).toBe(false);
+  });
+
+  it("rejects a file without a shop", () => {
+    expect(() => createBackup(emptyData())).toThrow();
+  });
+
+  it("names the file after the shop and date", () => {
+    expect(backupFileName("Duka la Mama Fatma", TODAY)).toBe(
+      "dukaledger-duka-la-mama-fatma-2026-12-07.json",
+    );
+    expect(backupFileName("!!!", TODAY)).toBe("dukaledger-duka-2026-12-07.json");
+  });
+});
