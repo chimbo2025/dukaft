@@ -11,6 +11,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "build:node": "node scripts/build-node.mjs",
+    "check:offline": "node scripts/offline-check.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "format": "prettier --write ."
   },
   "overrides": {

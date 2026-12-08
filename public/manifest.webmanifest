@@ -1,0 +1,23 @@
+{
+  "name": "dukaLedger",
+  "short_name": "dukaLedger",
+  "description": "Daftari la duka: mauzo, matumizi na deni.",
+  "lang": "sw",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f8fc",
+  "theme_color": "#006aa5",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

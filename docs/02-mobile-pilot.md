@@ -16,6 +16,7 @@ Do them in order. Each should fit in one working session.
       _Check:_ tests cover the hours between midnight and 3 a.m.
 - [ ] **2. Offline install spike.** Make the app installable and openable without internet, with the current TanStack Start and Lovable build.
       _Check:_ opens on an Android phone in flight mode. If it cannot, decide on another approach before continuing.
+      _Status:_ built; `npm run check:offline` passes in desktop Chrome. Waiting for the phone check.
 - [ ] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
       _Check:_ tests for partial payments, voids and transfers.
 - [ ] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
@@ -38,3 +39,22 @@ Do them in order. Each should fit in one working session.
 - The practice day's closing matches a hand count.
 - Shopkeepers have been told what is stored, and how to back it up.
 - Data protection duties for customer names and debts have been checked.
+
+## Offline notes
+
+How the app works without internet (task 2):
+
+- `public/manifest.webmanifest` and `public/icons/` make it installable. Redraw icons with `npm run icons`.
+- `src/pwa/service-worker.js` is a template. The build fills in that build's file list and writes `/sw.js`.
+- On the first online visit, the phone stores the app files and the four screens.
+- Screens come from the network if it answers within 4 seconds, otherwise from the phone.
+- A new deploy takes effect after the app is fully closed and reopened.
+- The service worker runs only in production builds, never in the dev server or Lovable's preview.
+- Test: `npm run build:node`, then `npm run check:offline`.
+
+### Phone check
+
+1. Open the published app in Chrome on Android, online, and wait a few seconds.
+2. Choose **Install app** or **Add to Home screen** from the menu.
+3. Turn on flight mode and close the app completely.
+4. Open it from the home screen and visit every screen.
