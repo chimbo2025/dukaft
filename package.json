@@ -15,7 +15,8 @@
     "check:offline": "node scripts/offline-check.mjs",
     "icons": "node scripts/make-icons.mjs",
     "format": "prettier --write .",
-    "check:app": "node scripts/app-check.mjs"
+    "check:app": "node scripts/app-check.mjs",
+    "check:web": "node scripts/web-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

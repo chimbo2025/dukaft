@@ -27,6 +27,19 @@ The Lovable demo link (https://dukaft.lovable.app) may show an older version.
 
 A sample shop with 20 days of records can be loaded from the first screen, to try the app before using it for real.
 
+### Web system (December 2026)
+
+Owners, managers and employees can also work from a computer at `/web`, logged in with email and password. Records go to the server ([dukaft-backend](docs/03-backend.md)), not to the phone; phones and server are not synced yet ([docs/04-sync.md](docs/04-sync.md)), but an owner can import a phone backup.
+
+| Role           | Can                                                                             |
+| -------------- | ------------------------------------------------------------------------------- |
+| Owner          | Everything: overview, records, customers and statements, closing, staff, import |
+| Manager        | Overview, records, customers and statements, closing; void and correct records  |
+| Employee       | Add records and customers, close the day; see today's records only              |
+| Platform staff | Admin panel: shops (suspend, activate), users, records read-only, action log    |
+
+It runs on this computer for now; it needs an https host before shops can use it.
+
 ## The product we are building
 
 A **Swahili, offline-first shop-control system**: quick to use at the counter, working without internet, and honest about money. Debt tracking is one part of it, not the whole product.
@@ -126,6 +139,10 @@ npm i
 npm run dev
 ```
 
+### Web system and backend
+
+The web screens are at `/web` in this app. They need the backend, in the separate `dukaft-backend` folder next to this one: follow its README to start it on port 8000, then open `http://localhost:3000/web` (or the dev server's address) and create an account. The admin panel for platform staff is at `http://localhost:8000/admin/`.
+
 Checks to run before committing:
 
 ```sh
@@ -135,6 +152,7 @@ npm run lint
 npm run build:node    # build that runs with node .output/server/index.mjs
 npm run check:offline # starts the node build itself; run build:node first
 npm run check:app     # starts the node build itself; run build:node first
+npm run check:web     # web system against a throwaway backend on port 8000
 ```
 
 The offline app only works over https or on localhost, because browsers only run service workers there.

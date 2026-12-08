@@ -14,10 +14,21 @@ import { Route as AddRouteImport } from './routes/add'
 import { Route as ClosingRouteImport } from './routes/closing'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WebRouteRouteImport } from './routes/web/route'
 import { Route as CustomersIndexRouteImport } from './routes/customers/index'
 import { Route as CustomersIdRouteImport } from './routes/customers/$id'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsIdRouteImport } from './routes/records/$id'
+import { Route as WebIndexRouteImport } from './routes/web/index'
+import { Route as WebClosingRouteImport } from './routes/web/closing'
+import { Route as WebImportRouteImport } from './routes/web/import'
+import { Route as WebLoginRouteImport } from './routes/web/login'
+import { Route as WebRecordsRouteImport } from './routes/web/records'
+import { Route as WebSettingsRouteImport } from './routes/web/settings'
+import { Route as WebSignupRouteImport } from './routes/web/signup'
+import { Route as WebStaffRouteImport } from './routes/web/staff'
+import { Route as WebCustomersIndexRouteImport } from './routes/web/customers/index'
+import { Route as WebCustomersIdRouteImport } from './routes/web/customers/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +55,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebRouteRoute = WebRouteRouteImport.update({
+  id: '/web',
+  path: '/web',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CustomersIndexRoute = CustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -64,17 +80,78 @@ const RecordsIdRoute = RecordsIdRouteImport.update({
   path: '/records/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebIndexRoute = WebIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebClosingRoute = WebClosingRouteImport.update({
+  id: '/closing',
+  path: '/closing',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebImportRoute = WebImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebLoginRoute = WebLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebRecordsRoute = WebRecordsRouteImport.update({
+  id: '/records',
+  path: '/records',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebSettingsRoute = WebSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebSignupRoute = WebSignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebStaffRoute = WebStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebCustomersIndexRoute = WebCustomersIndexRouteImport.update({
+  id: '/customers/',
+  path: '/customers/',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebCustomersIdRoute = WebCustomersIdRouteImport.update({
+  id: '/customers/$id',
+  path: '/customers/$id',
+  getParentRoute: () => WebRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/web': typeof WebRouteRouteWithChildren
   '/add': typeof AddRoute
   '/closing': typeof ClosingRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/web/closing': typeof WebClosingRoute
+  '/web/import': typeof WebImportRoute
+  '/web/login': typeof WebLoginRoute
+  '/web/records': typeof WebRecordsRoute
+  '/web/settings': typeof WebSettingsRoute
+  '/web/signup': typeof WebSignupRoute
+  '/web/staff': typeof WebStaffRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/web/': typeof WebIndexRoute
+  '/web/customers/$id': typeof WebCustomersIdRoute
+  '/web/customers/': typeof WebCustomersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -84,33 +161,65 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/web/closing': typeof WebClosingRoute
+  '/web/import': typeof WebImportRoute
+  '/web/login': typeof WebLoginRoute
+  '/web/records': typeof WebRecordsRoute
+  '/web/settings': typeof WebSettingsRoute
+  '/web/signup': typeof WebSignupRoute
+  '/web/staff': typeof WebStaffRoute
   '/customers': typeof CustomersIndexRoute
   '/records': typeof RecordsIndexRoute
+  '/web': typeof WebIndexRoute
+  '/web/customers/$id': typeof WebCustomersIdRoute
+  '/web/customers': typeof WebCustomersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/web': typeof WebRouteRouteWithChildren
   '/add': typeof AddRoute
   '/closing': typeof ClosingRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/web/closing': typeof WebClosingRoute
+  '/web/import': typeof WebImportRoute
+  '/web/login': typeof WebLoginRoute
+  '/web/records': typeof WebRecordsRoute
+  '/web/settings': typeof WebSettingsRoute
+  '/web/signup': typeof WebSignupRoute
+  '/web/staff': typeof WebStaffRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/web/': typeof WebIndexRoute
+  '/web/customers/$id': typeof WebCustomersIdRoute
+  '/web/customers/': typeof WebCustomersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/web'
     | '/add'
     | '/closing'
     | '/reports'
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/web/closing'
+    | '/web/import'
+    | '/web/login'
+    | '/web/records'
+    | '/web/settings'
+    | '/web/signup'
+    | '/web/staff'
     | '/customers/'
     | '/records/'
+    | '/web/'
+    | '/web/customers/$id'
+    | '/web/customers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,23 +229,45 @@ export interface FileRouteTypes {
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/web/closing'
+    | '/web/import'
+    | '/web/login'
+    | '/web/records'
+    | '/web/settings'
+    | '/web/signup'
+    | '/web/staff'
     | '/customers'
     | '/records'
+    | '/web'
+    | '/web/customers/$id'
+    | '/web/customers'
   id:
     | '__root__'
     | '/'
+    | '/web'
     | '/add'
     | '/closing'
     | '/reports'
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/web/closing'
+    | '/web/import'
+    | '/web/login'
+    | '/web/records'
+    | '/web/settings'
+    | '/web/signup'
+    | '/web/staff'
     | '/customers/'
     | '/records/'
+    | '/web/'
+    | '/web/customers/$id'
+    | '/web/customers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  WebRouteRoute: typeof WebRouteRouteWithChildren
   AddRoute: typeof AddRoute
   ClosingRoute: typeof ClosingRoute
   ReportsRoute: typeof ReportsRoute
@@ -184,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/web': {
+      id: '/web'
+      path: '/web'
+      fullPath: '/web'
+      preLoaderRoute: typeof WebRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/customers/': {
       id: '/customers/'
       path: '/customers'
@@ -212,11 +350,112 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecordsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/web/': {
+      id: '/web/'
+      path: '/'
+      fullPath: '/web/'
+      preLoaderRoute: typeof WebIndexRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/closing': {
+      id: '/web/closing'
+      path: '/closing'
+      fullPath: '/web/closing'
+      preLoaderRoute: typeof WebClosingRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/import': {
+      id: '/web/import'
+      path: '/import'
+      fullPath: '/web/import'
+      preLoaderRoute: typeof WebImportRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/login': {
+      id: '/web/login'
+      path: '/login'
+      fullPath: '/web/login'
+      preLoaderRoute: typeof WebLoginRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/records': {
+      id: '/web/records'
+      path: '/records'
+      fullPath: '/web/records'
+      preLoaderRoute: typeof WebRecordsRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/settings': {
+      id: '/web/settings'
+      path: '/settings'
+      fullPath: '/web/settings'
+      preLoaderRoute: typeof WebSettingsRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/signup': {
+      id: '/web/signup'
+      path: '/signup'
+      fullPath: '/web/signup'
+      preLoaderRoute: typeof WebSignupRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/staff': {
+      id: '/web/staff'
+      path: '/staff'
+      fullPath: '/web/staff'
+      preLoaderRoute: typeof WebStaffRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/customers/': {
+      id: '/web/customers/'
+      path: '/customers'
+      fullPath: '/web/customers/'
+      preLoaderRoute: typeof WebCustomersIndexRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/customers/$id': {
+      id: '/web/customers/$id'
+      path: '/customers/$id'
+      fullPath: '/web/customers/$id'
+      preLoaderRoute: typeof WebCustomersIdRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
   }
 }
 
+interface WebRouteRouteChildren {
+  WebClosingRoute: typeof WebClosingRoute
+  WebImportRoute: typeof WebImportRoute
+  WebLoginRoute: typeof WebLoginRoute
+  WebRecordsRoute: typeof WebRecordsRoute
+  WebSettingsRoute: typeof WebSettingsRoute
+  WebSignupRoute: typeof WebSignupRoute
+  WebStaffRoute: typeof WebStaffRoute
+  WebIndexRoute: typeof WebIndexRoute
+  WebCustomersIdRoute: typeof WebCustomersIdRoute
+  WebCustomersIndexRoute: typeof WebCustomersIndexRoute
+}
+
+const WebRouteRouteChildren: WebRouteRouteChildren = {
+  WebClosingRoute: WebClosingRoute,
+  WebImportRoute: WebImportRoute,
+  WebLoginRoute: WebLoginRoute,
+  WebRecordsRoute: WebRecordsRoute,
+  WebSettingsRoute: WebSettingsRoute,
+  WebSignupRoute: WebSignupRoute,
+  WebStaffRoute: WebStaffRoute,
+  WebIndexRoute: WebIndexRoute,
+  WebCustomersIdRoute: WebCustomersIdRoute,
+  WebCustomersIndexRoute: WebCustomersIndexRoute,
+}
+
+const WebRouteRouteWithChildren = WebRouteRoute._addFileChildren(
+  WebRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  WebRouteRoute: WebRouteRouteWithChildren,
   AddRoute: AddRoute,
   ClosingRoute: ClosingRoute,
   ReportsRoute: ReportsRoute,

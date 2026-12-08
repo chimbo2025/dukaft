@@ -1,0 +1,228 @@
+import { useQuery } from "@tanstack/react-query";
+import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { addDays, businessDate } from "@/domain/dates";
+import { formatTsh } from "@/domain/money";
+import { formatDate, sw, weekdayLabel } from "@/i18n/sw";
+import { cn } from "@/lib/utils";
+import { can, messagesOf, query, request, type Summary } from "@/web/api";
+import { useShop } from "@/web/session";
+import { ErrorBox, Loading, Panel, StatCard, WebHeader, selectClass } from "@/web/ui";
+
+export const Route = createFileRoute("/web/")({
+  head: () => ({ meta: [{ title: `${sw.web.menu.overview} — ${sw.web.title}` }] }),
+  component: Overview,
+});
+
+type Period = "7" | "30" | "custom";
+
+function Overview() {
+  const shop = useShop();
+  const today = businessDate();
+  const [period, setPeriod] = useState<Period>("7");
+  const [from, setFrom] = useState(addDays(today, -29));
+  const [to, setTo] = useState(today);
+  const range =
+    period === "custom" ? { from, to } : { from: addDays(today, 1 - Number(period)), to: today };
+
+  const summary = useQuery({
+    queryKey: ["web", shop.id, "summary", range],
+    queryFn: () => request<Summary>(`shops/${shop.id}/summary${query(range)}`),
+    enabled: can.readAll(shop.role),
+    placeholderData: (previous) => previous,
+  });
+
+  if (!can.readAll(shop.role)) return <Navigate to="/web/records" replace />;
+
+  const s = summary.data;
+  return (
+    <>
+      <WebHeader
+        title={sw.web.menu.overview}
+        subtitle={`${formatDate(range.from)} – ${formatDate(range.to)}`}
+        actions={
+          <>
+            <label className="sr-only" htmlFor="period">
+              {sw.web.period}
+            </label>
+            <select
+              id="period"
+              className={selectClass}
+              value={period}
+              onChange={(e) => setPeriod(e.target.value as Period)}
+            >
+              <option value="7">{sw.web.last7}</option>
+              <option value="30">{sw.web.last30}</option>
+              <option value="custom">{sw.web.custom}</option>
+            </select>
+            {period === "custom" && (
+              <>
+                <input
+                  type="date"
+                  aria-label={sw.common.from}
+                  className={selectClass}
+                  value={from}
+                  max={to}
+                  onChange={(e) => setFrom(e.target.value)}
+                />
+                <input
+                  type="date"
+                  aria-label={sw.common.to}
+                  className={selectClass}
+                  value={to}
+                  min={from}
+                  max={today}
+                  onChange={(e) => setTo(e.target.value)}
+                />
+              </>
+            )}
+          </>
+        }
+      />
+
+      {summary.isError && <ErrorBox messages={messagesOf(summary.error)} />}
+      {!s ? (
+        summary.isPending && <Loading />
+      ) : (
+        <div className={cn("space-y-4", summary.isFetching && "opacity-70")}>
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label={sw.reports.sales}
+              value={s.total.sales}
+              hint={`${sw.web.salesCount}: ${s.salesCount}`}
+              tone="sale"
+            />
+            <StatCard label={sw.reports.moneyIn} value={s.total.moneyIn} tone="sale" />
+            <StatCard label={sw.reports.moneyOut} value={s.total.moneyOut} tone="expense" />
+            <StatCard
+              label={sw.web.debtsTotal}
+              value={s.debts.total}
+              hint={sw.home.debtors(s.debts.customers)}
+              tone="deni"
+            />
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
+            <Panel title={sw.reports.chart}>
+              <DayChart days={s.days} />
+            </Panel>
+            <Panel title={sw.web.cashToday}>
+              <p className="text-2xl font-bold tabular-nums text-foreground">
+                {formatTsh(s.cashToday)}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {sw.web.closedDays}: {s.closedDays}
+              </p>
+            </Panel>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Panel title={sw.reports.breakdown}>
+              <dl className="divide-y divide-border text-sm">
+                {(
+                  [
+                    [sw.reports.creditGiven, s.total.creditGiven],
+                    [sw.reports.repaid, s.total.repayments],
+                    [sw.reports.runningExpenses, s.total.runningExpenses],
+                    [sw.reports.stockPurchases, s.total.stockPurchases],
+                    [sw.reports.household, s.total.householdMoney + s.total.householdGoods],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label} className="flex justify-between gap-3 py-2.5">
+                    <dt className="text-muted-foreground">{label}</dt>
+                    <dd className="font-bold tabular-nums">{formatTsh(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-3 rounded-[14px] bg-muted p-3 text-xs text-muted-foreground">
+                {sw.reports.profitNote}
+              </p>
+            </Panel>
+            <Panel title={sw.reports.topItems}>
+              {s.topItems.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  {sw.reports.noSales}
+                </p>
+              ) : (
+                <ol className="divide-y divide-border text-sm">
+                  {s.topItems.map((item, i) => (
+                    <li key={item.description} className="flex items-center gap-3 py-2.5">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold">
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">
+                        {item.description}
+                      </span>
+                      <span className="font-bold tabular-nums">{formatTsh(item.total)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Panel>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Sales and money out per day; longer ranges are grouped so bars stay readable. */
+function DayChart({ days }: { days: Summary["days"] }) {
+  const size = Math.max(1, Math.ceil(days.length / 15));
+  const bars: { label: string; title: string; sales: number; out: number }[] = [];
+  for (let i = 0; i < days.length; i += size) {
+    const chunk = days.slice(i, i + size);
+    const last = chunk[chunk.length - 1]!.date;
+    bars.push({
+      label:
+        size === 1 && days.length <= 7
+          ? weekdayLabel(last)
+          : `${Number(last.slice(8))}/${Number(last.slice(5, 7))}`,
+      title: size === 1 ? formatDate(last) : `${formatDate(chunk[0]!.date)} – ${formatDate(last)}`,
+      sales: chunk.reduce((sum, d) => sum + d.sales, 0),
+      out: chunk.reduce((sum, d) => sum + d.moneyOut, 0),
+    });
+  }
+  const max = Math.max(1, ...bars.flatMap((b) => [b.sales, b.out]));
+  return (
+    <div>
+      <div
+        className="flex h-48 items-end gap-1.5 sm:gap-2"
+        role="img"
+        aria-label={sw.reports.chart}
+      >
+        {bars.map((b) => (
+          <div
+            key={b.title}
+            className="flex h-full min-w-0 flex-1 flex-col justify-end"
+            title={`${b.title}: ${formatTsh(b.sales)} / ${formatTsh(b.out)}`}
+          >
+            <div className="flex h-full items-end justify-center gap-0.5">
+              <span
+                className="w-1/2 max-w-4 rounded-t-md bg-sale"
+                style={{ height: `${(b.sales / max) * 100}%` }}
+              />
+              <span
+                className="w-1/2 max-w-4 rounded-t-md bg-expense/70"
+                style={{ height: `${(b.out / max) * 100}%` }}
+              />
+            </div>
+            <span className="mt-1.5 truncate text-center text-[10.5px] text-muted-foreground">
+              {b.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-sale" aria-hidden />
+          {sw.reports.sales}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-expense/70" aria-hidden />
+          {sw.reports.moneyOut}
+        </span>
+      </p>
+    </div>
+  );
+}

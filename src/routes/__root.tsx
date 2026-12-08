@@ -21,6 +21,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { themeBootScript } from "@/lib/theme";
 import { registerServiceWorker } from "@/pwa/register";
 import { cn } from "@/lib/utils";
+import { WebSessionProvider } from "@/web/session";
 
 /** Screens drawn in the navy wallet style of the prototype. */
 const BANK_PAGES = new Set(["/customers", "/reports"]);
@@ -188,6 +189,19 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => registerServiceWorker(), []);
+  const web = useRouterState({ select: (s) => /^\/web(\/|$)/.test(s.location.pathname) });
+
+  // The web system logs in to the server; it does not use the phone's shop.
+  if (web) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <WebSessionProvider>
+          <Outlet />
+          <Toaster position="top-center" containerAriaLabel={sw.pages.notifications} />
+        </WebSessionProvider>
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
