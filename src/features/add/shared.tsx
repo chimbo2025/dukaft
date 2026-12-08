@@ -57,7 +57,7 @@ export function DateField({
         />
       )}
       {closed && (
-        <p className="mt-2 rounded-2xl bg-deni-soft p-3 text-sm font-bold text-deni">
+        <p className="mt-2 rounded-3xl bg-deni-soft p-3 text-sm font-bold text-deni">
           {sw.add.closedDayWarning}
         </p>
       )}
@@ -100,7 +100,7 @@ export function CustomerPicker({
     return (
       <div className="mt-4">
         <p className="text-sm font-bold text-muted-foreground">{sw.customers.name}</p>
-        <div className="mt-1 flex items-center gap-3 rounded-2xl border border-primary bg-card p-3">
+        <div className="glass mt-1 flex items-center gap-3 rounded-full p-2 pr-3 ring-2 ring-primary">
           <Initials name={selected.name} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-extrabold text-foreground">{selected.name}</p>
@@ -144,7 +144,7 @@ export function CustomerPicker({
                 <button
                   type="button"
                   onClick={() => onChange(c.id)}
-                  className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-card p-2 text-left shadow-sm"
+                  className="glass flex min-h-14 w-full items-center gap-3 rounded-full p-2 pr-4 text-left"
                 >
                   <Initials name={c.name} className="h-10 w-10" />
                   <span className="min-w-0 flex-1 truncate text-base font-bold text-foreground">
@@ -174,7 +174,7 @@ export function CustomerPicker({
                       setAddError(customerErrorText[result.error]);
                     }
                   }}
-                  className="flex min-h-14 w-full items-center gap-2 rounded-2xl border-2 border-dashed border-primary px-4 text-left text-base font-extrabold text-primary"
+                  className="flex min-h-14 w-full items-center gap-2 rounded-full border-2 border-dashed border-primary px-5 text-left text-base font-extrabold text-primary"
                 >
                   + {sw.customers.add}: “{trimmed}”
                 </button>
@@ -232,7 +232,7 @@ export function useSaveRecord(replaces: LedgerRecord | undefined) {
 
 export function FormIntro({ title, correcting }: { title: string; correcting: boolean }) {
   return correcting ? (
-    <p className={cn("mt-4 rounded-2xl bg-accent p-3 text-sm font-bold text-accent-foreground")}>
+    <p className={cn("mt-4 rounded-3xl bg-accent p-3 text-sm font-bold text-accent-foreground")}>
       {sw.add.correcting}
     </p>
   ) : (

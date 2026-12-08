@@ -41,10 +41,22 @@ export function SetupScreen({ restore }: { restore?: ReactNode }) {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-md px-5 pb-10 pt-10">
-      <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground shadow-sm">
-        <img src="/icons/icon-192.png" alt="" className="h-14 w-14 rounded-2xl" />
-        <h1 className="mt-4 text-3xl font-extrabold leading-tight">{sw.setup.welcome}</h1>
-        <p className="mt-2 text-base font-semibold opacity-95">{sw.setup.intro}</p>
+      <div className="hero relative overflow-hidden rounded-[2rem] p-6">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full bg-white/10"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 right-16 h-44 w-44 rounded-full bg-white/10"
+        />
+        <span className="relative grid h-16 w-16 place-items-center rounded-full bg-white/95 shadow-sm">
+          <img src="/icons/icon-192.png" alt="" className="h-11 w-11 rounded-xl" />
+        </span>
+        <h1 className="relative mt-5 text-[1.75rem] font-extrabold leading-tight">
+          {sw.setup.welcome}
+        </h1>
+        <p className="relative mt-2 text-base">{sw.setup.intro}</p>
       </div>
 
       <form onSubmit={submit} noValidate>
@@ -83,7 +95,7 @@ export function SetupScreen({ restore }: { restore?: ReactNode }) {
           )}
         </Field>
 
-        <p className="mt-4 rounded-2xl bg-deni-soft p-4 text-sm font-bold text-deni">
+        <p className="mt-4 rounded-3xl bg-deni-soft p-4 text-sm font-bold text-deni">
           {sw.setup.storageWarning}
         </p>
 
@@ -92,7 +104,7 @@ export function SetupScreen({ restore }: { restore?: ReactNode }) {
         </PrimaryButton>
       </form>
 
-      <div className="mt-8 space-y-3 border-t border-border pt-6">
+      <div className="mt-8 space-y-3 border-t border-border/70 pt-6">
         <SecondaryButton type="button" onClick={startDemo} disabled={busy}>
           {sw.setup.demo}
         </SecondaryButton>

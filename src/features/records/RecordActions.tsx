@@ -24,7 +24,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
   return (
     <div className="mt-4 space-y-3">
       {!active && (
-        <div className="rounded-3xl bg-secondary p-4 text-secondary-foreground">
+        <div className="tint rounded-3xl p-4 text-foreground">
           <p className="text-base font-extrabold">{sw.records.voided}</p>
           <p className="mt-1 text-sm">
             {sw.records.voidedAt}: {formatDate(record.voidedAt!.slice(0, 10))}{" "}
@@ -42,7 +42,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
         <Link
           to="/records/$id"
           params={{ id: replacement.id }}
-          className="flex min-h-12 items-center rounded-2xl bg-card px-4 text-base font-extrabold text-primary shadow-sm"
+          className="glass flex min-h-14 items-center justify-between rounded-full px-5 text-base font-extrabold text-primary"
         >
           {sw.records.replacedBy} →
         </Link>
@@ -51,7 +51,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
         <Link
           to="/records/$id"
           params={{ id: record.replacesId }}
-          className="flex min-h-12 items-center rounded-2xl bg-card px-4 text-base font-extrabold text-primary shadow-sm"
+          className="glass flex min-h-14 items-center justify-between rounded-full px-5 text-base font-extrabold text-primary"
         >
           {sw.records.replaces} →
         </Link>
@@ -61,10 +61,12 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
         <Link
           to="/add"
           search={{ replaces: record.id }}
-          className="flex min-h-14 flex-col justify-center rounded-2xl bg-primary px-4 py-2 text-primary-foreground shadow-sm"
+          className="brand flex min-h-16 items-center justify-between gap-3 rounded-full p-1.5 pr-5 active:scale-[0.99]"
         >
-          <span className="text-lg font-extrabold">{sw.records.correct}</span>
-          <span className="text-sm opacity-95">{sw.records.correctHint}</span>
+          <span className="flex min-h-[3.25rem] items-center rounded-full bg-white/95 px-6 text-base font-extrabold text-hero shadow-sm">
+            {sw.records.correct}
+          </span>
+          <span className="min-w-0 truncate text-sm font-bold">{sw.records.correctHint}</span>
         </Link>
       )}
 
@@ -92,7 +94,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
             trigger={
               <button
                 type="button"
-                className="min-h-14 w-full rounded-2xl border-2 border-expense bg-card px-4 text-lg font-extrabold text-expense"
+                className="min-h-14 w-full rounded-full border-2 border-expense bg-card px-5 text-base font-extrabold text-expense"
               >
                 {isClosing ? sw.closing.reopen : sw.records.void}
               </button>

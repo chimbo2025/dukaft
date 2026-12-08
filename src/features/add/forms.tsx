@@ -208,7 +208,7 @@ export function SaleForm({
                   setDescription(name);
                   setTotal(String(q.total));
                 }}
-                className="min-h-12 shrink-0 rounded-2xl bg-card px-4 py-2 text-left shadow-sm"
+                className="glass min-h-14 shrink-0 rounded-full px-5 py-2 text-left"
               >
                 <span className="block text-sm font-extrabold text-foreground">{name}</span>
                 <span className="block text-xs font-bold text-muted-foreground">
@@ -272,7 +272,7 @@ export function SaleForm({
       {(pay === "credit" || pay === "part") && (
         <>
           {unpaid > 0 && (
-            <p className="mt-3 rounded-2xl bg-deni-soft p-3 text-base font-extrabold text-deni">
+            <p className="mt-3 rounded-3xl bg-deni-soft p-3 text-base font-extrabold text-deni">
               {sw.sale.unpaid(unpaid)}
             </p>
           )}
@@ -364,7 +364,7 @@ export function OpeningDebtForm({ replaces, customerId, onDone }: FormProps<Open
   return (
     <FormShell onSubmit={submit} errors={errors} busy={busy}>
       <FormIntro title={sw.openingDebt.title} correcting={!!replaces} />
-      <p className="mt-4 rounded-2xl bg-accent p-3 text-sm font-bold text-accent-foreground">
+      <p className="mt-4 rounded-3xl bg-accent p-3 text-sm font-bold text-accent-foreground">
         {sw.openingDebt.hint}
       </p>
       <CustomerPicker value={customer} onChange={setCustomer} />

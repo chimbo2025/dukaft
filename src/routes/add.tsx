@@ -1,5 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftRight, Home, Receipt, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ArrowUpRight,
+  Home,
+  Receipt,
+  ShoppingCart,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
 import { EmptyState, Page, PageHeader } from "@/components/layout";
 import type { LedgerRecord } from "@/domain/records";
 import {
@@ -11,6 +19,7 @@ import {
   TransferForm,
 } from "@/features/add/forms";
 import { sw } from "@/i18n/sw";
+import { cn } from "@/lib/utils";
 import { useLedger } from "@/store/ledger";
 
 const formTypes = ["sale", "repayment", "openingDebt", "expense", "household", "transfer"] as const;
@@ -115,23 +124,60 @@ function AddScreen() {
     return (
       <Page>
         <PageHeader title={sw.add.title} subtitle={sw.add.subtitle} />
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          {tiles.map(({ type: t, label, hint, icon: Icon, tone }, i) => (
-            <Link
-              key={t}
-              to="/add"
-              search={{ type: t }}
-              className={`flex min-h-32 flex-col justify-between rounded-3xl bg-card p-4 shadow-sm active:scale-[0.99] ${i === 0 ? "col-span-2" : ""}`}
-            >
-              <span className={`grid h-12 w-12 place-items-center rounded-2xl ${tone}`}>
-                <Icon className="h-6 w-6" aria-hidden />
-              </span>
-              <span>
-                <span className="mt-3 block text-lg font-extrabold text-foreground">{label}</span>
-                <span className="block text-sm text-muted-foreground">{hint}</span>
-              </span>
-            </Link>
-          ))}
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          {tiles.map(({ type: t, label, hint, icon: Icon, tone }, i) => {
+            const featured = i === 0;
+            return (
+              <Link
+                key={t}
+                to="/add"
+                search={{ type: t }}
+                className={cn(
+                  "relative flex min-h-36 flex-col justify-between overflow-hidden rounded-[1.75rem] p-4 active:scale-[0.99]",
+                  featured ? "hero col-span-2 min-h-40" : "glass",
+                )}
+              >
+                {featured && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-white/10"
+                  />
+                )}
+                <span className="relative flex items-start justify-between gap-2">
+                  <span
+                    className={cn(
+                      "grid h-12 w-12 place-items-center rounded-full",
+                      featured ? "bg-white/95 text-hero" : tone,
+                    )}
+                  >
+                    <Icon className="h-6 w-6" aria-hidden />
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid h-9 w-9 shrink-0 place-items-center rounded-full",
+                      featured ? "bg-white/95 text-hero" : "bg-accent text-primary",
+                    )}
+                  >
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </span>
+                <span className="relative min-w-0">
+                  <span
+                    className={cn(
+                      "mt-3 block text-base font-extrabold",
+                      !featured && "text-foreground",
+                    )}
+                  >
+                    {label}
+                  </span>
+                  <span className={cn("block text-sm", featured ? "" : "text-muted-foreground")}>
+                    {hint}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </Page>
     );

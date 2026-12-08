@@ -1,7 +1,8 @@
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Segmented } from "@/components/form";
-import { Page, PageHeader, Stat } from "@/components/layout";
+import { Page, PageHeader, SectionTitle, Stat } from "@/components/layout";
 import { addDays } from "@/domain/dates";
 import { daySummary, moneyIn, moneyOut, sumSummaries, type DaySummary } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
@@ -67,10 +68,7 @@ function Reports() {
 
   return (
     <Page>
-      <PageHeader
-        title={sw.reports.title}
-        subtitle={`${formatDate(view.from)} – ${formatDate(today)}`}
-      />
+      <PageHeader title={sw.reports.title} />
 
       <div className="mt-4">
         <Segmented<Range>
@@ -84,24 +82,47 @@ function Reports() {
         />
       </div>
 
-      <section className="mt-4 rounded-[2rem] bg-primary p-5 text-primary-foreground shadow-sm">
-        <p className="text-sm font-bold opacity-95">{sw.reports.sales}</p>
-        <p className="mt-1 text-4xl font-extrabold tabular-nums">{formatTsh(t.sales)}</p>
+      <section className="hero relative mt-4 overflow-hidden rounded-[2rem] p-5">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-20 right-12 h-36 w-36 rounded-full bg-white/10"
+        />
+        <p className="relative text-sm font-bold">{sw.reports.sales}</p>
+        <p className="relative mt-1 text-[2.25rem] font-extrabold leading-tight tabular-nums tracking-tight">
+          {formatTsh(t.sales)}
+        </p>
+        <p className="relative mt-2 text-sm">
+          {formatDate(view.from)} – {formatDate(today)}
+        </p>
       </section>
 
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <Stat label={sw.reports.moneyIn} value={formatTsh(moneyIn(t))} tone="sale" />
-        <Stat label={sw.reports.moneyOut} value={formatTsh(moneyOut(t))} tone="expense" />
+        <Stat
+          label={sw.reports.moneyIn}
+          value={formatTsh(moneyIn(t))}
+          tone="sale"
+          icon={ArrowDownLeft}
+        />
+        <Stat
+          label={sw.reports.moneyOut}
+          value={formatTsh(moneyOut(t))}
+          tone="expense"
+          icon={ArrowUpRight}
+        />
       </div>
 
-      <section className="mt-4 rounded-3xl bg-card p-4 shadow-sm">
+      <section className="glass mt-4 rounded-[1.75rem] p-5">
         <h2 className="text-base font-extrabold text-foreground">{sw.reports.chart}</h2>
         <div className="mt-2 flex items-center gap-4 text-sm font-bold text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm bg-sale" aria-hidden /> {sw.reports.sales}
+            <span className="h-3 w-3 rounded-full bg-sale" aria-hidden /> {sw.reports.sales}
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm bg-expense" aria-hidden /> {sw.reports.moneyOut}
+            <span className="h-3 w-3 rounded-full bg-expense" aria-hidden /> {sw.reports.moneyOut}
           </span>
         </div>
         <div className="mt-4 flex h-44 items-end justify-between gap-2">
@@ -114,11 +135,11 @@ function Reports() {
             >
               <div className="flex h-36 w-full items-end justify-center gap-1">
                 <div
-                  className="w-1/2 rounded-t-md bg-sale"
+                  className="w-1/2 max-w-3 rounded-full bg-sale"
                   style={{ height: `${(b.sales / view.max) * 100}%` }}
                 />
                 <div
-                  className="w-1/2 rounded-t-md bg-expense"
+                  className="w-1/2 max-w-3 rounded-full bg-expense"
                   style={{ height: `${(b.out / view.max) * 100}%` }}
                 />
               </div>
@@ -128,7 +149,8 @@ function Reports() {
         </div>
       </section>
 
-      <section className="mt-4 rounded-3xl bg-card p-4 shadow-sm">
+      <SectionTitle>{sw.reports.breakdown}</SectionTitle>
+      <section className="surface-light sheet rounded-[2rem] px-5 py-1">
         <dl className="divide-y divide-border">
           {breakdown.map(([label, amount, color]) => (
             <div key={label} className="flex items-baseline justify-between gap-3 py-3">
@@ -149,12 +171,15 @@ function Reports() {
         </dl>
       </section>
 
-      <section className="mt-4 rounded-3xl bg-card p-4 shadow-sm">
-        <h2 className="text-base font-extrabold text-foreground">{sw.reports.topItems}</h2>
-        <ul className="mt-3 space-y-3">
+      <SectionTitle>{sw.reports.topItems}</SectionTitle>
+      <section className="surface-light sheet rounded-[2rem] px-5 py-2">
+        <ul className="divide-y divide-border">
           {view.top.map(([item, total], i) => (
-            <li key={item} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-sale-soft text-sm font-extrabold text-sale">
+            <li
+              key={item}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-sale-soft text-sm font-extrabold text-sale">
                 {i + 1}
               </span>
               <span className="truncate text-base font-bold text-foreground">{item}</span>
@@ -164,14 +189,12 @@ function Reports() {
             </li>
           ))}
           {view.top.length === 0 && (
-            <li className="text-sm font-bold text-muted-foreground">{sw.reports.noSales}</li>
+            <li className="py-6 text-center text-sm text-muted-foreground">{sw.reports.noSales}</li>
           )}
         </ul>
       </section>
 
-      <p className="mt-4 rounded-2xl bg-accent p-4 text-sm font-bold text-accent-foreground">
-        {sw.reports.profitNote}
-      </p>
+      <p className="tint mt-4 rounded-3xl p-4 text-sm text-foreground">{sw.reports.profitNote}</p>
     </Page>
   );
 }

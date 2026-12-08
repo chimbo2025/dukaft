@@ -333,6 +333,7 @@ try {
      [...dialog.querySelectorAll("button")].find((b) => b.textContent.includes("Futa kumbukumbu")).click();
      return (await waitText("Sababu: Niliandika mara mbili"));`,
   );
+  await screenshot("11-record-light");
   await go("/records", "Kumbukumbu zote za duka");
   check("records: voided entries hidden by default", !(await has("Umeme (LUKU)")));
 
@@ -436,7 +437,7 @@ try {
     "theme: dark kept after reload",
     !!(await run("return document.documentElement.classList.contains('dark')")),
   );
-  for (const [path, name, t] of [
+  for (const [path, name, t, open] of [
     ["/", "02-home-dark", "Kumbukumbu za karibuni"],
     ["/add", "03-add-dark", "Chagua unachotaka kuandika"],
     ["/add?type=sale", "03b-sale-dark", "Bei jumla (TSh)"],
@@ -445,8 +446,10 @@ try {
     ["/closing", "07-closing-dark", "Siku hii imeshafungwa"],
     ["/reports", "08-reports-dark", "Bidhaa 5 zinazouzwa zaidi"],
     ["/settings", "09-settings-dark", "Mwonekano"],
+    ["/customers", "05-customer-dark", "Juma Ali", "Juma Ali"],
   ]) {
     await go(path, t);
+    if (open) await run(`click(${JSON.stringify(open)}, "a"); return await waitText("Historia");`);
     await screenshot(name);
   }
 

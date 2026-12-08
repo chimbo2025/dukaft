@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Plus } from "lucide-react";
-import { EmptyState, Initials, Page, PageHeader } from "@/components/layout";
+import { ArrowUpRight, Plus, Search } from "lucide-react";
+import { EmptyState, Initials, Page, PageHeader, Sheet } from "@/components/layout";
 import { customerBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
 import { CustomerForm } from "@/features/customers/CustomerForm";
@@ -30,7 +30,9 @@ function Customers() {
       );
   }, [customers, balances, query]);
 
-  const total = [...balances.values()].filter((b) => b > 0).reduce((a, b) => a + b, 0);
+  const owing = [...balances.values()].filter((b) => b > 0);
+  const total = owing.reduce((a, b) => a + b, 0);
+  const debtors = owing.length;
 
   return (
     <Page>
@@ -43,7 +45,7 @@ function Customers() {
             onClick={() => setAdding((v) => !v)}
             aria-expanded={adding}
             aria-label={sw.customers.add}
-            className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm active:scale-95"
+            className="brand grid h-12 w-12 place-items-center rounded-full active:scale-95"
           >
             <Plus className="h-6 w-6" aria-hidden />
           </button>
@@ -56,55 +58,83 @@ function Customers() {
         </div>
       )}
 
-      <div className="mt-4 flex items-center justify-between rounded-3xl bg-deni-soft p-4">
-        <span className="text-sm font-bold text-deni">{sw.customers.totalOwed}</span>
-        <span className="text-xl font-extrabold tabular-nums text-deni">{formatTsh(total)}</span>
+      <section className="hero relative mt-5 overflow-hidden rounded-[2rem] p-5">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10"
+        />
+        <p className="relative text-sm font-bold">{sw.customers.totalOwed}</p>
+        <p className="relative mt-1 text-[2rem] font-extrabold leading-tight tabular-nums tracking-tight">
+          {formatTsh(total)}
+        </p>
+        <p className="relative mt-2 text-sm">{sw.home.debtors(debtors)}</p>
+      </section>
+
+      <div className="glass mt-4 flex h-14 items-center gap-3 rounded-full px-5 focus-within:ring-2 focus-within:ring-primary/25">
+        <Search className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={sw.customers.searchPlaceholder}
+          aria-label={sw.common.search}
+          className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground/80"
+        />
       </div>
 
-      <input
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={sw.customers.searchPlaceholder}
-        aria-label={sw.common.search}
-        className="mt-4 h-14 w-full rounded-full border border-border bg-card px-5 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/25"
-      />
+      <div className="mt-5 flex items-center justify-between px-1">
+        <h2 className="text-base font-extrabold text-foreground">{sw.customers.listTitle}</h2>
+        <span className="text-sm text-muted-foreground">{sw.customers.amountHeading}</span>
+      </div>
 
-      <ul className="mt-4 space-y-3">
+      <div className="mt-2">
         {list.length === 0 ? (
-          <li>
-            <EmptyState>{customers.length ? sw.common.nothingFound : sw.customers.none}</EmptyState>
-          </li>
+          <EmptyState>{customers.length ? sw.common.nothingFound : sw.customers.none}</EmptyState>
         ) : (
-          list.map((c) => {
-            const balance = balances.get(c.id) ?? 0;
-            return (
-              <li key={c.id}>
-                <Link
-                  to="/customers/$id"
-                  params={{ id: c.id }}
-                  className="flex min-h-16 items-center gap-3 rounded-3xl bg-card p-3 shadow-sm active:scale-[0.99]"
-                >
-                  <Initials name={c.name} />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-base font-extrabold text-foreground">{c.name}</p>
-                    {c.phone && <p className="text-sm text-muted-foreground">{c.phone}</p>}
-                  </div>
-                  {balance > 0 ? (
-                    <span className="shrink-0 rounded-full bg-deni-soft px-3 py-1 text-sm font-extrabold tabular-nums text-deni">
-                      {formatTsh(balance)}
+          <Sheet>
+            {list.map((c) => {
+              const balance = balances.get(c.id) ?? 0;
+              return (
+                <div key={c.id} className="flex min-h-[4.5rem] items-center gap-3 py-2">
+                  <Link
+                    to="/customers/$id"
+                    params={{ id: c.id }}
+                    className="flex min-w-0 flex-1 items-center gap-3 active:opacity-80"
+                  >
+                    <Initials name={c.name} className="h-12 w-12" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-base font-extrabold text-foreground">
+                        {c.name}
+                      </span>
+                      <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        {balance > 0 && (
+                          <ArrowUpRight className="h-3.5 w-3.5 text-deni" aria-hidden />
+                        )}
+                        {balance > 0 ? sw.customers.owes : (c.phone ?? sw.customers.clear)}
+                      </span>
                     </span>
-                  ) : (
-                    <span className="shrink-0 text-sm font-bold text-muted-foreground">
-                      {sw.customers.clear}
-                    </span>
+                    {balance > 0 && (
+                      <span className="shrink-0 text-base font-extrabold tabular-nums text-deni">
+                        {formatTsh(balance)}
+                      </span>
+                    )}
+                  </Link>
+                  {balance > 0 && (
+                    <Link
+                      to="/add"
+                      search={{ type: "repayment", customer: c.id }}
+                      aria-label={`${sw.customers.pay}: ${c.name}`}
+                      className="flex min-h-11 shrink-0 items-center rounded-full bg-gold px-4 text-sm font-extrabold text-gold-foreground shadow-sm"
+                    >
+                      {sw.customers.pay}
+                    </Link>
                   )}
-                </Link>
-              </li>
-            );
-          })
+                </div>
+              );
+            })}
+          </Sheet>
         )}
-      </ul>
+      </div>
     </Page>
   );
 }

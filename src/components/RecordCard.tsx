@@ -1,38 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowDownLeft,
-  ArrowLeftRight,
-  ArrowUpRight,
-  BookOpen,
-  House,
-  Lock,
-  Receipt,
-  ShoppingBag,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
 import type { LedgerRecord } from "@/domain/records";
 import { describeRecord } from "@/features/records/describe";
+import { recordIcon, toneLook } from "@/features/records/look";
 import { formatTime, relativeDate, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { useCustomerMap, useToday } from "@/store/ledger";
-
-const typeIcon: Record<LedgerRecord["type"], LucideIcon> = {
-  sale: ShoppingBag,
-  repayment: Wallet,
-  openingDebt: BookOpen,
-  expense: Receipt,
-  withdrawal: House,
-  transfer: ArrowLeftRight,
-  dayClosing: Lock,
-};
-
-const tone = {
-  sale: { amount: "text-sale", circle: "bg-sale-soft text-sale", arrow: ArrowDownLeft },
-  expense: { amount: "text-expense", circle: "bg-expense-soft text-expense", arrow: ArrowUpRight },
-  deni: { amount: "text-deni", circle: "bg-deni-soft text-deni", arrow: null },
-  neutral: { amount: "text-foreground", circle: "bg-accent text-primary", arrow: null },
-} as const;
 
 /**
  * One record as a row: icon in a soft circle, title, detail line, and the
@@ -51,8 +23,8 @@ export function RecordCard({
   const customers = useCustomerMap();
   const { today, yesterday } = useToday();
   const v = describeRecord(record, customers);
-  const t = tone[v.tone];
-  const Icon = typeIcon[record.type];
+  const t = toneLook[v.tone];
+  const Icon = recordIcon[record.type];
   const Arrow = t.arrow;
   const voided = record.voidedAt !== undefined;
   const when = showDate

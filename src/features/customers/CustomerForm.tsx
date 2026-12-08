@@ -38,7 +38,7 @@ export function CustomerForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-3xl bg-card p-4 shadow-sm">
+    <form onSubmit={submit} noValidate className="glass rounded-[1.75rem] p-5">
       <Field label={sw.customers.name} className="mt-0">
         {(id) => (
           <TextInput

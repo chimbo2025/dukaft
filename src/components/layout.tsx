@@ -8,6 +8,10 @@ export function Page({ children, className }: { children: ReactNode; className?:
   return <div className={cn("px-5 pb-6 pt-6", className)}>{children}</div>;
 }
 
+/**
+ * Centred title between round buttons, as in the references' detail and
+ * statistics screens. Screens without a back button keep the title centred.
+ */
 export function PageHeader({
   title,
   subtitle,
@@ -21,25 +25,57 @@ export function PageHeader({
 }) {
   const router = useRouter();
   return (
-    <header className="flex items-start gap-3">
-      {back && (
+    <header className="grid grid-cols-[3rem_1fr_3rem] items-center gap-2">
+      {back ? (
         <button
           type="button"
           aria-label={sw.common.back}
           onClick={() => router.history.back()}
-          className="glass grid h-12 w-12 shrink-0 place-items-center rounded-full text-foreground active:scale-95"
+          className="glass grid h-12 w-12 place-items-center rounded-full text-foreground active:scale-95"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
+      ) : (
+        <span aria-hidden />
       )}
-      <div className="min-w-0 flex-1 pt-1">
-        <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-foreground">
-          {title}
-        </h1>
-        {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+      <div className="min-w-0 text-center">
+        <h1 className="truncate text-xl font-extrabold leading-tight text-foreground">{title}</h1>
+        {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
-      {action}
+      {action ?? <span aria-hidden />}
     </header>
+  );
+}
+
+/** Round glass button for a header action, e.g. edit. */
+export const headerButtonClass =
+  "glass grid h-12 w-12 place-items-center rounded-full text-foreground active:scale-95";
+
+/** Rows on one light sheet, as in the banking app's list. */
+export function Sheet({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("surface-light sheet rounded-[2rem] px-4 py-1", className)}>
+      <div className="divide-y divide-border">{children}</div>
+    </div>
+  );
+}
+
+/** Small label and value side by side, three to a strip (the references' info strip). */
+export function InfoStrip({ items }: { items: { label: string; value: ReactNode }[] }) {
+  return (
+    <div
+      className="tint grid divide-x divide-border rounded-3xl py-3"
+      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+    >
+      {items.map((item) => (
+        <div key={item.label} className="min-w-0 px-2 text-center">
+          <p className="truncate text-sm font-extrabold tabular-nums text-foreground">
+            {item.value}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{item.label}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 

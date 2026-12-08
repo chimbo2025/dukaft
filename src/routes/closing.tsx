@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ErrorList, Field, MoneyInput, PrimaryButton, TextInput } from "@/components/form";
-import { EmptyState, Page, PageHeader, SectionTitle } from "@/components/layout";
+import { EmptyState, Page, PageHeader, SectionTitle, Sheet } from "@/components/layout";
 import { RecordCard } from "@/components/RecordCard";
 import { isIsoDate } from "@/domain/dates";
 import { cashPosition, closingDifference, closingFor } from "@/domain/ledger";
@@ -105,21 +105,27 @@ function ClosingScreen() {
 
       {existing ? (
         <div className="mt-5 space-y-3">
-          <p className="rounded-3xl bg-sale-soft p-4 text-base font-extrabold text-sale">
+          <p className="tint rounded-3xl p-4 text-base font-extrabold text-sale">
             {sw.closing.alreadyClosed}
           </p>
           <RecordCard record={existing} />
         </div>
       ) : (
         <form onSubmit={submit} noValidate>
-          <section className="mt-5 rounded-[2rem] bg-primary p-5 text-primary-foreground shadow-sm">
-            <p className="text-sm font-bold opacity-95">{sw.closing.expected}</p>
-            <p className="mt-1 text-4xl font-extrabold tabular-nums">{formatTsh(view.expected)}</p>
-            <p className="mt-1 text-sm opacity-95">{sw.closing.expectedHint}</p>
+          <section className="hero relative mt-5 overflow-hidden rounded-[2rem] p-5">
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-white/10"
+            />
+            <p className="relative text-sm font-bold">{sw.closing.expected}</p>
+            <p className="relative mt-1 text-[2.25rem] font-extrabold leading-tight tabular-nums tracking-tight">
+              {formatTsh(view.expected)}
+            </p>
+            <p className="relative mt-2 text-sm">{sw.closing.expectedHint}</p>
           </section>
 
-          <details className="mt-3 rounded-3xl bg-card p-4 shadow-sm">
-            <summary className="min-h-8 cursor-pointer text-base font-extrabold text-foreground">
+          <details className="glass mt-3 rounded-[1.75rem] px-5 py-4">
+            <summary className="flex min-h-8 cursor-pointer items-center text-base font-extrabold text-foreground">
               {sw.closing.breakdown}
             </summary>
             <dl className="mt-2 divide-y divide-border text-sm">
@@ -149,7 +155,7 @@ function ClosingScreen() {
 
           {difference !== null && (
             <p
-              className={`mt-3 rounded-2xl p-4 text-lg font-extrabold ${
+              className={`mt-3 rounded-3xl p-4 text-base font-extrabold ${
                 difference === 0
                   ? "bg-sale-soft text-sale"
                   : difference > 0
@@ -178,13 +184,15 @@ function ClosingScreen() {
       )}
 
       <SectionTitle>{sw.closing.past}</SectionTitle>
-      <div className="space-y-3">
-        {view.past.length === 0 ? (
-          <EmptyState>{sw.common.nothingFound}</EmptyState>
-        ) : (
-          view.past.map((r) => <RecordCard key={r.id} record={r} />)
-        )}
-      </div>
+      {view.past.length === 0 ? (
+        <EmptyState>{sw.common.nothingFound}</EmptyState>
+      ) : (
+        <Sheet>
+          {view.past.map((r) => (
+            <RecordCard key={r.id} record={r} variant="row" />
+          ))}
+        </Sheet>
+      )}
       <p className="mt-4 text-center text-sm">
         <Link to="/records" search={{ type: "other" }} className="font-extrabold text-primary">
           {sw.common.seeAll}
