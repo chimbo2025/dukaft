@@ -1,0 +1,125 @@
+import { describe, expect, it } from "vitest";
+import { voidRecord, type LedgerRecord } from "./records";
+import {
+  closing,
+  expense,
+  goodsWithdrawal,
+  openingDebt,
+  repayment,
+  sale,
+  transfer,
+} from "./test-records";
+import { validateRecord, type ValidationContext } from "./validation";
+
+const TODAY = "2026-12-07";
+const ctx = (records: LedgerRecord[] = []): ValidationContext => ({
+  records,
+  customerIds: new Set(["zainab", "juma"]),
+  today: TODAY,
+});
+
+describe("validateRecord", () => {
+  it("accepts valid records of every type", () => {
+    const records: LedgerRecord[] = [openingDebt(TODAY)];
+    for (const r of [
+      sale(TODAY),
+      sale(TODAY, { total: 18500, paidCash: 3000, customerId: "juma" }),
+      repayment(TODAY, { amount: 10000 }),
+      expense(TODAY),
+      goodsWithdrawal(TODAY),
+      transfer(TODAY),
+      closing(TODAY, { expectedCash: 5000, countedCash: 0 }),
+    ]) {
+      expect(validateRecord(r, ctx(records)), r.type).toEqual([]);
+    }
+  });
+
+  it("rejects future and impossible dates", () => {
+    expect(validateRecord(sale("2026-12-08"), ctx())).toEqual(["date_future"]);
+    expect(validateRecord(sale("2026-02-30"), ctx())).toEqual(["date_invalid"]);
+  });
+
+  it("requires a customer for credit", () => {
+    expect(validateRecord(sale(TODAY, { paidCash: 1000 }), ctx())).toEqual([
+      "credit_needs_customer",
+    ]);
+  });
+
+  it("rejects paying more than the total", () => {
+    expect(validateRecord(sale(TODAY, { paidCash: 6400, paidMobile: 100 }), ctx())).toEqual([
+      "overpaid",
+    ]);
+  });
+
+  it("rejects zero, negative, fractional and huge amounts", () => {
+    for (const total of [0, -5, 6400.5, 1_000_000_000]) {
+      expect(
+        validateRecord(sale(TODAY, { total, paidCash: 0, customerId: "juma" }), ctx()),
+      ).toContain("amount_invalid");
+    }
+    expect(validateRecord(expense(TODAY, { amount: 0 }), ctx())).toEqual(["amount_invalid"]);
+  });
+
+  it("requires a description", () => {
+    expect(validateRecord(expense(TODAY, { description: "  " }), ctx())).toEqual([
+      "description_required",
+    ]);
+  });
+
+  it("rejects an unknown customer", () => {
+    expect(validateRecord(openingDebt(TODAY, { customerId: "ghost" }), ctx())).toEqual([
+      "unknown_customer",
+    ]);
+  });
+
+  it("rejects a repayment larger than the balance", () => {
+    const records = [openingDebt(TODAY, { amount: 5000 })];
+    expect(validateRecord(repayment(TODAY, { amount: 5000 }), ctx(records))).toEqual([]);
+    expect(validateRecord(repayment(TODAY, { amount: 5001 }), ctx(records))).toEqual([
+      "exceeds_balance",
+    ]);
+  });
+
+  it("rejects a transfer to the same place", () => {
+    expect(validateRecord(transfer(TODAY, { to: "cash" }), ctx())).toEqual(["same_account"]);
+  });
+
+  it("allows one closing per day, unless the earlier one was voided", () => {
+    const first = closing(TODAY);
+    expect(validateRecord(closing(TODAY), ctx([first]))).toEqual(["already_closed"]);
+    const v = voidRecord(first, "Nimehesabu tena");
+    if (!v.ok) throw new Error(v.error);
+    expect(validateRecord(closing(TODAY), ctx([v.value]))).toEqual([]);
+  });
+
+  it("only lets a record replace a voided record of the same type", () => {
+    const original = sale(TODAY);
+    const v = voidRecord(original, "Bei si sahihi");
+    if (!v.ok) throw new Error(v.error);
+    expect(validateRecord(sale(TODAY, { replacesId: original.id }), ctx([v.value]))).toEqual([]);
+    expect(validateRecord(sale(TODAY, { replacesId: original.id }), ctx([original]))).toEqual([
+      "bad_replacement",
+    ]);
+    expect(validateRecord(expense(TODAY, { replacesId: original.id }), ctx([v.value]))).toEqual([
+      "bad_replacement",
+    ]);
+    expect(validateRecord(sale(TODAY, { replacesId: "missing" }), ctx())).toEqual([
+      "bad_replacement",
+    ]);
+  });
+
+  it("rejects saving the same record twice", () => {
+    const s = sale(TODAY);
+    expect(validateRecord(s, ctx([s]))).toEqual(["duplicate_id"]);
+  });
+
+  it("reports several problems at once", () => {
+    const errors = validateRecord(
+      sale("2026-12-09", { description: "", total: 0, paidCash: 0 }),
+      ctx(),
+    );
+    expect(errors).toEqual(
+      expect.arrayContaining(["date_future", "description_required", "amount_invalid"]),
+    );
+  });
+});

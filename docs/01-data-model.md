@@ -1,6 +1,6 @@
 # Data model
 
-**Status: draft.** The phone stores records in this shape, and the backend will use the same one.
+**Status: implemented in `src/domain/` (task 3).** The phone stores records in this shape, and the backend will use the same one.
 
 ## Rules
 
@@ -26,19 +26,21 @@ The backend adds `receivedAt` and `recordedBy`.
 
 ## Records
 
-`method` is `cash` or `mobile`.
+Every record has a `type` saying what it is. `method` is `cash` or `mobile`. Code: `src/domain/records.ts`.
 
-| Record        | Own fields                                              | Notes                                                       |
-| ------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
-| `Sale`        | `description`, `total`, `paidCash`, `paidMobile`, `customerId?` | Unpaid part is credit and then needs a customer      |
-| `OpeningDebt` | `customerId`, `amount`                                  | Debt copied from the notebook. Not a new sale               |
-| `Repayment`   | `customerId`, `amount`, `method`                        | Cannot exceed the customer's balance in the pilot           |
-| `Expense`     | `description`, `amount`, `method`, `kind`               | `kind`: `running` or `stock`                                |
-| `Withdrawal`  | `description`, `amount`, `type`, `method?`              | Household use. `type`: `money` (needs `method`) or `goods`  |
-| `Transfer`    | `amount`, `from`, `to`                                  | Between cash and mobile money                               |
-| `DayClosing`  | `expectedCash`, `countedCash`, `note?`                  | One per business date                                       |
+| `type`        | Own fields                                                      | Notes                                                      |
+| ------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| `sale`        | `description`, `total`, `paidCash`, `paidMobile`, `customerId?` | Unpaid part is credit and then needs a customer            |
+| `openingDebt` | `customerId`, `amount`                                          | Debt copied from the notebook. Not a new sale              |
+| `repayment`   | `customerId`, `amount`, `method`                                | Cannot exceed the customer's balance in the pilot          |
+| `expense`     | `description`, `amount`, `method`, `category`                   | `category`: `running` or `stock`                           |
+| `withdrawal`  | `description`, `amount`, `form`, `method?`                      | Household use. `form`: `money` (needs `method`) or `goods` |
+| `transfer`    | `amount`, `from`, `to`                                          | Between cash and mobile money                              |
+| `dayClosing`  | `expectedCash`, `countedCash`, `note?`                          | One active closing per business date                       |
 
-`Shop` (name, location) and `Customer` (name, phone optional) are the only records that can be edited.
+`Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited.
+
+Checks before saving are in `src/domain/validation.ts`; they return every problem at once as error codes.
 
 ## Calculations
 
@@ -50,7 +52,7 @@ The backend adds `receivedAt` and `recordedBy`.
 - transfers into cash
 - minus cash expenses, cash withdrawals and transfers out of cash
 
-The first closing starts from an opening amount the shopkeeper enters.
+Before the first closing, it starts from the shop's opening cash, counted at the start of the opening date. A record dated on or before the last closing does not change later expected cash, so task 9 must warn before back-dating into a closed day.
 
 **Sales for a day** = total of all sales, paid or on credit. Repayments are money received, not new sales.
 

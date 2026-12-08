@@ -17,7 +17,7 @@ Do them in order. Each should fit in one working session.
 - [ ] **2. Offline install spike.** Make the app installable and openable without internet, with the current TanStack Start and Lovable build.
       _Check:_ opens on an Android phone in flight mode. If it cannot, decide on another approach before continuing.
       _Status:_ built; `npm run check:offline` passes in desktop Chrome. Waiting for the phone check.
-- [ ] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
+- [x] **3. Records and calculations.** Types and balance, sales and expected-cash functions.
       _Check:_ tests for partial payments, voids and transfers.
 - [ ] **4. Saving on the phone.** IndexedDB replaces the in-memory store. Shop setup screen. No sample data in a real shop.
       _Check:_ entries survive closing the app.

@@ -19,8 +19,8 @@ The whole system, the order of work and where we are. The product, pilot plan an
 
 | Step | Work                                          | Starts when                     | Status      |
 | ---- | --------------------------------------------- | ------------------------------- | ----------- |
-| 1    | Data model                                    | Now                             | Draft       |
-| 2    | Mobile pilot                                  | Data model is agreed            | Task 2 built |
+| 1    | Data model                                    | Now                             | Done        |
+| 2    | Mobile pilot                                  | Data model is agreed            | Task 3 done  |
 | 3    | Shop visits and pilot with real shops         | Visits now; pilot after step 2  | Not started |
 | 4    | Backend, then sync                            | Pilot passes                    | Outline     |
 | 5    | Web dashboard                                 | Sync works                      | Outline     |

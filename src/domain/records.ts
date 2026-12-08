@@ -1,0 +1,131 @@
+/**
+ * Ledger records, as defined in docs/01-data-model.md.
+ *
+ * Amounts are whole shillings. Records are never edited or deleted: a
+ * mistake is voided (see voidRecord) and a corrected record points to it
+ * through `replacesId`. Only Shop and Customer can be edited.
+ */
+
+export type Method = "cash" | "mobile";
+
+type RecordBase = {
+  id: string;
+  shopId: string;
+  /** Shop's calendar date, `YYYY-MM-DD` in shop time. */
+  businessDate: string;
+  /** Device timestamp, ISO 8601. */
+  createdAt: string;
+  voidedAt?: string;
+  voidReason?: string;
+  /** The voided record this one corrects. */
+  replacesId?: string;
+};
+
+export type Sale = RecordBase & {
+  type: "sale";
+  description: string;
+  total: number;
+  paidCash: number;
+  paidMobile: number;
+  /** Required when part of the total is unpaid (credit). */
+  customerId?: string;
+};
+
+/** Debt copied from the paper notebook when the shop starts. Not a sale. */
+export type OpeningDebt = RecordBase & {
+  type: "openingDebt";
+  customerId: string;
+  amount: number;
+};
+
+export type Repayment = RecordBase & {
+  type: "repayment";
+  customerId: string;
+  amount: number;
+  method: Method;
+};
+
+export type ExpenseCategory = "running" | "stock";
+
+export type Expense = RecordBase & {
+  type: "expense";
+  description: string;
+  amount: number;
+  method: Method;
+  /** `stock` is buying goods to sell; `running` is everything else (rent, power, transport). */
+  category: ExpenseCategory;
+};
+
+/** Household use of shop money or goods. */
+export type Withdrawal = RecordBase & {
+  type: "withdrawal";
+  description: string;
+  amount: number;
+} & ({ form: "money"; method: Method } | { form: "goods" });
+
+/** Moving money between the cash drawer and mobile money. */
+export type Transfer = RecordBase & {
+  type: "transfer";
+  amount: number;
+  from: Method;
+  to: Method;
+};
+
+export type DayClosing = RecordBase & {
+  type: "dayClosing";
+  /** Snapshot of the calculated cash at the moment of closing. */
+  expectedCash: number;
+  countedCash: number;
+  note?: string;
+};
+
+export type LedgerRecord =
+  Sale | OpeningDebt | Repayment | Expense | Withdrawal | Transfer | DayClosing;
+
+export type RecordType = LedgerRecord["type"];
+
+export type Shop = {
+  id: string;
+  name: string;
+  location: string;
+  /** Cash in the drawer when the shop started using the app. */
+  openingCash: number;
+  /** Business date of the opening cash count. */
+  openingDate: string;
+  createdAt: string;
+};
+
+export type Customer = {
+  id: string;
+  shopId: string;
+  name: string;
+  phone?: string;
+  createdAt: string;
+};
+
+export function createId(): string {
+  return crypto.randomUUID();
+}
+
+export function isActive(record: LedgerRecord): boolean {
+  return record.voidedAt === undefined;
+}
+
+/** The unpaid (credit) part of a sale. */
+export function unpaidAmount(sale: Sale): number {
+  return sale.total - sale.paidCash - sale.paidMobile;
+}
+
+export type VoidError = "already_voided" | "reason_required";
+
+/** Returns a voided copy of the record. The original stays in the history. */
+export function voidRecord<T extends LedgerRecord>(
+  record: T,
+  reason: string,
+  now: Date = new Date(),
+): { ok: true; value: T } | { ok: false; error: VoidError } {
+  if (!isActive(record)) return { ok: false, error: "already_voided" };
+  const trimmed = reason.trim();
+  if (!trimmed) return { ok: false, error: "reason_required" };
+  return { ok: true, value: { ...record, voidedAt: now.toISOString(), voidReason: trimmed } };
+}

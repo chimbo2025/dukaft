@@ -1,0 +1,105 @@
+/**
+ * Checks a new record before it is saved. Returns every problem found, so a
+ * form can show them all. Error codes are turned into Swahili text by the UI.
+ */
+import { validateBusinessDate } from "./dates";
+import { customerBalance, closingFor } from "./ledger";
+import { MAX_AMOUNT } from "./money";
+import { unpaidAmount, type LedgerRecord } from "./records";
+
+export type RecordError =
+  | "date_required"
+  | "date_invalid"
+  | "date_future"
+  | "duplicate_id"
+  | "amount_invalid"
+  | "description_required"
+  | "overpaid"
+  | "credit_needs_customer"
+  | "unknown_customer"
+  | "exceeds_balance"
+  | "same_account"
+  | "already_closed"
+  | "bad_replacement";
+
+export type ValidationContext = {
+  /** Records already saved for this shop, including voided ones. */
+  records: readonly LedgerRecord[];
+  /** Ids of the shop's customers. */
+  customerIds: ReadonlySet<string>;
+  /** Shop's today, `YYYY-MM-DD`. */
+  today: string;
+};
+
+/** A whole number of shillings from 1 to MAX_AMOUNT. */
+const isAmount = (n: number) => Number.isInteger(n) && n > 0 && n <= MAX_AMOUNT;
+/** Like isAmount but zero is allowed (paid parts of a sale, counted cash). */
+const isAmountOrZero = (n: number) => n === 0 || isAmount(n);
+
+export function validateRecord(record: LedgerRecord, ctx: ValidationContext): RecordError[] {
+  const errors = new Set<RecordError>();
+
+  const date = validateBusinessDate(record.businessDate, ctx.today);
+  if (!date.ok) errors.add(`date_${date.error}`);
+
+  if (ctx.records.some((r) => r.id === record.id)) errors.add("duplicate_id");
+
+  if (record.replacesId !== undefined) {
+    const original = ctx.records.find((r) => r.id === record.replacesId);
+    if (!original || original.voidedAt === undefined || original.type !== record.type) {
+      errors.add("bad_replacement");
+    }
+  }
+
+  const needsCustomer = (customerId: string | undefined) => {
+    if (customerId === undefined) return;
+    if (!ctx.customerIds.has(customerId)) errors.add("unknown_customer");
+  };
+  const needsDescription = (text: string) => {
+    if (!text.trim()) errors.add("description_required");
+  };
+
+  switch (record.type) {
+    case "sale": {
+      needsDescription(record.description);
+      if (!isAmount(record.total)) errors.add("amount_invalid");
+      if (!isAmountOrZero(record.paidCash) || !isAmountOrZero(record.paidMobile)) {
+        errors.add("amount_invalid");
+      }
+      const unpaid = unpaidAmount(record);
+      if (unpaid < 0) errors.add("overpaid");
+      if (unpaid > 0 && record.customerId === undefined) errors.add("credit_needs_customer");
+      needsCustomer(record.customerId);
+      break;
+    }
+    case "openingDebt":
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      needsCustomer(record.customerId);
+      break;
+    case "repayment":
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      needsCustomer(record.customerId);
+      // Pilot rule: a repayment cannot be more than the customer owes.
+      if (record.amount > customerBalance(ctx.records, record.customerId)) {
+        errors.add("exceeds_balance");
+      }
+      break;
+    case "expense":
+    case "withdrawal":
+      needsDescription(record.description);
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      break;
+    case "transfer":
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      if (record.from === record.to) errors.add("same_account");
+      break;
+    case "dayClosing":
+      if (!isAmountOrZero(record.countedCash) || !Number.isInteger(record.expectedCash)) {
+        errors.add("amount_invalid");
+      }
+      if (closingFor(ctx.records, record.businessDate)) errors.add("already_closed");
+      break;
+  }
+
+  return [...errors];
+}
