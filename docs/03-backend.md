@@ -1,6 +1,6 @@
 # Backend
 
-**Status:** started December 2026, before the pilot, so that owners, managers and employees can use a web system as well as the phone (decision of 9 December 2026).
+**Status:** tasks 1–8 done in December 2026 (129 tests), before the pilot, so that owners, managers and employees can use a web system as well as the phone (decision of 9 December 2026).
 
 **Code:** separate repository `dukaft-backend`, in `D:\Dev\dukaft-backend` next to this one. It is pushed to GitHub once the empty repository exists there.
 
@@ -31,20 +31,27 @@ Do them in order. Each should fit in one working session.
 - [x] **1. Project setup.** Django project, settings from environment variables, SQLite, custom user model with email login (before the first migration), tests with pytest, lint with ruff, a README with how to run it.
       _Check:_ `pytest` passes; the admin panel opens at `http://localhost:8000/admin/` and a platform staff user can log in.
       _Done:_ `accounts.User` logs in by email (stored in lower case, no username); settings from `.env`; 8 tests; admin login checked on a running server.
-- [ ] **2. Shops and roles.** `Shop`, `Membership` (user, shop, role), `Customer`. Admin pages for them.
+- [x] **2. Shops and roles.** `Shop`, `Membership` (user, shop, role), `Customer`. Admin pages for them.
       _Check:_ tests for roles; a user with no membership sees no shop.
-- [ ] **3. Login API.** Log in, log out, "who am I" with the user's shops and roles. CORS for the web app on `localhost:3000`.
+      _Done:_ `shops` app; roles and what each may do are in `shops/access.py`. 11 tests.
+- [x] **3. Login API.** Log in, log out, "who am I" with the user's shops and roles. CORS for the web app on `localhost:3000`.
       _Check:_ tests for wrong password, logged-out requests and expired tokens.
-- [ ] **4. Records API.** `Record` model as in [01-data-model.md](01-data-model.md), the same validation as `src/domain/validation.ts`, list with filters, create, void, correct. `receivedAt` and `recordedBy` set by the server.
+      _Done:_ tokens are stored only as a hash and last 30 days; sign-up makes the owner and the first shop together; login attempts are limited to 10 a minute.
+- [x] **4. Records API.** `Record` model as in [01-data-model.md](01-data-model.md), the same validation as `src/domain/validation.ts`, list with filters, create, void, correct. `receivedAt` and `recordedBy` set by the server.
       _Check:_ tests prove one shop never sees or changes another shop's records, and an employee cannot void.
-- [ ] **5. Totals API.** Sales, money in and out, debts and customer balances for a date range, calculated on the server from records, matching `src/domain/ledger.ts`.
+      _Done:_ one `Record` table; `ledger/rules.py` copies the phone's checks and calculations; corrections void and replace in one step; day closings work out expected cash on the server.
+- [x] **5. Totals API.** Sales, money in and out, debts and customer balances for a date range, calculated on the server from records, matching `src/domain/ledger.ts`.
       _Check:_ the same sample records give the same totals as the phone's tests.
-- [ ] **6. Staff API.** An owner adds an employee or manager by email with a first password, changes a role, removes someone, resets a password.
+      _Done:_ `GET summary` matches the phone's own answers for all 22 days of the sample shop, voids included (`tests/test_parity.py`).
+- [x] **6. Staff API.** An owner adds an employee or manager by email with a first password, changes a role, removes someone, resets a password.
       _Check:_ a manager or employee cannot do any of it.
-- [ ] **7. Import a backup.** Upload a phone backup file into a shop; records already there are skipped.
+      _Done:_ an owner can only reset the password of someone who works in that shop alone, never a platform staff account.
+- [x] **7. Import a backup.** Upload a phone backup file into a shop; records already there are skipped.
       _Check:_ importing the same file twice changes nothing.
-- [ ] **8. Admin panel.** Django admin for platform staff: shops (activate, suspend), users, memberships, records read-only, a log of admin actions.
+      _Done:_ originals are saved before their corrections; records whose customer or id belongs to another shop are listed as rejected.
+- [x] **8. Admin panel.** Django admin for platform staff: shops (activate, suspend), users, memberships, records read-only, a log of admin actions.
       _Check:_ a suspended shop's users cannot add records but can still read and export.
+      _Done:_ records and the admin log are read-only; suspending and activating are written to the log.
 
 ## Later
 
