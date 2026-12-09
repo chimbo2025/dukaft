@@ -183,5 +183,5 @@ export function demoData(today: string, now: Date = new Date()): LedgerData {
     r.createdAt = at.toISOString();
   });
 
-  return { shop, customers, products: [], records };
+  return { shop, customers, products: [], suppliers: [], records };
 }

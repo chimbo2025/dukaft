@@ -122,6 +122,18 @@ export type Shop = {
   margin?: number;
 };
 
+/**
+ * Who the shop buys stock from (docs/12-units-and-suppliers.md). Edited like a
+ * customer; only owners and managers have suppliers.
+ */
+export type Supplier = {
+  id: string;
+  shopId: string;
+  name: string;
+  phone?: string;
+  createdAt: string;
+};
+
 export type Customer = {
   id: string;
   shopId: string;

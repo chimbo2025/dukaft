@@ -77,11 +77,12 @@ export function useSync() {
           shop: data.shop,
           customers: data.customers,
           products: data.products,
+          suppliers: data.suppliers,
           records: data.records,
         },
         link,
       ),
-    [data.shop, data.customers, data.products, data.records, link],
+    [data.shop, data.customers, data.products, data.suppliers, data.records, link],
   );
   return { engine, link, syncing, pending };
 }

@@ -55,6 +55,19 @@ describe("ledger service", () => {
     expect("margin" in ledger.getData().shop!).toBe(false);
   });
 
+  it("adds and changes suppliers, and they are there after reopening", async () => {
+    const { store, ledger } = await setup();
+    const made = await ledger.addSupplier({ name: " Bakhresa ", phone: "0712 345 678" });
+    if (!made.ok) throw new Error("not saved");
+    expect(made.value.name).toBe("Bakhresa");
+    expect(await ledger.addSupplier({ name: " ", phone: "" })).toMatchObject({ ok: false });
+    await ledger.updateSupplier(made.value.id, { name: "Bakhresa Ltd", phone: "" });
+    expect(ledger.getData().suppliers[0]!.name).toBe("Bakhresa Ltd");
+    const reopened = createLedger(store, () => NOW);
+    await reopened.load();
+    expect(reopened.getData().suppliers).toEqual(ledger.getData().suppliers);
+  });
+
   it("adds, changes and archives products, and they are there after reopening", async () => {
     const { store, ledger } = await setup();
     const bad = await ledger.addProduct({

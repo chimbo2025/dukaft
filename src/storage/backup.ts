@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { isIsoDate } from "@/domain/dates";
 import { MARGIN_MAX, MARGIN_MIN } from "@/domain/ledger";
-import type { Customer, LedgerRecord, Product, Shop } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Shop, Supplier } from "@/domain/records";
 import type { Result } from "./ledger-service";
 import type { LedgerData } from "./store";
 
@@ -121,6 +121,12 @@ const backupSchema = z.object({
       }),
     )
     .default([]),
+  // Added with suppliers (docs/12-units-and-suppliers.md); backups made before have none.
+  suppliers: z
+    .array(
+      z.object({ id, shopId: id, name: text.min(1), phone: text.optional(), createdAt: timestamp }),
+    )
+    .default([]),
   records: z.array(recordSchema),
 });
 
@@ -135,6 +141,7 @@ export function createBackup(data: LedgerData, now: Date = new Date()): BackupFi
     shop: data.shop,
     customers: data.customers,
     products: data.products,
+    suppliers: data.suppliers,
     records: data.records,
   };
 }
@@ -169,10 +176,13 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
   const customerIds = new Set(b.customers.map((c) => c.id));
   const recordIds = new Set(b.records.map((r) => r.id));
   const productIds = new Set(b.products.map((p) => p.id));
+  const supplierIds = new Set(b.suppliers.map((s) => s.id));
   const consistent =
     customerIds.size === b.customers.length &&
     new Set(b.products.map((p) => p.id)).size === b.products.length &&
     b.products.every((p) => p.shopId === shopId) &&
+    new Set(b.suppliers.map((s) => s.id)).size === b.suppliers.length &&
+    b.suppliers.every((s) => s.shopId === shopId) &&
     recordIds.size === b.records.length &&
     b.customers.every((c) => c.shopId === shopId) &&
     b.records.every(
@@ -192,6 +202,7 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
       shop: b.shop as Shop,
       customers: b.customers as Customer[],
       products: b.products as Product[],
+      suppliers: b.suppliers as Supplier[],
       records: b.records as LedgerRecord[],
     },
   };

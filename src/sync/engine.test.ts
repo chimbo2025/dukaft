@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { customerBalance } from "@/domain/ledger";
-import type { Customer, LedgerRecord, Product, Sale } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Sale, Supplier } from "@/domain/records";
 import { createLedger } from "@/storage/ledger-service";
 import { createMemoryStore } from "@/storage/store";
 import {
@@ -39,6 +39,7 @@ function fakeServer(role: Role = "owner") {
     records: new Map<string, { record: LedgerRecord; version: number }>(),
     customers: new Map<string, { customer: Customer; version: number }>(),
     products: new Map<string, { product: Product; version: number }>(),
+    suppliers: new Map<string, { supplier: Supplier; version: number }>(),
     package: {
       code: "msingi",
       name: "Kifurushi cha msingi",
@@ -110,7 +111,9 @@ function fakeServer(role: Role = "owner") {
         records: [] as string[],
         customers: [] as string[],
         products: [] as string[],
+        suppliers: [] as string[],
       };
+      const suppliers = (body["suppliers"] ?? []) as Supplier[];
       const products = (body["products"] ?? []) as Product[];
       const customers = (body["customers"] ?? []) as Customer[];
       const records = (body["records"] ?? []) as LedgerRecord[];
@@ -146,6 +149,18 @@ function fakeServer(role: Role = "owner") {
         else {
           server.products.set(p.id, { product: { ...p, shopId: SHOP_ID }, version: ++version });
           accepted.products.push(p.id);
+        }
+      }
+      for (const sp of suppliers) {
+        if (reason) rejected.push({ kind: "supplier", id: sp.id, errors: [reason] });
+        else if (server.role === "employee")
+          rejected.push({ kind: "supplier", id: sp.id, errors: ["role_not_allowed"] });
+        else {
+          server.suppliers.set(sp.id, {
+            supplier: { ...sp, shopId: SHOP_ID },
+            version: ++version,
+          });
+          accepted.suppliers.push(sp.id);
         }
       }
       for (const r of records) {
@@ -193,6 +208,12 @@ function fakeServer(role: Role = "owner") {
         products: [...server.products.values()]
           .filter((x) => x.version > cursor && x.version <= next)
           .map((x) => x.product),
+        suppliers:
+          server.role === "employee"
+            ? []
+            : [...server.suppliers.values()]
+                .filter((x) => x.version > cursor && x.version <= next)
+                .map((x) => x.supplier),
         records: page.map((x) => x.record),
       });
     }) as typeof fetch,
@@ -461,6 +482,42 @@ describe("sync engine", () => {
     expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(0);
     await sync.syncNow();
     expect(server.products.size).toBe(0);
+  });
+
+  it("suppliers travel both ways; an employee's phone neither sends nor gets them", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    const made = await ledger.addSupplier({ name: "Bakhresa", phone: "0712345678" });
+    if (!made.ok) throw new Error("not saved");
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(1);
+    await sync.syncNow();
+    expect(server.suppliers.get(made.value.id)?.supplier.name).toBe("Bakhresa");
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(0);
+    server.suppliers.set("web-supplier", {
+      supplier: {
+        id: "web-supplier",
+        shopId: SHOP_ID,
+        name: "Azam",
+        createdAt: NOW.toISOString(),
+      } as Supplier,
+      version: server.bump(),
+    });
+    await sync.syncNow();
+    expect(
+      ledger
+        .getData()
+        .suppliers.map((s) => s.name)
+        .sort(),
+    ).toEqual(["Azam", "Bakhresa"]);
+  });
+
+  it("an employee's phone never sends suppliers", async () => {
+    const { server, ledger, sync, linkUp } = await phone(fakeServer("employee"));
+    await linkUp();
+    await ledger.addSupplier({ name: "Azam", phone: "" });
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(0);
+    await sync.syncNow();
+    expect(server.suppliers.size).toBe(0);
   });
 
   it("a link made before products existed pulls everything again once", async () => {

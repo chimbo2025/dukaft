@@ -14,6 +14,7 @@ import {
   type LedgerRecord,
   type NewRecord,
   type Product,
+  type Supplier,
   type Shop,
   type VoidError,
 } from "@/domain/records";
@@ -57,13 +58,19 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     return data.shop;
   }
 
-  function checkCustomer(
+  function checkCustomer(input: CustomerInput, exceptId?: string) {
+    return checkNamePhone(input, data.customers, exceptId);
+  }
+
+  /** A name and an optional phone, for customers and suppliers alike. */
+  function checkNamePhone(
     input: CustomerInput,
+    others: readonly { id: string; name: string }[],
     exceptId?: string,
   ): Result<{ name: string; phone?: string }, CustomerError> {
     const name = input.name.trim().replace(/\s+/g, " ");
     if (!name) return { ok: false, error: "name_required" };
-    const taken = data.customers.some(
+    const taken = others.some(
       (c) => c.id !== exceptId && c.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
     );
     if (taken) return { ok: false, error: "duplicate_name" };
@@ -192,6 +199,35 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       return { ok: true, value: customer };
     },
 
+    async addSupplier(input: CustomerInput): Promise<Result<Supplier, CustomerError>> {
+      const checked = checkNamePhone(input, data.suppliers);
+      if (!checked.ok) return checked;
+      const supplier: Supplier = {
+        id: createId(),
+        shopId: requireShop().id,
+        ...checked.value,
+        createdAt: now(),
+      };
+      await store.saveSupplier(supplier);
+      set({ ...data, suppliers: [...data.suppliers, supplier] });
+      return { ok: true, value: supplier };
+    },
+
+    async updateSupplier(
+      id: string,
+      input: CustomerInput,
+    ): Promise<Result<Supplier, CustomerError>> {
+      const existing = data.suppliers.find((s) => s.id === id);
+      if (!existing) return { ok: false, error: "not_found" };
+      const checked = checkNamePhone(input, data.suppliers, id);
+      if (!checked.ok) return checked;
+      const { phone: _old, ...rest } = existing;
+      const supplier: Supplier = { ...rest, ...checked.value };
+      await store.saveSupplier(supplier);
+      set({ ...data, suppliers: data.suppliers.map((s) => (s.id === id ? supplier : s)) });
+      return { ok: true, value: supplier };
+    },
+
     async addProduct(input: ProductInput): Promise<Result<Product, ProductError[]>> {
       const checked = checkProduct(input);
       if (!checked.ok) return checked;
@@ -294,6 +330,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       shop?: Shop;
       customers: Customer[];
       products?: Product[];
+      suppliers?: Supplier[];
       records: LedgerRecord[];
     }) {
       const local = new Map(data.records.map((r) => [r.id, r]));
@@ -304,15 +341,19 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       if (changes.shop) await store.saveShop(changes.shop);
       for (const c of changes.customers) await store.saveCustomer(c);
       for (const p of changes.products ?? []) await store.saveProduct(p);
+      for (const s of changes.suppliers ?? []) await store.saveSupplier(s);
       if (records.length) await store.saveRecords(records);
       const customers = new Map(data.customers.map((c) => [c.id, c]));
       for (const c of changes.customers) customers.set(c.id, c);
       const products = new Map(data.products.map((p) => [p.id, p]));
       for (const p of changes.products ?? []) products.set(p.id, p);
+      const suppliers = new Map(data.suppliers.map((s) => [s.id, s]));
+      for (const s of changes.suppliers ?? []) suppliers.set(s.id, s);
       set({
         shop: changes.shop ?? data.shop,
         customers: [...customers.values()],
         products: [...products.values()],
+        suppliers: [...suppliers.values()],
         records: replaceRecords(records),
       });
     },
@@ -323,6 +364,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
         shop,
         customers: data.customers.map((c) => ({ ...c, shopId: shop.id })),
         products: data.products.map((p) => ({ ...p, shopId: shop.id })),
+        suppliers: data.suppliers.map((s) => ({ ...s, shopId: shop.id })),
         records: data.records.map((r) => ({ ...r, shopId: shop.id })),
       };
       await store.replaceAll(next);

@@ -121,7 +121,7 @@ export function LinkForm({ onLinked }: { onLinked?: () => void }) {
 /** Settings: link this phone, or see how sync is doing. */
 export function SyncCard() {
   const { engine, link, syncing, pending } = useSync();
-  const { records, customers, products, shop, ledger } = useLedger();
+  const { records, customers, products, suppliers, shop, ledger } = useLedger();
   const customerMap = useCustomerMap();
 
   if (!link) {
@@ -149,12 +149,16 @@ export function SyncCard() {
       const c = customers.find((x) => x.id === id);
       if (c) return { text: `${sw.sync.kinds.customer}: ${c.name}`, id: null };
     }
+    if (kind === "supplier") {
+      const s = suppliers.find((x) => x.id === id);
+      if (s) return { text: `${sw.sync.kinds.supplier}: ${s.name}`, id: null };
+    }
     if (kind === "product") {
       const p = products.find((x) => x.id === id);
       if (p) return { text: `${sw.sync.kinds.product}: ${p.name}`, id: null };
     }
     return {
-      text: sw.sync.kinds[kind as "record" | "customer" | "product" | "shop"] ?? kind,
+      text: sw.sync.kinds[kind as "record" | "customer" | "product" | "supplier" | "shop"] ?? kind,
       id: null,
     };
   };

@@ -70,6 +70,26 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify(twice)).ok).toBe(false);
   });
 
+  it("keeps suppliers, and an older backup without suppliers restores with none", () => {
+    const original = demoData(TODAY, NOW);
+    original.suppliers = [
+      {
+        id: "33333333-3333-4333-8333-333333333333",
+        shopId: original.shop!.id,
+        name: "Bakhresa",
+        createdAt: NOW.toISOString(),
+      },
+    ];
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.suppliers).toEqual(original.suppliers);
+    const { suppliers: _none, ...older } = createBackup(original, NOW);
+    const old = parseBackup(JSON.stringify(older));
+    expect(old.ok && old.value.suppliers).toEqual([]);
+    const twice = createBackup(original, NOW);
+    twice.suppliers = [original.suppliers[0]!, original.suppliers[0]!];
+    expect(parseBackup(JSON.stringify(twice)).ok).toBe(false);
+  });
+
   it("keeps the product on a sale, and refuses one that names a missing product", () => {
     const original = demoData(TODAY, NOW);
     const productId = "11111111-1111-4111-8111-111111111111";
