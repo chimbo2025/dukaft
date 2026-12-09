@@ -8,7 +8,8 @@
 
 ## Decisions
 
-- **Login:** email and password, for everyone. A forgotten password is reset by the shop owner (for their staff) or by platform staff, until email sending is set up.
+- **Login:** email and password, for everyone. A forgotten password is reset by the user from the login page with a link sent by email (below). The shop owner can still reset their staff's passwords, and platform staff anyone's.
+- **Password reset by email (decided 9 December 2026):** the login page has "Umesahau nenosiri?". The user gives their email; the server always answers the same way, whether or not an account exists, and sends a Swahili email with a link only when it does (active accounts only). The link opens `/web/reset` and is good for 1 hour and one use (it stops working once the password changes). A reset ends every login of that user. Locally the email goes to the console or a file; a real email service is set by environment variables when there is a host.
 - **Sessions:** the API gives a token at login; the web app sends it with each request. Logging out deletes it.
 - **Money:** whole shillings as integers, the same as the phone. Never floating-point.
 - **Records:** one `Record` table with the phone's fields and a `type` column, instead of a table per type. The phone's UUID is the primary key, so sending a record twice stores it once.
@@ -55,6 +56,8 @@ Do them in order. Each should fit in one working session.
 - [x] **9. Estimated profit.** The shop's `margin` ([01-data-model.md](01-data-model.md#profit)): stored, in the shop's JSON, changed by owners (API and sync), and the estimate in the summary.
       _Check:_ tests for the margin's limits, who may change it, and the estimate with and without a margin.
       _Done:_ `Shop.margin`; `PATCH shops/<shop>` and sync take `margin` (a phone that leaves it out changes nothing); the summary has `margin` and `total.estimatedProfit`. Tested in `tests/test_profit.py`.
+- [ ] **10. Password reset by email.** `POST auth/password/forgot` and `POST auth/password/reset`; the email text; email settings from the environment (console by default); the link's address from `WEB_URL`.
+      _Check:_ tests: the same answer for known and unknown emails and no email for unknown, inactive or wrong-case-insensitive cases handled, a link works once and not after an hour, a weak password is refused, all logins end after a reset, the attempts are limited.
 
 ## Later
 

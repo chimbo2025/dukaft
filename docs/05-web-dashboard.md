@@ -35,6 +35,9 @@ Start each one after the backend task it needs.
       _Check:_ in Chrome: the owner sets a margin and the overview shows the estimate; managers see it but cannot change the margin.
       _Done:_ the margin in `/web/settings` (owners), the estimate under the overview's breakdown. Checked in `npm run check:profit`.
 
+- [ ] **9. Forgotten password.** "Umesahau nenosiri?" on the login page, a page to ask for the link, and `/web/reset` to choose a new password. Needs backend task 10.
+      _Check:_ in Chrome: ask for the link, open it from the email, set a new password, log in with it; the link does not work a second time.
+
 ## Running it
 
 1. Start the backend: see the README of `dukaft-backend` (`runserver 8000`).
