@@ -19,8 +19,9 @@
 
 Do them in order. Each leaves the app working and tested.
 
-- [ ] **1. Server: products.** The `Product` model, its JSON, list/add/change/archive in the API, the admin panel.
+- [x] **1. Server: products.** The `Product` model, its JSON, list/add/change/archive in the API, the admin panel.
       _Check:_ tests for validation, who may do what, the shop's own products only, and archiving.
+      _Done:_ `Product` in `shops/models.py`, fields checked in `shops/products.py` (shared with sync), `ProductsView` and `ProductView`; tested in `tests/test_products.py`.
 - [ ] **2. Server: sync.** Products travel in sync, both ways, with the rules above.
       _Check:_ tests: a phone's product reaches the server and another phone; an employee's is rejected; the last change wins.
 - [ ] **3. Phone: storing products.** The type, IndexedDB, the ledger service, backups and the sync engine.
