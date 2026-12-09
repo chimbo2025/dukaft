@@ -44,6 +44,8 @@ Do them in order. Each should fit in one working session.
 - [x] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
       _Check:_ in Chrome at phone size: set a PIN, reload, a wrong PIN then the right one opens the app; the recovery code removes the PIN; the web system is not locked.
       _Done:_ `src/features/lock/` (LockGate, PinSettings); checked in `npm run check:lock` (16 checks), which also shows that a reload keeps the wait. Locking after 5 minutes away is covered by unit tests.
+- [ ] **16. Estimated profit.** The margin in Settings (owners only on a linked phone), and the estimate on the reports screen with how it was worked out ([01-data-model.md](01-data-model.md#profit)). Needs backend task 9 for linked phones.
+      _Check:_ unit tests for the estimate; in Chrome at phone size: set a margin, the report shows the estimate; a linked phone gets the margin from the web.
 
 ## PIN on a shared phone
 

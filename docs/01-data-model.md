@@ -58,7 +58,14 @@ Before the first closing, it starts from the shop's opening cash, counted at the
 
 ## Profit
 
-Real profit needs the buying cost of what was sold, which the pilot does not record. Sales minus expenses is misleading, so the proposal is to show money in and money out, and to add profit when products have costs.
+Real profit needs the buying cost of what was sold, which the pilot does not record. Sales minus all expenses is misleading: stock bought this week is sold over many weeks.
+
+**Decided 9 December 2026: the pilot shows an estimated profit.**
+
+- The owner sets the shop's **margin** once: out of every 100 shillings of sales, how many are profit (a whole number from 1 to 90). It is part of the shop (`margin`, empty until set), so it syncs and the phone, the web and the server use the same number.
+- **Estimated profit = sales × margin ÷ 100 − running expenses**, rounded to the shilling. Stock purchases are left out, because the margin already counts what the goods cost. Household use is left out too.
+- Wherever it is shown, it is called an estimate (makadirio) and shows how it was worked out. Without a margin, the reports say where to set it.
+- Profit from buying costs per item can replace the estimate when products have costs.
 
 ## Mapping to the backend
 

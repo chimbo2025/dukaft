@@ -55,5 +55,5 @@ Real shop data, customer sentences and secrets are never committed to any reposi
 
 - [ ] Pilot pass mark (proposed: of 10 shops, 5 record most days in week four and 3 pay)
 - [x] Play Store app, or is installing from the browser enough? Installing from the browser, for the pilot; the Play Store is decided after it (9 December 2026).
-- [ ] Show profit in the pilot? Proposed: no, see [01-data-model.md](01-data-model.md#profit)
+- [x] Show profit in the pilot? Yes, as an estimate from the shop's margin: [01-data-model.md](01-data-model.md#profit) (9 December 2026).
 - [x] Does the app need a PIN on a shared phone? Yes, optional, set in Settings: [02-mobile-pilot.md](02-mobile-pilot.md#pin-on-a-shared-phone) (9 December 2026).
