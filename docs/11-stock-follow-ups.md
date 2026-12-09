@@ -36,8 +36,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **4. Server: the `stockCount` record.** The type, its checks (product of the shop, tracks stock, `counted` ≥ 0, `difference` worked out by the server), owners and managers only, in sync and backup import, and stock on hand adding the differences.
       _Check:_ tests: the checks, who may count, voided counts do not count, stock after a count, parity story with the phone.
       _Done:_ `stockCount` in `ledger/models.py` (columns `counted`, `difference`; migration `ledger/0005`), parsed in `ledger/rules.py` (`unknown_product`, `count_invalid`), `product_not_tracked` and the difference worked out in `ledger/api.py`, role and tracking checks in sync, and the differences in `ledger/stock.py`; tested in `tests/test_stock_counts.py`.
-- [ ] **5. Phone: the `stockCount` record.** Type, validation, backup schema, ledger service, stock on hand with differences, the record in lists and details.
+- [x] **5. Phone: the `stockCount` record.** Type, validation, backup schema, ledger service, stock on hand with differences, the record in lists and details.
       _Check:_ unit tests with the same story as the server's.
+      _Done:_ `StockCount` in `src/domain/records.ts`, its checks in `src/domain/validation.ts` (`count_invalid`, `product_not_tracked`), the difference worked out by the ledger service (a corrected count is compared with the stock once the wrong one is voided), differences in `src/domain/stock.ts`, backups, and the record in lists and details. The screen to make one is task 6.
 - [ ] **6. Phone and web: count the shelf.** A "Hesabu rafu" screen: pick a product, type the number found, see the difference before saving. Web form for the same.
       _Check:_ in Chrome: count a product, stock shows the counted number, a later sale lowers it, voiding the count restores the old figure.
 

@@ -1,6 +1,6 @@
 /**
  * Stock on hand (docs/10-products.md): the opening stock, plus what stock
- * purchases brought in, minus what sales took out; voided records are left
+ * purchases brought in, minus what sales took out, plus the differences found by stock counts; voided records are left
  * out. Worked out from records, never stored, and it can go below zero.
  * The server's ledger/stock.py gives the same figure.
  */
@@ -18,6 +18,8 @@ export function stockLevels(
       moved.set(r.productId, (moved.get(r.productId) ?? 0) - (r.quantity ?? 0));
     } else if (r.type === "expense" && r.category === "stock" && r.productId !== undefined) {
       moved.set(r.productId, (moved.get(r.productId) ?? 0) + (r.quantity ?? 0));
+    } else if (r.type === "stockCount") {
+      moved.set(r.productId, (moved.get(r.productId) ?? 0) + r.difference);
     }
   }
   const levels = new Map<string, number>();

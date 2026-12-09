@@ -74,6 +74,17 @@ export const sw = {
     withdrawal: "Matumizi ya nyumbani",
     transfer: "Kuhamisha pesa",
     dayClosing: "Kufunga siku",
+    stockCount: "Hesabu ya rafu",
+  },
+
+  /** Counting the shelf (docs/11-stock-follow-ups.md). */
+  stockCount: {
+    title: "Hesabu ya rafu",
+    counted: "Zilizohesabiwa",
+    difference: "Tofauti",
+    same: "Sawa kabisa",
+    more: (n: number) => `Zimezidi ${n}`,
+    less: (n: number) => `Zimepungua ${n}`,
   },
 
   expenseCategories: {
@@ -797,6 +808,8 @@ export const recordErrorText: Record<RecordError, string> = {
   unknown_product: "Bidhaa haijapatikana.",
   quantity_invalid: "Idadi si sahihi. Andika namba kamili ya 1 au zaidi.",
   quantity_required: "Andika idadi ya bidhaa.",
+  count_invalid: "Idadi uliyohesabu si sahihi. Andika namba kamili, 0 au zaidi.",
+  product_not_tracked: "Bidhaa hii haihesabiwi. Washa 'Hesabu zilizobaki' kwenye bidhaa kwanza.",
   product_needs_stock_purchase: "Bidhaa inaweza kuwekwa kwenye ununuzi wa bidhaa za kuuza tu.",
   exceeds_balance: "Malipo ni zaidi ya deni analodaiwa.",
   same_account: "Chagua kutoka na kwenda sehemu tofauti.",

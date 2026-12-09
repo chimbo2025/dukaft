@@ -20,6 +20,8 @@ export type RecordError =
   | "unknown_product"
   | "quantity_invalid"
   | "quantity_required"
+  | "count_invalid"
+  | "product_not_tracked"
   | "product_needs_stock_purchase"
   | "exceeds_balance"
   | "same_account"
@@ -33,6 +35,8 @@ export type ValidationContext = {
   customerIds: ReadonlySet<string>;
   /** Ids of the shop's products, archived ones too. */
   productIds: ReadonlySet<string>;
+  /** Ids of the products that keep a stock count; only those can be counted. */
+  trackedProductIds: ReadonlySet<string>;
   /** Shop's today, `YYYY-MM-DD`. */
   today: string;
 };
@@ -117,6 +121,18 @@ export function validateRecord(record: LedgerRecord, ctx: ValidationContext): Re
     case "transfer":
       if (!isAmount(record.amount)) errors.add("amount_invalid");
       if (record.from === record.to) errors.add("same_account");
+      break;
+    case "stockCount":
+      if (!ctx.productIds.has(record.productId)) errors.add("unknown_product");
+      else if (!ctx.trackedProductIds.has(record.productId)) errors.add("product_not_tracked");
+      if (
+        !Number.isInteger(record.counted) ||
+        record.counted < 0 ||
+        record.counted > MAX_QUANTITY
+      ) {
+        errors.add("count_invalid");
+      }
+      if (!Number.isInteger(record.difference)) errors.add("count_invalid");
       break;
     case "dayClosing":
       if (!isAmountOrZero(record.countedCash) || !Number.isInteger(record.expectedCash)) {

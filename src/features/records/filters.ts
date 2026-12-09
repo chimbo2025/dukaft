@@ -27,7 +27,7 @@ export function matchesFilter(r: LedgerRecord, filter: RecordFilter): boolean {
     case "household":
       return r.type === "withdrawal";
     case "other":
-      return r.type === "transfer" || r.type === "dayClosing";
+      return r.type === "transfer" || r.type === "dayClosing" || r.type === "stockCount";
   }
 }
 

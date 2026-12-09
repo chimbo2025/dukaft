@@ -76,6 +76,20 @@ export function recordRows(
         [sw.common.amount, formatTsh(r.amount)],
       );
       break;
+    case "stockCount":
+      rows.push(
+        [sw.products.title, products?.get(r.productId) ?? "?"],
+        [sw.stockCount.counted, String(r.counted)],
+        [
+          sw.stockCount.difference,
+          r.difference === 0
+            ? sw.stockCount.same
+            : r.difference > 0
+              ? sw.stockCount.more(r.difference)
+              : sw.stockCount.less(-r.difference),
+        ],
+      );
+      break;
     case "dayClosing": {
       const diff = closingDifference(r);
       rows.push(

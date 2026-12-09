@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Product } from "./records";
+import type { Product, StockCount } from "./records";
 import { voidRecord } from "./records";
 import { isLowStock, stockLevels } from "./stock";
 import { expense, sale } from "./test-records";
@@ -44,6 +44,36 @@ describe("stockLevels (the same story as the server's tests/test_stock.py)", () 
     ];
     const levels = stockLevels([product("unga"), product("sukari", { openingStock: 4 })], records);
     expect([levels.get("unga"), levels.get("sukari")]).toEqual([5, 3]);
+  });
+});
+
+describe("stockLevels with counts (the same story as the server's tests/test_stock_counts.py)", () => {
+  const found = (
+    productId: string,
+    counted: number,
+    difference: number,
+    voided = false,
+  ): StockCount => ({
+    id: `count-${counted}`,
+    shopId: "shop",
+    createdAt: "2026-12-07T08:00:00.000Z",
+    businessDate: DAY,
+    type: "stockCount",
+    productId,
+    counted,
+    difference,
+    ...(voided ? { voidedAt: "2026-12-07T09:00:00.000Z", voidReason: "makosa" } : {}),
+  });
+  const sukari = product("sukari", { openingStock: 10 });
+
+  it("goes on from the counted number", () => {
+    const records = [found("sukari", 20, 10), sold("sukari", 3), bought("sukari", 5)];
+    expect(stockLevels([sukari], records).get("sukari")).toBe(22);
+  });
+
+  it("a voided count is undone", () => {
+    expect(stockLevels([sukari], [found("sukari", 3, -7)]).get("sukari")).toBe(3);
+    expect(stockLevels([sukari], [found("sukari", 3, -7, true)]).get("sukari")).toBe(10);
   });
 });
 

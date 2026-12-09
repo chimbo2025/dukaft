@@ -96,6 +96,41 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify(createBackup(original, NOW))).ok).toBe(false);
   });
 
+  it("keeps a stock count, and refuses one for a missing product", () => {
+    const original = demoData(TODAY, NOW);
+    const productId = "11111111-1111-4111-8111-111111111111";
+    original.products = [
+      {
+        id: productId,
+        shopId: original.shop!.id,
+        name: "Unga",
+        trackStock: true,
+        openingStock: 10,
+        createdAt: NOW.toISOString(),
+      },
+    ];
+    original.records = [
+      ...original.records,
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        shopId: original.shop!.id,
+        type: "stockCount",
+        businessDate: TODAY,
+        createdAt: NOW.toISOString(),
+        productId,
+        counted: 7,
+        difference: -3,
+      },
+    ];
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.records.at(-1)).toMatchObject({
+      counted: 7,
+      difference: -3,
+    });
+    original.products = [];
+    expect(parseBackup(JSON.stringify(createBackup(original, NOW))).ok).toBe(false);
+  });
+
   it("keeps voided records and corrections", async () => {
     const ledger = createLedger(createMemoryStore(), () => NOW);
     await ledger.createShop({ name: "Duka", location: "", openingCash: "0" });

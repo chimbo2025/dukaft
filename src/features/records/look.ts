@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   BookOpen,
+  ClipboardList,
   House,
   Lock,
   Receipt,
@@ -21,6 +22,7 @@ export const recordIcon: Record<LedgerRecord["type"], LucideIcon> = {
   withdrawal: House,
   transfer: ArrowLeftRight,
   dayClosing: Lock,
+  stockCount: ClipboardList,
 };
 
 export const toneLook = {

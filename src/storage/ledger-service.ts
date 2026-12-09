@@ -18,6 +18,7 @@ import {
   type VoidError,
 } from "@/domain/records";
 import { checkProduct, type ProductError, type ProductInput } from "@/domain/products";
+import { stockLevels } from "@/domain/stock";
 import { validateRecord, type RecordError } from "@/domain/validation";
 import { emptyData, type LedgerData, type LedgerStore } from "./store";
 
@@ -72,8 +73,22 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     return { ok: true, value: { name, phone } };
   }
 
-  function complete(draft: NewRecord): LedgerRecord {
-    return { ...draft, id: createId(), shopId: requireShop().id, createdAt: now() } as LedgerRecord;
+  /** The record as saved: id, shop and time added; a count also gets its difference. */
+  function complete(
+    draft: NewRecord,
+    records: readonly LedgerRecord[] = data.records,
+  ): LedgerRecord {
+    const record = {
+      ...draft,
+      id: createId(),
+      shopId: requireShop().id,
+      createdAt: now(),
+    } as LedgerRecord;
+    if (record.type === "stockCount") {
+      const onHand = stockLevels(data.products, records).get(record.productId) ?? 0;
+      record.difference = record.counted - onHand;
+    }
+    return record;
   }
 
   function context() {
@@ -81,6 +96,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       records: data.records,
       customerIds: new Set(data.customers.map((c) => c.id)),
       productIds: new Set(data.products.map((p) => p.id)),
+      trackedProductIds: new Set(data.products.filter((p) => p.trackStock).map((p) => p.id)),
       today: today(),
     };
   }
@@ -249,7 +265,11 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       if (!isActive(original)) return { ok: false, error: "already_voided" };
       const voided = voidRecord(original, reason, clock());
       if (!voided.ok) return voided;
-      const replacement = complete({ ...draft, replacesId: id } as NewRecord);
+      // A corrected count is compared with the stock as it is once the wrong one is voided.
+      const replacement = complete(
+        { ...draft, replacesId: id } as NewRecord,
+        replaceRecords([voided.value]),
+      );
       const errors = validateRecord(replacement, {
         ...context(),
         records: replaceRecords([voided.value]),

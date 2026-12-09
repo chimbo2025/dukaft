@@ -48,6 +48,7 @@ export function moneyMovement(record: LedgerRecord, method: Method): number {
       );
     case "openingDebt":
     case "dayClosing":
+    case "stockCount":
       return 0;
   }
 }

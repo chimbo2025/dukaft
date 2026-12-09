@@ -85,8 +85,22 @@ export type DayClosing = RecordBase & {
   note?: string;
 };
 
+/**
+ * Counting the shelf (docs/11-stock-follow-ups.md): what was found for a
+ * product that tracks stock, and how far that was from the stock on hand at
+ * the time. Stock on hand adds the differences of active counts.
+ */
+export type StockCount = RecordBase & {
+  type: "stockCount";
+  productId: string;
+  /** Found on the shelf; 0 or more. */
+  counted: number;
+  /** `counted` minus the stock on hand when counted; may be negative. */
+  difference: number;
+};
+
 export type LedgerRecord =
-  Sale | OpeningDebt | Repayment | Expense | Withdrawal | Transfer | DayClosing;
+  Sale | OpeningDebt | Repayment | Expense | Withdrawal | Transfer | DayClosing | StockCount;
 
 export type RecordType = LedgerRecord["type"];
 
@@ -145,7 +159,16 @@ export function createId(): string {
 /** A new record as a form produces it, before the ledger adds id, shop and time. */
 export type NewRecord = LedgerRecord extends infer R
   ? R extends LedgerRecord
-    ? Omit<R, "id" | "shopId" | "createdAt" | "voidedAt" | "voidReason">
+    ? Omit<
+        R,
+        | "id"
+        | "shopId"
+        | "createdAt"
+        | "voidedAt"
+        | "voidReason"
+        // The ledger works out a count's difference when it saves it.
+        | (R extends { type: "stockCount" } ? "difference" : never)
+      >
     : never
   : never;
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { customerBalance } from "@/domain/ledger";
+import { stockLevels } from "@/domain/stock";
 import { createLedger, normalisePhone } from "./ledger-service";
 import { createMemoryStore } from "./store";
 
@@ -344,5 +345,63 @@ describe("normalisePhone", () => {
     expect(saved.records).toHaveLength(2);
     expect(saved.customers.map((c) => c.name)).toEqual(["Asha"]);
     expect(ledger.getData().records).toHaveLength(2);
+  });
+
+  it("works out a count's difference, and a corrected count against the stock without the wrong one", async () => {
+    const { ledger } = await setup();
+    const made = await ledger.addProduct({
+      name: "Sukari",
+      price: "",
+      cost: "",
+      trackStock: true,
+      openingStock: "10",
+    });
+    if (!made.ok) throw new Error("product");
+    const productId = made.value.id;
+    await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Sukari",
+      total: 12000,
+      paidCash: 12000,
+      paidMobile: 0,
+      productId,
+      quantity: 4,
+    });
+    const first = await ledger.addRecord({
+      type: "stockCount",
+      businessDate: TODAY,
+      productId,
+      counted: 5,
+    });
+    expect(first.ok && first.value).toMatchObject({ counted: 5, difference: -1 });
+    if (!first.ok) throw new Error("count");
+    const fixed = await ledger.correctRecord(
+      first.value.id,
+      { type: "stockCount", businessDate: TODAY, productId, counted: 8 },
+      "nilihesabu vibaya",
+    );
+    expect(fixed.ok && fixed.value).toMatchObject({ counted: 8, difference: 2 }); // 8 against 6
+    const levels = stockLevels(ledger.getData().products, ledger.getData().records);
+    expect(levels.get(productId)).toBe(8);
+  });
+
+  it("refuses to count a product that does not track stock", async () => {
+    const { ledger } = await setup();
+    const made = await ledger.addProduct({
+      name: "Mifuko",
+      price: "",
+      cost: "",
+      trackStock: false,
+      openingStock: "",
+    });
+    if (!made.ok) throw new Error("product");
+    const result = await ledger.addRecord({
+      type: "stockCount",
+      businessDate: TODAY,
+      productId: made.value.id,
+      counted: 3,
+    });
+    expect(result).toEqual({ ok: false, error: ["product_not_tracked"] });
   });
 });

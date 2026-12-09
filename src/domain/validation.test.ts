@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { voidRecord, type LedgerRecord } from "./records";
+import { voidRecord, type LedgerRecord, type StockCount } from "./records";
 import {
   closing,
   expense,
@@ -15,7 +15,8 @@ const TODAY = "2026-12-07";
 const ctx = (records: LedgerRecord[] = []): ValidationContext => ({
   records,
   customerIds: new Set(["zainab", "juma"]),
-  productIds: new Set(["sukari", "mchele"]),
+  productIds: new Set(["sukari", "mchele", "mifuko"]),
+  trackedProductIds: new Set(["sukari", "mchele"]),
   today: TODAY,
 });
 
@@ -154,6 +155,38 @@ describe("validateRecord", () => {
       expect(validateRecord(expense(TODAY, { productId: "sukari", quantity: 1 }), ctx())).toEqual([
         "product_needs_stock_purchase",
       ]);
+    });
+  });
+
+  describe("stock counts", () => {
+    const counted = (o: Partial<StockCount> = {}): StockCount => ({
+      id: "c1",
+      shopId: "shop",
+      createdAt: "2026-12-07T08:00:00.000Z",
+      businessDate: TODAY,
+      type: "stockCount",
+      productId: "sukari",
+      counted: 5,
+      difference: -1,
+      ...o,
+    });
+
+    it("accepts a count of a product that tracks stock, including a count of 0", () => {
+      expect(validateRecord(counted(), ctx())).toEqual([]);
+      expect(validateRecord(counted({ counted: 0, difference: -10 }), ctx())).toEqual([]);
+    });
+
+    it("needs one of the shop's products that keeps a stock count", () => {
+      expect(validateRecord(counted({ productId: "nope" }), ctx())).toEqual(["unknown_product"]);
+      expect(validateRecord(counted({ productId: "mifuko" }), ctx())).toEqual([
+        "product_not_tracked",
+      ]);
+    });
+
+    it("needs a whole number from 0 found on the shelf", () => {
+      for (const n of [-1, 1.5, 1_000_001]) {
+        expect(validateRecord(counted({ counted: n }), ctx())).toEqual(["count_invalid"]);
+      }
     });
   });
 });

@@ -72,6 +72,13 @@ const recordSchema = z.union([
   z.object({ ...base, type: z.literal("transfer"), amount, from: method, to: method }),
   z.object({
     ...base,
+    type: z.literal("stockCount"),
+    productId: id,
+    counted: z.number().int().min(0),
+    difference: z.number().int(),
+  }),
+  z.object({
+    ...base,
     type: z.literal("dayClosing"),
     expectedCash: z.number().int(),
     countedCash: amount,

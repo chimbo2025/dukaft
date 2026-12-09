@@ -64,6 +64,17 @@ export function describeRecord(r: LedgerRecord, customers: Map<string, Customer>
         r.from === "cash" ? sw.transfer.cashToMobile : sw.transfer.mobileToCash,
         formatTsh(r.amount),
       );
+    case "stockCount":
+      return view(
+        "neutral",
+        sw.stockCount.title,
+        String(r.counted),
+        r.difference === 0
+          ? sw.stockCount.same
+          : r.difference > 0
+            ? sw.stockCount.more(r.difference)
+            : sw.stockCount.less(-r.difference),
+      );
     case "dayClosing": {
       const diff = closingDifference(r);
       const detail =
