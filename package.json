@@ -21,7 +21,8 @@
     "check:packages": "node scripts/packages-check.mjs",
     "check:assistant": "node scripts/assistant-check.mjs",
     "check:lock": "node scripts/lock-check.mjs",
-    "check:profit": "node scripts/profit-check.mjs"
+    "check:profit": "node scripts/profit-check.mjs",
+    "check:reset": "node scripts/reset-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

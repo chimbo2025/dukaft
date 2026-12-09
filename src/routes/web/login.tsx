@@ -64,7 +64,12 @@ function LoginPage() {
           {sw.web.login}
         </PrimaryButton>
       </form>
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-sm">
+        <Link to="/web/forgot" className="inline-flex min-h-11 items-center font-bold text-primary">
+          {sw.web.forgot}
+        </Link>
+      </p>
+      <p className="mt-2 text-center text-sm text-muted-foreground">
         {sw.web.noAccount}{" "}
         <Link to="/web/signup" className="font-bold text-primary">
           {sw.web.signup}

@@ -8,7 +8,15 @@
 // (npm run build:node): the app calls http://localhost:8000/api/v1 unless
 // built with VITE_API_URL.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -128,6 +136,10 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     SQLITE_FILE: join(work, "check.sqlite3"),
     CORS_ALLOWED_ORIGINS: origin,
     LOGIN_RATE: "100/min",
+    // Emails are written to files, so a check can read the link a user would get.
+    EMAIL_BACKEND: "django.core.mail.backends.filebased.EmailBackend",
+    EMAIL_FILE_PATH: join(work, "mail"),
+    WEB_URL: origin,
   };
   const migrate = spawnSync(python, ["manage.py", "migrate", "-v", "0"], {
     cwd: backend,
@@ -257,6 +269,22 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     return result.stdout.trim();
   };
 
+  // Mail files hold the message as a mail program receives it: long lines are
+  // wrapped with "=" and a literal "=" is written "=3D".
+  const decodeQuotedPrintable = (text) =>
+    text
+      .replace(/=\r?\n/g, "")
+      .replace(/=([0-9A-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+
+  /** The text of the emails sent so far, oldest first. */
+  const emails = () => {
+    const folder = join(work, "mail");
+    if (!existsSync(folder)) return [];
+    return readdirSync(folder)
+      .sort()
+      .map((f) => decodeQuotedPrintable(readFileSync(join(folder, f), "utf8")));
+  };
+
   async function finish() {
     ws.close();
     chrome.kill();
@@ -291,6 +319,7 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     django,
     pageErrors,
     consoleErrors,
+    emails,
     finish,
   };
 }

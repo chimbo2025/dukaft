@@ -26,7 +26,7 @@ export const Route = createFileRoute("/web")({
 });
 
 /** Pages shown without logging in. */
-const OPEN_PAGES = new Set(["/web/login", "/web/signup"]);
+const OPEN_PAGES = new Set(["/web/login", "/web/signup", "/web/forgot", "/web/reset"]);
 
 type MenuItem = {
   to: string;

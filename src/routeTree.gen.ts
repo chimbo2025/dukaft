@@ -21,9 +21,11 @@ import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsIdRouteImport } from './routes/records/$id'
 import { Route as WebIndexRouteImport } from './routes/web/index'
 import { Route as WebClosingRouteImport } from './routes/web/closing'
+import { Route as WebForgotRouteImport } from './routes/web/forgot'
 import { Route as WebImportRouteImport } from './routes/web/import'
 import { Route as WebLoginRouteImport } from './routes/web/login'
 import { Route as WebRecordsRouteImport } from './routes/web/records'
+import { Route as WebResetRouteImport } from './routes/web/reset'
 import { Route as WebSettingsRouteImport } from './routes/web/settings'
 import { Route as WebSignupRouteImport } from './routes/web/signup'
 import { Route as WebStaffRouteImport } from './routes/web/staff'
@@ -90,6 +92,11 @@ const WebClosingRoute = WebClosingRouteImport.update({
   path: '/closing',
   getParentRoute: () => WebRouteRoute,
 } as any)
+const WebForgotRoute = WebForgotRouteImport.update({
+  id: '/forgot',
+  path: '/forgot',
+  getParentRoute: () => WebRouteRoute,
+} as any)
 const WebImportRoute = WebImportRouteImport.update({
   id: '/import',
   path: '/import',
@@ -103,6 +110,11 @@ const WebLoginRoute = WebLoginRouteImport.update({
 const WebRecordsRoute = WebRecordsRouteImport.update({
   id: '/records',
   path: '/records',
+  getParentRoute: () => WebRouteRoute,
+} as any)
+const WebResetRoute = WebResetRouteImport.update({
+  id: '/reset',
+  path: '/reset',
   getParentRoute: () => WebRouteRoute,
 } as any)
 const WebSettingsRoute = WebSettingsRouteImport.update({
@@ -141,9 +153,11 @@ export interface FileRoutesByFullPath {
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
   '/web/closing': typeof WebClosingRoute
+  '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
   '/web/login': typeof WebLoginRoute
   '/web/records': typeof WebRecordsRoute
+  '/web/reset': typeof WebResetRoute
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
@@ -162,9 +176,11 @@ export interface FileRoutesByTo {
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
   '/web/closing': typeof WebClosingRoute
+  '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
   '/web/login': typeof WebLoginRoute
   '/web/records': typeof WebRecordsRoute
+  '/web/reset': typeof WebResetRoute
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
@@ -185,9 +201,11 @@ export interface FileRoutesById {
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
   '/web/closing': typeof WebClosingRoute
+  '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
   '/web/login': typeof WebLoginRoute
   '/web/records': typeof WebRecordsRoute
+  '/web/reset': typeof WebResetRoute
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
@@ -209,9 +227,11 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/records/$id'
     | '/web/closing'
+    | '/web/forgot'
     | '/web/import'
     | '/web/login'
     | '/web/records'
+    | '/web/reset'
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
@@ -230,9 +250,11 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/records/$id'
     | '/web/closing'
+    | '/web/forgot'
     | '/web/import'
     | '/web/login'
     | '/web/records'
+    | '/web/reset'
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
@@ -252,9 +274,11 @@ export interface FileRouteTypes {
     | '/customers/$id'
     | '/records/$id'
     | '/web/closing'
+    | '/web/forgot'
     | '/web/import'
     | '/web/login'
     | '/web/records'
+    | '/web/reset'
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
@@ -364,6 +388,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebClosingRouteImport
       parentRoute: typeof WebRouteRoute
     }
+    '/web/forgot': {
+      id: '/web/forgot'
+      path: '/forgot'
+      fullPath: '/web/forgot'
+      preLoaderRoute: typeof WebForgotRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
     '/web/import': {
       id: '/web/import'
       path: '/import'
@@ -383,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/records'
       fullPath: '/web/records'
       preLoaderRoute: typeof WebRecordsRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
+    '/web/reset': {
+      id: '/web/reset'
+      path: '/reset'
+      fullPath: '/web/reset'
+      preLoaderRoute: typeof WebResetRouteImport
       parentRoute: typeof WebRouteRoute
     }
     '/web/settings': {
@@ -425,9 +463,11 @@ declare module '@tanstack/react-router' {
 
 interface WebRouteRouteChildren {
   WebClosingRoute: typeof WebClosingRoute
+  WebForgotRoute: typeof WebForgotRoute
   WebImportRoute: typeof WebImportRoute
   WebLoginRoute: typeof WebLoginRoute
   WebRecordsRoute: typeof WebRecordsRoute
+  WebResetRoute: typeof WebResetRoute
   WebSettingsRoute: typeof WebSettingsRoute
   WebSignupRoute: typeof WebSignupRoute
   WebStaffRoute: typeof WebStaffRoute
@@ -438,9 +478,11 @@ interface WebRouteRouteChildren {
 
 const WebRouteRouteChildren: WebRouteRouteChildren = {
   WebClosingRoute: WebClosingRoute,
+  WebForgotRoute: WebForgotRoute,
   WebImportRoute: WebImportRoute,
   WebLoginRoute: WebLoginRoute,
   WebRecordsRoute: WebRecordsRoute,
+  WebResetRoute: WebResetRoute,
   WebSettingsRoute: WebSettingsRoute,
   WebSignupRoute: WebSignupRoute,
   WebStaffRoute: WebStaffRoute,
