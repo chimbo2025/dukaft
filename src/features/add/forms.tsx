@@ -10,6 +10,7 @@ import {
 import { customerBalance } from "@/domain/ledger";
 import { formatTsh, parseAmount } from "@/domain/money";
 import type {
+  NewRecord,
   Expense,
   ExpenseCategory,
   LedgerRecord,
@@ -27,8 +28,12 @@ import { CustomerPicker, DateField, FormIntro, useSaveRecord } from "./shared";
 export type FormProps<T extends LedgerRecord> = {
   /** The voided record this form corrects, if any. */
   replaces?: T | undefined;
+  /** Values to start from without correcting anything: a draft from the entry assistant. */
+  prefill?: Partial<T> | undefined;
   customerId?: string | undefined;
   onDone: () => void;
+  /** Called with what was saved. */
+  onSaved?: ((record: NewRecord) => void) | undefined;
 };
 
 const digits = (n: number | undefined) => (n ? String(n) : "");
@@ -66,7 +71,7 @@ function FormShell({
 }
 
 /** Wraps saving with busy state and error display. */
-function useSubmit(replaces: LedgerRecord | undefined) {
+function useSubmit(replaces: LedgerRecord | undefined, onSaved?: (record: NewRecord) => void) {
   const save = useSaveRecord(replaces);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -80,6 +85,7 @@ function useSubmit(replaces: LedgerRecord | undefined) {
     try {
       const result = await save(draft);
       setErrors(result);
+      if (result.length === 0) onSaved?.(draft);
       if (result.length === 0 && !replaces) onSuccess();
     } finally {
       setBusy(false);
@@ -99,8 +105,8 @@ function amountOrError(value: string, errors: string[]): number {
 
 type Pay = "cash" | "mobile" | "credit" | "part";
 
-function paymentOf(sale: Sale | undefined): Pay {
-  if (!sale) return "cash";
+function paymentOf(sale: Partial<Sale> | undefined): Pay {
+  if (!sale || sale.total === undefined) return "cash";
   if (sale.paidCash === sale.total) return "cash";
   if (sale.paidMobile === sale.total) return "mobile";
   if (sale.paidCash === 0 && sale.paidMobile === 0) return "credit";
@@ -109,20 +115,23 @@ function paymentOf(sale: Sale | undefined): Pay {
 
 export function SaleForm({
   replaces,
+  prefill,
+  onSaved,
   customerId,
   onDone,
   credit,
 }: FormProps<Sale> & { credit?: boolean }) {
   const { records } = useLedger();
   const { today } = useToday();
-  const [description, setDescription] = useState(replaces?.description ?? "");
-  const [total, setTotal] = useState(digits(replaces?.total));
-  const [pay, setPay] = useState<Pay>(credit ? "credit" : paymentOf(replaces));
-  const [paidCash, setPaidCash] = useState(digits(replaces?.paidCash));
-  const [paidMobile, setPaidMobile] = useState(digits(replaces?.paidMobile));
-  const [customer, setCustomer] = useState(replaces?.customerId ?? customerId ?? "");
-  const [date, setDate] = useState(replaces?.businessDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const start = replaces ?? prefill;
+  const [description, setDescription] = useState(start?.description ?? "");
+  const [total, setTotal] = useState(digits(start?.total));
+  const [pay, setPay] = useState<Pay>(credit ? "credit" : paymentOf(start));
+  const [paidCash, setPaidCash] = useState(digits(start?.paidCash));
+  const [paidMobile, setPaidMobile] = useState(digits(start?.paidMobile));
+  const [customer, setCustomer] = useState(start?.customerId ?? customerId ?? "");
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
   const descriptionRef = useRef<HTMLInputElement>(null);
 
   // Frequent items with their latest price, for one-tap entry.
@@ -285,14 +294,21 @@ export function SaleForm({
   );
 }
 
-export function RepaymentForm({ replaces, customerId, onDone }: FormProps<Repayment>) {
+export function RepaymentForm({
+  replaces,
+  prefill,
+  onSaved,
+  customerId,
+  onDone,
+}: FormProps<Repayment>) {
   const { records } = useLedger();
   const { today } = useToday();
-  const [customer, setCustomer] = useState(replaces?.customerId ?? customerId ?? "");
-  const [amount, setAmount] = useState(digits(replaces?.amount));
-  const [method, setMethod] = useState<Method>(replaces?.method ?? "cash");
-  const [date, setDate] = useState(replaces?.businessDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const start = replaces ?? prefill;
+  const [customer, setCustomer] = useState(start?.customerId ?? customerId ?? "");
+  const [amount, setAmount] = useState(digits(start?.amount));
+  const [method, setMethod] = useState<Method>(start?.method ?? "cash");
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
   // When correcting, the original repayment no longer counts against the balance.
   const balance = useMemo(
     () =>
@@ -344,13 +360,20 @@ export function RepaymentForm({ replaces, customerId, onDone }: FormProps<Repaym
   );
 }
 
-export function OpeningDebtForm({ replaces, customerId, onDone }: FormProps<OpeningDebt>) {
+export function OpeningDebtForm({
+  replaces,
+  prefill,
+  onSaved,
+  customerId,
+  onDone,
+}: FormProps<OpeningDebt>) {
   const { shop } = useLedger();
   const { today } = useToday();
-  const [customer, setCustomer] = useState(replaces?.customerId ?? customerId ?? "");
-  const [amount, setAmount] = useState(digits(replaces?.amount));
-  const [date, setDate] = useState(replaces?.businessDate ?? shop?.openingDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const start = replaces ?? prefill;
+  const [customer, setCustomer] = useState(start?.customerId ?? customerId ?? "");
+  const [amount, setAmount] = useState(digits(start?.amount));
+  const [date, setDate] = useState(start?.businessDate ?? shop?.openingDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
 
   const submit = () =>
     run(() => {
@@ -376,14 +399,15 @@ export function OpeningDebtForm({ replaces, customerId, onDone }: FormProps<Open
   );
 }
 
-export function ExpenseForm({ replaces, onDone }: FormProps<Expense>) {
+export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Expense>) {
   const { today } = useToday();
-  const [category, setCategory] = useState<ExpenseCategory>(replaces?.category ?? "running");
-  const [description, setDescription] = useState(replaces?.description ?? "");
-  const [amount, setAmount] = useState(digits(replaces?.amount));
-  const [method, setMethod] = useState<Method>(replaces?.method ?? "cash");
-  const [date, setDate] = useState(replaces?.businessDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const start = replaces ?? prefill;
+  const [category, setCategory] = useState<ExpenseCategory>(start?.category ?? "running");
+  const [description, setDescription] = useState(start?.description ?? "");
+  const [amount, setAmount] = useState(digits(start?.amount));
+  const [method, setMethod] = useState<Method>(start?.method ?? "cash");
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
 
   const submit = () =>
     run(() => {
@@ -445,16 +469,17 @@ export function ExpenseForm({ replaces, onDone }: FormProps<Expense>) {
   );
 }
 
-export function HouseholdForm({ replaces, onDone }: FormProps<Withdrawal>) {
+export function HouseholdForm({ replaces, prefill, onSaved, onDone }: FormProps<Withdrawal>) {
   const { today } = useToday();
-  const [form, setForm] = useState<"money" | "goods">(replaces?.form ?? "money");
-  const [description, setDescription] = useState(replaces?.description ?? "");
-  const [amount, setAmount] = useState(digits(replaces?.amount));
+  const start = replaces ?? prefill;
+  const [form, setForm] = useState<"money" | "goods">(start?.form ?? "money");
+  const [description, setDescription] = useState(start?.description ?? "");
+  const [amount, setAmount] = useState(digits(start?.amount));
   const [method, setMethod] = useState<Method>(
-    replaces?.form === "money" ? replaces.method : "cash",
+    start?.form === "money" && start.method ? start.method : "cash",
   );
-  const [date, setDate] = useState(replaces?.businessDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
 
   const submit = () =>
     run(() => {
@@ -527,12 +552,13 @@ export function HouseholdForm({ replaces, onDone }: FormProps<Withdrawal>) {
   );
 }
 
-export function TransferForm({ replaces, onDone }: FormProps<Transfer>) {
+export function TransferForm({ replaces, prefill, onSaved, onDone }: FormProps<Transfer>) {
   const { today } = useToday();
-  const [from, setFrom] = useState<Method>(replaces?.from ?? "cash");
-  const [amount, setAmount] = useState(digits(replaces?.amount));
-  const [date, setDate] = useState(replaces?.businessDate ?? today);
-  const { errors, busy, run } = useSubmit(replaces);
+  const start = replaces ?? prefill;
+  const [from, setFrom] = useState<Method>(start?.from ?? "cash");
+  const [amount, setAmount] = useState(digits(start?.amount));
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
 
   const submit = () =>
     run(() => {

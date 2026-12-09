@@ -11,7 +11,14 @@ import { businessDate } from "@/domain/dates";
 import { parseAmount } from "@/domain/money";
 import type { ExpenseCategory, LedgerRecord, Method } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
-import { messagesOf, request, type ApiCustomer, type ApiRecord, type WebShop } from "./api";
+import {
+  messagesOf,
+  request,
+  type ApiCustomer,
+  type ApiRecord,
+  type WebShop,
+  type WordsDraft,
+} from "./api";
 import { ErrorBox, WebButton, recordKeys, selectClass, useCustomers } from "./ui";
 
 export const FORM_TYPES = [
@@ -64,10 +71,13 @@ export function RecordForm({
   shop,
   type: startType,
   correcting,
+  draft,
   onDone,
 }: {
   shop: WebShop;
   type?: FormType;
+  /** A sentence the assistant read: the form starts from its draft. */
+  draft?: WordsDraft;
   /** The record to correct; its type cannot change. */
   correcting?: ApiRecord;
   onDone: (record: ApiRecord) => void;
@@ -75,9 +85,14 @@ export function RecordForm({
   const queryClient = useQueryClient();
   const customers = useCustomers(shop);
   const [type, setType] = useState<FormType>(
-    (correcting?.type as FormType | undefined) ?? startType ?? "sale",
+    (correcting?.type as FormType | undefined) ??
+      (draft?.answer.entry.type as FormType | undefined) ??
+      startType ??
+      "sale",
   );
-  const [v, setV] = useState(() => initialValues(correcting));
+  const [v, setV] = useState(() =>
+    initialValues(correcting ?? (draft?.answer.entry as LedgerRecord | undefined)),
+  );
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const set =
@@ -98,6 +113,18 @@ export function RecordForm({
       );
       toast.success(sw.common.saved);
       setErrors([]);
+      if (draft) {
+        // The sentence and what was saved, to train the model; failing here changes nothing.
+        void request(`shops/${shop.id}/draft/examples`, {
+          body: {
+            text: draft.text,
+            source: "web",
+            reader: draft.answer.reader,
+            draft: draft.answer.entry,
+            entry: record,
+          },
+        }).catch(() => {});
+      }
       if (!correcting)
         setV((old) => ({ ...initialValues(undefined), businessDate: old.businessDate }));
       onDone(record);

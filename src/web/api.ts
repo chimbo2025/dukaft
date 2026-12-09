@@ -7,6 +7,7 @@
  */
 import type { Customer, LedgerRecord } from "@/domain/records";
 import { recordErrorText, serverErrorText } from "@/i18n/sw";
+import type { DraftAnswer } from "@/sync/engine";
 
 export const API_URL = (
   (import.meta.env["VITE_API_URL"] as string | undefined) ?? "http://localhost:8000/api/v1"
@@ -20,7 +21,7 @@ const SHOP_KEY = "dukaledger.web.shop";
 
 export type Role = "owner" | "manager" | "employee";
 
-export type Feature = "sync" | "web_records" | "staff" | "reports" | "statements";
+export type Feature = "sync" | "web_records" | "staff" | "reports" | "statements" | "assistant";
 
 /** The shop's package (docs/06-admin-packages.md). `endsOn` is sent to owners only. */
 export type Package = {
@@ -76,6 +77,11 @@ export type ApiRecord = LedgerRecord & {
 };
 
 export type ApiCustomer = Customer & { balance: number };
+
+export type { DraftAnswer };
+
+/** A sentence and its draft, carried into the add form. */
+export type WordsDraft = { text: string; answer: DraftAnswer };
 
 /** A phone linked to the shop (docs/04-sync.md). */
 export type Device = {

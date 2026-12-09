@@ -410,6 +410,33 @@ export const sw = {
   },
 
   /** The web system for owners, managers and employees (docs/05-web-dashboard.md). */
+  /** Writing an entry in words (docs/07-ai-model.md); web and phone. */
+  assistant: {
+    open: "Andika kwa maneno",
+    title: "Andika kwa maneno",
+    hint: "Andika kama unavyoongea, mfano: nimeuza sukari 3000 kwa mpesa, au Juma amelipa 5000.",
+    label: "Kumbukumbu kwa maneno",
+    read: "Soma",
+    reading: "Inasoma…",
+    notUnderstood:
+      "Sijaelewa. Andika aina, kitu na kiasi, mfano: nimeuza sukari 3000. Au tumia fomu ya kawaida.",
+    check: "Angalia kila kitu, kisha hifadhi. Hakuna kinachohifadhiwa bila wewe.",
+    fromWords: (text: string) => `Kutoka kwa maneno: “${text}”`,
+    guessed: "Nimekisia aina ya kumbukumbu. Hakikisha ni sahihi.",
+    missing: (items: string[]) => `Haikupatikana: ${items.join(", ")}. Jaza mwenyewe.`,
+    missingNames: {
+      type: "aina",
+      amount: "kiasi",
+      customer: "mteja",
+      description: "bidhaa au maelezo",
+    } as Record<string, string>,
+    newCustomer: (name: string) =>
+      `Mteja mpya: ${name}. Mwongeze kwa “+ Mteja mpya”, kisha hifadhi.`,
+    offline: "Kusoma maneno kunahitaji intaneti. Fomu ya kawaida inafanya kazi bila intaneti.",
+    needsLink: "Kusoma maneno kunahitaji simu iunganishwe na duka mtandaoni (Mipangilio).",
+    again: "Andika tena",
+  },
+
   /** Packages (docs/06-admin-packages.md); used on the web and the phone. */
   package: {
     title: "Kifurushi",
@@ -430,6 +457,7 @@ export const sw = {
       staff: "Meneja na wafanyakazi",
       reports: "Muhtasari na ripoti",
       statements: "Taarifa za deni za wateja",
+      assistant: "Kuandika kumbukumbu kwa maneno",
     } as Record<string, string>,
     missing: (feature: string) =>
       `Kifurushi chako hakijumuishi: ${feature}. Kumbukumbu zako bado zinaonekana na unaweza kuzipakua.`,

@@ -81,6 +81,24 @@ function fakeServer(role: Role = "owner") {
         });
       }
       if (path === "auth/logout") return new Response(null, { status: 204 });
+      if (path === `shops/${SHOP_ID}/draft`) {
+        return json(200, {
+          entry: {
+            type: "sale",
+            businessDate: TODAY,
+            description: "Sukari",
+            total: 3000,
+            paidCash: 3000,
+            paidMobile: 0,
+          },
+          customer: null,
+          newCustomerName: null,
+          missing: [],
+          sure: true,
+          reader: "rules-1",
+        });
+      }
+      if (path === `shops/${SHOP_ID}/draft/examples`) return json(201, { id: 1 });
       if (path !== `shops/${SHOP_ID}/sync`) return json(404, { errors: ["shop_not_found"] });
 
       const rejected: Rejection[] = [];
@@ -443,5 +461,32 @@ describe("sync engine", () => {
     expect(await second.linkUp()).toEqual({ ok: false, error: "limit_phones" });
     expect(second.sync.getSnapshot().link).toBeNull();
     expect(second.ledger.getData().records).toHaveLength(1);
+  });
+
+  it("asks the server to read a sentence, and sends the example after saving", async () => {
+    const { server, sync, linkUp } = await phone();
+    expect(await sync.draft("nimeuza sukari 3000")).toEqual({ ok: false, error: "not_linked" });
+    await linkUp();
+    const result = await sync.draft("nimeuza sukari 3000");
+    if (!result.ok) throw new Error(result.error);
+    expect(result.value.entry).toMatchObject({ type: "sale", total: 3000 });
+
+    await sync.sendExample({
+      text: "nimeuza sukari 3000",
+      reader: "rules-1",
+      draft: result.value.entry,
+      entry: result.value.entry,
+    });
+    expect(server.requests.at(-1)).toMatchObject({
+      path: `shops/${SHOP_ID}/draft/examples`,
+      body: { text: "nimeuza sukari 3000", source: "phone" },
+    });
+
+    server.online = false;
+    expect(await sync.draft("nimeuza sukari 3000")).toEqual({ ok: false, error: "offline" });
+    // Losing an example is harmless.
+    await expect(
+      sync.sendExample({ text: "x", reader: "r", draft: { businessDate: TODAY }, entry: {} }),
+    ).resolves.toBeUndefined();
   });
 });

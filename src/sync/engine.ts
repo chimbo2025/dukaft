@@ -33,6 +33,16 @@ export type ServerShop = Omit<Shop, "demo"> & {
   package?: ShopPackage;
 };
 
+/** What the server's reader made of a sentence (docs/07-ai-model.md). Nothing is saved. */
+export type DraftAnswer = {
+  entry: Partial<LedgerRecord> & { type?: string; businessDate: string };
+  customer: { id: string; name: string } | null;
+  newCustomerName: string | null;
+  missing: string[];
+  sure: boolean;
+  reader: string;
+};
+
 export type Rejection = {
   kind: "record" | "customer" | "shop";
   id: string | null;
@@ -389,6 +399,44 @@ export function createSync(options: {
       // The package's phone limit is full: this phone is not linked after all.
       if (!result.ok && result.error === "limit_phones") save(null);
       return result;
+    },
+
+    /** Asks the server's reader for a draft of a sentence. Needs a link and a connection. */
+    async draft(
+      text: string,
+    ): Promise<{ ok: true; value: DraftAnswer } | { ok: false; error: string }> {
+      if (!link) return { ok: false, error: "not_linked" };
+      try {
+        const value = await call<DraftAnswer>(
+          link.apiUrl,
+          `shops/${link.shopId}/draft`,
+          { text },
+          link.token,
+        );
+        return { ok: true, value };
+      } catch (error) {
+        return { ok: false, error: error instanceof SyncFailure ? error.code : "server_error" };
+      }
+    },
+
+    /** The sentence and what was saved, kept on the server to train the model. Best effort. */
+    async sendExample(example: {
+      text: string;
+      reader: string;
+      draft: DraftAnswer["entry"];
+      entry: unknown;
+    }): Promise<void> {
+      if (!link) return;
+      try {
+        await call(
+          link.apiUrl,
+          `shops/${link.shopId}/draft/examples`,
+          { ...example, source: "phone" },
+          link.token,
+        );
+      } catch {
+        // Offline or refused: the entry is saved anyway; only the example is lost.
+      }
     },
 
     /** Stops syncing. Every record stays on the phone. */

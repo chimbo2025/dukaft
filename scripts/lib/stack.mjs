@@ -174,6 +174,9 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
     }
+    if (msg.method === "Runtime.consoleAPICalled" && process.env.SHOW_CONSOLE) {
+      console.log("console:", msg.params.args.map((a) => a.value ?? a.description).join(" "));
+    }
     if (msg.method === "Runtime.exceptionThrown") {
       pageErrors.push(msg.params.exceptionDetails?.exception?.description ?? "exception");
     }

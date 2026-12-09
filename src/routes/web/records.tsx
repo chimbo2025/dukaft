@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
+import { MessageSquareText, Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Field, TextInput } from "@/components/form";
@@ -13,6 +13,7 @@ import { formatDate, formatTime, relativeDate, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { can, has, messagesOf, query, request, type ApiRecord, type WebShop } from "@/web/api";
 import { FORM_TYPES, RecordForm, type FormType } from "@/web/RecordForm";
+import { WordsEntry } from "@/web/WordsEntry";
 import { useShop } from "@/web/session";
 import {
   ErrorBox,
@@ -63,6 +64,7 @@ function RecordsPage() {
   const [withVoided, setWithVoided] = useState(true);
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [words, setWords] = useState(false);
 
   const params = {
     type,
@@ -125,6 +127,12 @@ function RecordsPage() {
         actions={
           <>
             {list.length > 0 && <WebButton onClick={downloadCsv}>{sw.web.exportCsv}</WebButton>}
+            {shop.isActive && has(shop, "web_records") && has(shop, "assistant") && (
+              <WebButton onClick={() => setWords(true)}>
+                <MessageSquareText className="h-4 w-4" aria-hidden />
+                {sw.assistant.open}
+              </WebButton>
+            )}
             {shop.isActive && has(shop, "web_records") && (
               <WebButton
                 variant="primary"
@@ -362,6 +370,10 @@ function RecordsPage() {
             onDone={() => void navigate({ search: {} })}
           />
         )}
+      </WebDialog>
+
+      <WebDialog open={words} onOpenChange={setWords} title={sw.assistant.title} wide>
+        {words && <WordsEntry shop={shop} onDone={() => setWords(false)} />}
       </WebDialog>
 
       {openId && (

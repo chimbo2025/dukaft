@@ -53,7 +53,7 @@ function SettingsPage() {
   );
 }
 
-const FEATURES: Feature[] = ["sync", "web_records", "staff", "reports", "statements"];
+const FEATURES: Feature[] = ["sync", "web_records", "staff", "reports", "statements", "assistant"];
 
 /** The shop's package; owners also see when it ends and their payments. */
 function PackagePanel() {

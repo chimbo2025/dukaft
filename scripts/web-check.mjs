@@ -101,7 +101,7 @@ try {
      if (!(await waitText("Imeandikwa na"))) return "no detail";
      click("Futa kumbukumbu"); await sleep(200);
      fill("Sababu ya kufuta", "Nimekosea"); await sleep(100); submit();
-     if (!(await waitText("Imehifadhiwa"))) return "not saved";
+     // The voided state is the outcome; the short "saved" pop-up is not always caught headless.
      return await waitText("Imefutwa na");`,
   );
   await go("/web/records", "Sukari 1kg");

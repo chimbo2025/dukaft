@@ -22,13 +22,13 @@
 
 ## Tasks
 
-- [ ] **1. Server: the reader and the draft endpoint.** The reader interface, the rule-based reader, `POST shops/<shop>/draft`, the `assistant` package feature.
+- [x] **1. Server: the reader and the draft endpoint.** The reader interface, the rule-based reader, `POST shops/<shop>/draft`, the `assistant` package feature.
       _Check:_ tests: each kind of entry is read from typical sentences; amounts like "3,000", "elfu 3" and "3k"; a known customer is matched, an unknown one is returned as a name; nothing is saved.
-- [ ] **2. Server: examples and the score.** Saving examples with names masked, the admin list and export, the test set and `evaluate_reader`.
+- [x] **2. Server: examples and the score.** Saving examples with names masked, the admin list and export, the test set and `evaluate_reader`.
       _Check:_ tests: names and phone numbers are masked; export gives one JSON line per example; the reader scores at least the agreed baseline on the test set.
-- [ ] **3. Web: write it in words.** A box on the records page; the draft opens the normal add form filled in; saving sends the example.
+- [x] **3. Web: write it in words.** A box on the records page; the draft opens the normal add form filled in; saving sends the example.
       _Check:_ in Chrome: a typed sentence becomes a filled sale form, saved after checking.
-- [ ] **4. Phone: write it in words.** The same on the Add screen of a linked phone, with the offline message.
+- [x] **4. Phone: write it in words.** The same on the Add screen of a linked phone, with the offline message.
       _Check:_ in Chrome at phone size: a typed sentence becomes a filled form; offline, the box explains and the form still works.
 - [ ] **5. Collecting sentences on shop visits.** A short sheet for visits (sentences written as the shopkeeper would say them, no customer names), and a way to load them as examples.
       _Check:_ a sheet of sentences loads into the examples.

@@ -35,6 +35,8 @@ Owners, managers and employees can also work from a computer at `/web`, logged i
 
 **Packages and payments** ([docs/06-admin-packages.md](docs/06-admin-packages.md)). Platform staff set up packages (which features each includes, how many staff and phones) and record payments by hand in the admin panel; a payment adds its months to the shop's subscription. The server refuses what a shop's package does not include, but never blocks reading, closing the day or exporting. Owners see their package, its end date and their payments in Settings on the web and the phone. Until prices are decided every shop is on a default package that includes everything.
 
+**Write an entry in words** ([docs/07-ai-model.md](docs/07-ai-model.md)). On the web's records page and the Add screen of a linked phone, the shopkeeper can type a sentence such as _"nimeuza sukari 3000 kwa mpesa"_ or _"Juma amekopa unga 4500"_. The normal form opens filled in, and nothing is saved until they press save. For now a rule-based reader on the server does the reading; the AI model replaces it later. Saved sentences are kept, with customer names hidden, to train and test that model.
+
 | Role           | Can                                                                             |
 | -------------- | ------------------------------------------------------------------------------- |
 | Owner          | Everything: overview, records, customers and statements, closing, staff, import |
@@ -159,6 +161,7 @@ npm run check:app     # starts the node build itself; run build:node first
 npm run check:web     # web system against a throwaway backend on port 8000
 npm run check:sync    # a phone and the web syncing, same throwaway backend
 npm run check:packages # packages and payments on the web and a phone, same backend
+npm run check:assistant # writing an entry in words, web and phone, same backend
 ```
 
 The offline app only works over https or on localhost, because browsers only run service workers there.

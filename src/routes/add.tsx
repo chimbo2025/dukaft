@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowLeftRight, Home, Receipt, ShoppingCart, Wallet, type LucideIcon } from "lucide-react";
 import { EmptyState, Page, PageHeader } from "@/components/layout";
 import type { LedgerRecord } from "@/domain/records";
@@ -10,7 +11,10 @@ import {
   SaleForm,
   TransferForm,
 } from "@/features/add/forms";
+import { DraftNotes } from "@/features/assistant/DraftNotes";
+import { WordsBox, type WordsDraft } from "@/features/assistant/WordsBox";
 import { sw } from "@/i18n/sw";
+import { useSync } from "@/sync/provider";
 import { cn } from "@/lib/utils";
 import { useLedger } from "@/store/ledger";
 
@@ -97,6 +101,52 @@ function AddScreen() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { records } = useLedger();
+  const { engine } = useSync();
+  const [words, setWords] = useState<WordsDraft | null>(null);
+
+  if (words) {
+    const entry = words.answer.entry;
+    const formType = entry.type ? recordTypeToForm[entry.type as LedgerRecord["type"]] : null;
+    const done = () => {
+      setWords(null);
+      void navigate({ to: "/", replace: true });
+    };
+    const props = {
+      prefill: entry as never,
+      customerId: "customerId" in entry ? (entry.customerId as string | undefined) : undefined,
+      onDone: done,
+      onSaved: (saved: unknown) => {
+        void engine.sendExample({
+          text: words.text,
+          reader: words.answer.reader,
+          draft: entry,
+          entry: saved,
+        });
+        done();
+      },
+    };
+    return (
+      <Page>
+        <PageHeader title={formType ? titles[formType] : sw.assistant.title} back />
+        <div className="mt-4">
+          <DraftNotes text={words.text} answer={words.answer} />
+        </div>
+        {formType === "sale" && <SaleForm {...props} />}
+        {formType === "repayment" && <RepaymentForm {...props} />}
+        {formType === "expense" && <ExpenseForm {...props} />}
+        {formType === "household" && <HouseholdForm {...props} />}
+        {formType === "transfer" && <TransferForm {...props} />}
+        {formType === "openingDebt" && <OpeningDebtForm {...props} />}
+        <button
+          type="button"
+          onClick={() => setWords(null)}
+          className="mt-3 min-h-12 w-full rounded-full bg-muted text-sm font-bold text-foreground"
+        >
+          {sw.assistant.again}
+        </button>
+      </Page>
+    );
+  }
 
   const replaces = search.replaces ? records.find((r) => r.id === search.replaces) : undefined;
   const type = replaces ? recordTypeToForm[replaces.type] : search.type;
@@ -116,6 +166,7 @@ function AddScreen() {
     return (
       <Page>
         <PageHeader title={sw.add.title} subtitle={sw.add.subtitle} />
+        <WordsBox onDraft={setWords} />
         <div className="mt-4 grid grid-cols-2 gap-3">
           {tiles.map(({ type: t, label, hint, icon: Icon, tone }, i) => {
             const featured = i === 0;
