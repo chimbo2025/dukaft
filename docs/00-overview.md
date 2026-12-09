@@ -14,6 +14,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | Web system       | Owner, manager and employee screens                | [05-web-dashboard.md](05-web-dashboard.md)       |
 | Admin & packages | Platform staff manage shops, packages and features | [06-admin-packages.md](06-admin-packages.md)     |
 | AI model         | Swahili entry assistant                            | [07-ai-model.md](07-ai-model.md)                 |
+| Pilot            | Pass mark and progress of the pilot shops          | [09-pilot.md](09-pilot.md)                       |
 
 ## Order of work
 
@@ -22,7 +23,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 1    | Data model                            | Now                             | Done                                                                                                |
 | 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                             |
 | 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting    |
-| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                                         |
+| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Plan: [09-pilot.md](09-pilot.md); visits and the pilot not started                                  |
 | 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                                |
 | 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot |
 | 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) is last, after everything else          |
@@ -53,7 +54,7 @@ Real shop data, customer sentences and secrets are never committed to any reposi
 
 ## Open decisions
 
-- [ ] Pilot pass mark (proposed: of 10 shops, 5 record most days in week four and 3 pay)
+- [x] Pilot pass mark: of 10 shops, 5 record on most days in week four and 3 pay. How it is counted: [09-pilot.md](09-pilot.md) (9 December 2026).
 - [x] Play Store app, or is installing from the browser enough? Installing from the browser, for the pilot; the Play Store is decided after it (9 December 2026).
 - [x] Show profit in the pilot? Yes, as an estimate from the shop's margin: [01-data-model.md](01-data-model.md#profit) (9 December 2026).
 - [x] Does the app need a PIN on a shared phone? Yes, optional, set in Settings: [02-mobile-pilot.md](02-mobile-pilot.md#pin-on-a-shared-phone) (9 December 2026).
