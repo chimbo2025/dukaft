@@ -39,6 +39,37 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
   });
 
+  it("keeps products, and an older backup without products restores with none", async () => {
+    const original = demoData(TODAY, NOW);
+    original.products = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        shopId: original.shop!.id,
+        name: "Unga",
+        price: 2500,
+        trackStock: true,
+        openingStock: 10,
+        createdAt: NOW.toISOString(),
+      },
+    ];
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.products).toEqual(original.products);
+
+    const { products: _none, ...older } = createBackup(original, NOW);
+    const oldRestored = parseBackup(JSON.stringify(older));
+    expect(oldRestored.ok && oldRestored.value.products).toEqual([]);
+
+    // A product of another shop, or a duplicate id, makes the file invalid.
+    const wrongShop = createBackup(original, NOW);
+    wrongShop.products = [
+      { ...original.products[0]!, shopId: "22222222-2222-4222-8222-222222222222" },
+    ];
+    expect(parseBackup(JSON.stringify(wrongShop)).ok).toBe(false);
+    const twice = createBackup(original, NOW);
+    twice.products = [original.products[0]!, original.products[0]!];
+    expect(parseBackup(JSON.stringify(twice)).ok).toBe(false);
+  });
+
   it("keeps voided records and corrections", async () => {
     const ledger = createLedger(createMemoryStore(), () => NOW);
     await ledger.createShop({ name: "Duka", location: "", openingCash: "0" });

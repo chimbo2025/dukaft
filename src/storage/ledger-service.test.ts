@@ -54,6 +54,69 @@ describe("ledger service", () => {
     expect("margin" in ledger.getData().shop!).toBe(false);
   });
 
+  it("adds, changes and archives products, and they are there after reopening", async () => {
+    const { store, ledger } = await setup();
+    const bad = await ledger.addProduct({
+      name: "",
+      price: "x",
+      cost: "",
+      trackStock: false,
+      openingStock: "",
+    });
+    expect(bad).toEqual({ ok: false, error: ["name_required", "price_invalid"] });
+    const made = await ledger.addProduct({
+      name: "Unga",
+      price: "2500",
+      cost: "2000",
+      trackStock: true,
+      openingStock: "10",
+    });
+    if (!made.ok) throw new Error("not saved");
+    expect(made.value).toMatchObject({ name: "Unga", price: 2500, cost: 2000, openingStock: 10 });
+
+    // A change keeps the id and the time; empty price and cost are cleared.
+    const changed = await ledger.updateProduct(made.value.id, {
+      name: "Unga wa ngano",
+      price: "2600",
+      cost: "",
+      trackStock: true,
+      openingStock: "12",
+    });
+    if (!changed.ok) throw new Error("not changed");
+    expect(changed.value.id).toBe(made.value.id);
+    expect(changed.value.createdAt).toBe(made.value.createdAt);
+    expect("cost" in changed.value).toBe(false);
+    expect(
+      await ledger.updateProduct("nope", {
+        name: "x",
+        price: "",
+        cost: "",
+        trackStock: false,
+        openingStock: "",
+      }),
+    ).toEqual({ ok: false, error: ["not_found"] });
+
+    await ledger.setProductArchived(made.value.id, true);
+    const archived = ledger.getData().products[0]!;
+    expect(archived.archivedAt).toBeTruthy();
+    // Changing an archived product does not bring it back.
+    await ledger.updateProduct(made.value.id, {
+      name: "Unga wa ngano",
+      price: "2600",
+      cost: "",
+      trackStock: true,
+      openingStock: "12",
+    });
+    expect(ledger.getData().products[0]!.archivedAt).toBe(archived.archivedAt);
+
+    const reopened = createLedger(store, () => NOW);
+    await reopened.load();
+    expect(reopened.getData().products).toEqual(ledger.getData().products);
+
+    await ledger.setProductArchived(made.value.id, false);
+    expect(ledger.getData().products[0]!.archivedAt).toBeUndefined();
+  });
+
   it("saves records so they are there after reopening", async () => {
     const { store, ledger } = await setup();
     await ledger.addRecord({

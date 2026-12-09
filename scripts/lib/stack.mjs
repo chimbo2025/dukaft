@@ -224,8 +224,17 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     return r.result?.result?.value;
   };
   const go = async (path, waitForText) => {
+    // Each loaded page has its own time origin, so a new one means the new page is the one we see
+    // (the old page can still say "complete" for a moment after navigating).
+    const before = await run("return performance.timeOrigin");
     await send("Page.navigate", { url: `${origin}${path}` });
-    await waitFor(() => run("return document.readyState === 'complete'"));
+    await waitFor(
+      () =>
+        run(
+          `return performance.timeOrigin !== ${JSON.stringify(before)} && document.readyState === "complete" && !!document.body`,
+        ),
+      30000,
+    );
     await sleep(500);
     if (waitForText) return run(`return waitText(${JSON.stringify(waitForText)}, 10000)`);
     return true;

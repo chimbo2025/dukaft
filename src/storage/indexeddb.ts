@@ -3,14 +3,15 @@
  * to avoid a dependency. Each write is one transaction, so a crash never
  * leaves half a correction saved.
  */
-import type { Customer, LedgerRecord, Shop } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Shop } from "@/domain/records";
 import type { LedgerData, LedgerStore } from "./store";
 
 const DB_NAME = "dukaft";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SHOP = "shop";
 const CUSTOMERS = "customers";
 const RECORDS = "records";
+const PRODUCTS = "products";
 
 function promisify<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -32,7 +33,8 @@ function open(): Promise<IDBDatabase> {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
-      // Version 1. Later versions add migrations here, never drop data.
+      // Version 1: shop, customers, records. Version 2 adds products.
+      // Later versions add migrations here, never drop data.
       if (!db.objectStoreNames.contains(SHOP)) db.createObjectStore(SHOP, { keyPath: "id" });
       if (!db.objectStoreNames.contains(CUSTOMERS)) {
         db.createObjectStore(CUSTOMERS, { keyPath: "id" });
@@ -40,6 +42,9 @@ function open(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(RECORDS)) {
         const records = db.createObjectStore(RECORDS, { keyPath: "id" });
         records.createIndex("businessDate", "businessDate");
+      }
+      if (!db.objectStoreNames.contains(PRODUCTS)) {
+        db.createObjectStore(PRODUCTS, { keyPath: "id" });
       }
     };
     request.onsuccess = () => resolve(request.result);
@@ -60,26 +65,29 @@ export function createIndexedDbStore(): LedgerStore {
 
   return {
     async load() {
-      const tx = (await db()).transaction([SHOP, CUSTOMERS, RECORDS], "readonly");
-      const [shops, customers, records] = await Promise.all([
+      const tx = (await db()).transaction([SHOP, CUSTOMERS, PRODUCTS, RECORDS], "readonly");
+      const [shops, customers, products, records] = await Promise.all([
         promisify(tx.objectStore(SHOP).getAll() as IDBRequest<Shop[]>),
         promisify(tx.objectStore(CUSTOMERS).getAll() as IDBRequest<Customer[]>),
+        promisify(tx.objectStore(PRODUCTS).getAll() as IDBRequest<Product[]>),
         promisify(tx.objectStore(RECORDS).getAll() as IDBRequest<LedgerRecord[]>),
       ]);
-      return { shop: shops[0] ?? null, customers, records };
+      return { shop: shops[0] ?? null, customers, products, records };
     },
     saveShop: (shop) => write([SHOP], (tx) => tx.objectStore(SHOP).put(shop)),
     saveCustomer: (customer) => write([CUSTOMERS], (tx) => tx.objectStore(CUSTOMERS).put(customer)),
+    saveProduct: (product) => write([PRODUCTS], (tx) => tx.objectStore(PRODUCTS).put(product)),
     saveRecords: (records) =>
       write([RECORDS], (tx) => {
         const store = tx.objectStore(RECORDS);
         for (const r of records) store.put(r);
       }),
     replaceAll: (data: LedgerData) =>
-      write([SHOP, CUSTOMERS, RECORDS], (tx) => {
-        for (const name of [SHOP, CUSTOMERS, RECORDS]) tx.objectStore(name).clear();
+      write([SHOP, CUSTOMERS, PRODUCTS, RECORDS], (tx) => {
+        for (const name of [SHOP, CUSTOMERS, PRODUCTS, RECORDS]) tx.objectStore(name).clear();
         if (data.shop) tx.objectStore(SHOP).put(data.shop);
         for (const c of data.customers) tx.objectStore(CUSTOMERS).put(c);
+        for (const p of data.products) tx.objectStore(PRODUCTS).put(p);
         for (const r of data.records) tx.objectStore(RECORDS).put(r);
       }),
   };

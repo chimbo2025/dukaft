@@ -1,9 +1,10 @@
-import type { Customer, LedgerRecord, Shop } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Shop } from "@/domain/records";
 
 /** Everything the app keeps for one shop. */
 export type LedgerData = {
   shop: Shop | null;
   customers: Customer[];
+  products: Product[];
   records: LedgerRecord[];
 };
 
@@ -16,6 +17,7 @@ export interface LedgerStore {
   load(): Promise<LedgerData>;
   saveShop(shop: Shop): Promise<void>;
   saveCustomer(customer: Customer): Promise<void>;
+  saveProduct(product: Product): Promise<void>;
   /** Saves new records and updated (voided) ones together: all or nothing. */
   saveRecords(records: LedgerRecord[]): Promise<void>;
   /** Replaces everything, for restoring a backup or clearing the demo. */
@@ -39,6 +41,9 @@ export function createMemoryStore(initial: LedgerData = emptyData()): LedgerStor
     async saveCustomer(customer) {
       upsert(data.customers, structuredClone(customer));
     },
+    async saveProduct(product) {
+      upsert(data.products, structuredClone(product));
+    },
     async saveRecords(records) {
       for (const r of records) upsert(data.records, structuredClone(r));
     },
@@ -49,5 +54,5 @@ export function createMemoryStore(initial: LedgerData = emptyData()): LedgerStor
 }
 
 export function emptyData(): LedgerData {
-  return { shop: null, customers: [], records: [] };
+  return { shop: null, customers: [], products: [], records: [] };
 }

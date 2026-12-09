@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { isIsoDate } from "@/domain/dates";
 import { MARGIN_MAX, MARGIN_MIN } from "@/domain/ledger";
-import type { Customer, LedgerRecord, Shop } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Shop } from "@/domain/records";
 import type { Result } from "./ledger-service";
 import type { LedgerData } from "./store";
 
@@ -92,6 +92,22 @@ const backupSchema = z.object({
   customers: z.array(
     z.object({ id, shopId: id, name: text.min(1), phone: text.optional(), createdAt: timestamp }),
   ),
+  // Added with products (docs/10-products.md); backups made before have none.
+  products: z
+    .array(
+      z.object({
+        id,
+        shopId: id,
+        name: text.min(1),
+        price: amount.optional(),
+        cost: amount.optional(),
+        trackStock: z.boolean(),
+        openingStock: z.number().int().min(0),
+        archivedAt: timestamp.optional(),
+        createdAt: timestamp,
+      }),
+    )
+    .default([]),
   records: z.array(recordSchema),
 });
 
@@ -105,6 +121,7 @@ export function createBackup(data: LedgerData, now: Date = new Date()): BackupFi
     exportedAt: now.toISOString(),
     shop: data.shop,
     customers: data.customers,
+    products: data.products,
     records: data.records,
   };
 }
@@ -140,6 +157,8 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
   const recordIds = new Set(b.records.map((r) => r.id));
   const consistent =
     customerIds.size === b.customers.length &&
+    new Set(b.products.map((p) => p.id)).size === b.products.length &&
+    b.products.every((p) => p.shopId === shopId) &&
     recordIds.size === b.records.length &&
     b.customers.every((c) => c.shopId === shopId) &&
     b.records.every(
@@ -157,6 +176,7 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
       // Zod types optional fields as `T | undefined`; it omits absent keys, so these match.
       shop: b.shop as Shop,
       customers: b.customers as Customer[],
+      products: b.products as Product[],
       records: b.records as LedgerRecord[],
     },
   };

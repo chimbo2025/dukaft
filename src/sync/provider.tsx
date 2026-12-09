@@ -71,8 +71,17 @@ export function useSync() {
   );
   const data = useLedger();
   const pending = useMemo(
-    () => pendingCount({ shop: data.shop, customers: data.customers, records: data.records }, link),
-    [data.shop, data.customers, data.records, link],
+    () =>
+      pendingCount(
+        {
+          shop: data.shop,
+          customers: data.customers,
+          products: data.products,
+          records: data.records,
+        },
+        link,
+      ),
+    [data.shop, data.customers, data.products, data.records, link],
   );
   return { engine, link, syncing, pending };
 }

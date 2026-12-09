@@ -110,6 +110,26 @@ export type Customer = {
   createdAt: string;
 };
 
+/**
+ * What a shop sells (docs/10-products.md). Edited like a customer and never
+ * deleted: archiving hides a product from pickers and keeps the history.
+ */
+export type Product = {
+  id: string;
+  shopId: string;
+  name: string;
+  /** Selling price in whole shillings. */
+  price?: number;
+  /** Buying price in whole shillings. */
+  cost?: number;
+  /** Whether the shop counts how many are left. */
+  trackStock: boolean;
+  /** The count when tracking started. */
+  openingStock: number;
+  archivedAt?: string;
+  createdAt: string;
+};
+
 export function createId(): string {
   return crypto.randomUUID();
 }

@@ -449,7 +449,7 @@ export const sw = {
     noSyncFeature:
       "Kifurushi cha duka hakijumuishi kutuma kumbukumbu kutoka simu. Simu hii inapokea tu; kumbukumbu zake zinabaki hapa na zitatumwa kifurushi kikibadilishwa.",
     roles: { owner: "Mmiliki", manager: "Meneja", employee: "Mfanyakazi" },
-    kinds: { record: "Kumbukumbu", customer: "Mteja", shop: "Duka" },
+    kinds: { record: "Kumbukumbu", customer: "Mteja", product: "Bidhaa", shop: "Duka" },
     errors: {
       offline: "Hakuna intaneti. Kumbukumbu zitatumwa intaneti ikirudi.",
       unauthorized: "Muda wa kuingia umekwisha. Acha kuunganisha, kisha ingia tena.",

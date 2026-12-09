@@ -13,9 +13,11 @@ import {
   type Customer,
   type LedgerRecord,
   type NewRecord,
+  type Product,
   type Shop,
   type VoidError,
 } from "@/domain/records";
+import { checkProduct, type ProductError, type ProductInput } from "@/domain/products";
 import { validateRecord, type RecordError } from "@/domain/validation";
 import { emptyData, type LedgerData, type LedgerStore } from "./store";
 
@@ -173,6 +175,49 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       return { ok: true, value: customer };
     },
 
+    async addProduct(input: ProductInput): Promise<Result<Product, ProductError[]>> {
+      const checked = checkProduct(input);
+      if (!checked.ok) return checked;
+      const product: Product = {
+        id: createId(),
+        shopId: requireShop().id,
+        ...checked.value,
+        createdAt: now(),
+      };
+      await store.saveProduct(product);
+      set({ ...data, products: [...data.products, product] });
+      return { ok: true, value: product };
+    },
+
+    async updateProduct(id: string, input: ProductInput): Promise<Result<Product, ProductError[]>> {
+      const existing = data.products.find((p) => p.id === id);
+      if (!existing) return { ok: false, error: ["not_found"] };
+      const checked = checkProduct(input);
+      if (!checked.ok) return checked;
+      // Price and cost left empty are cleared; archiving is not changed here.
+      const product: Product = {
+        id: existing.id,
+        shopId: existing.shopId,
+        ...checked.value,
+        ...(existing.archivedAt ? { archivedAt: existing.archivedAt } : {}),
+        createdAt: existing.createdAt,
+      };
+      await store.saveProduct(product);
+      set({ ...data, products: data.products.map((p) => (p.id === id ? product : p)) });
+      return { ok: true, value: product };
+    },
+
+    /** Hides a product from pickers, or shows it again. Its history stays. */
+    async setProductArchived(id: string, archived: boolean): Promise<Result<Product, "not_found">> {
+      const existing = data.products.find((p) => p.id === id);
+      if (!existing) return { ok: false, error: "not_found" };
+      const { archivedAt: _was, ...rest } = existing;
+      const product: Product = archived ? { ...rest, archivedAt: now() } : rest;
+      await store.saveProduct(product);
+      set({ ...data, products: data.products.map((p) => (p.id === id ? product : p)) });
+      return { ok: true, value: product };
+    },
+
     async addRecord(draft: NewRecord): Promise<Result<LedgerRecord, RecordError[]>> {
       const record = complete(draft);
       const errors = validateRecord(record, context());
@@ -227,6 +272,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     async applyServerChanges(changes: {
       shop?: Shop;
       customers: Customer[];
+      products?: Product[];
       records: LedgerRecord[];
     }) {
       const local = new Map(data.records.map((r) => [r.id, r]));
@@ -236,12 +282,16 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       });
       if (changes.shop) await store.saveShop(changes.shop);
       for (const c of changes.customers) await store.saveCustomer(c);
+      for (const p of changes.products ?? []) await store.saveProduct(p);
       if (records.length) await store.saveRecords(records);
       const customers = new Map(data.customers.map((c) => [c.id, c]));
       for (const c of changes.customers) customers.set(c.id, c);
+      const products = new Map(data.products.map((p) => [p.id, p]));
+      for (const p of changes.products ?? []) products.set(p.id, p);
       set({
         shop: changes.shop ?? data.shop,
         customers: [...customers.values()],
+        products: [...products.values()],
         records: replaceRecords(records),
       });
     },
@@ -251,6 +301,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       const next: LedgerData = {
         shop,
         customers: data.customers.map((c) => ({ ...c, shopId: shop.id })),
+        products: data.products.map((p) => ({ ...p, shopId: shop.id })),
         records: data.records.map((r) => ({ ...r, shopId: shop.id })),
       };
       await store.replaceAll(next);

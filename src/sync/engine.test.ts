@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { customerBalance } from "@/domain/ledger";
-import type { Customer, LedgerRecord, Sale } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Sale } from "@/domain/records";
 import { createLedger } from "@/storage/ledger-service";
 import { createMemoryStore } from "@/storage/store";
 import {
@@ -38,6 +38,7 @@ function fakeServer(role: Role = "owner") {
     } as ServerShop,
     records: new Map<string, { record: LedgerRecord; version: number }>(),
     customers: new Map<string, { customer: Customer; version: number }>(),
+    products: new Map<string, { product: Product; version: number }>(),
     package: {
       code: "msingi",
       name: "Kifurushi cha msingi",
@@ -57,6 +58,9 @@ function fakeServer(role: Role = "owner") {
     requests: [] as { path: string; body: Record<string, unknown> }[],
     online: true,
     pullLimit: 1000,
+
+    /** The next version number, for changes made "on the web" in a test. */
+    bump: () => ++version,
 
     addRecord(record: LedgerRecord) {
       server.records.set(record.id, { record: { ...record, shopId: SHOP_ID }, version: ++version });
@@ -102,7 +106,12 @@ function fakeServer(role: Role = "owner") {
       if (path !== `shops/${SHOP_ID}/sync`) return json(404, { errors: ["shop_not_found"] });
 
       const rejected: Rejection[] = [];
-      const accepted = { records: [] as string[], customers: [] as string[] };
+      const accepted = {
+        records: [] as string[],
+        customers: [] as string[],
+        products: [] as string[],
+      };
+      const products = (body["products"] ?? []) as Product[];
       const customers = (body["customers"] ?? []) as Customer[];
       const records = (body["records"] ?? []) as LedgerRecord[];
       const device = String(body["deviceId"]);
@@ -127,6 +136,16 @@ function fakeServer(role: Role = "owner") {
         else {
           server.customers.set(c.id, { customer: { ...c, shopId: SHOP_ID }, version: ++version });
           accepted.customers.push(c.id);
+        }
+      }
+      for (const p of products) {
+        // Like the real server: only owners and managers change the list.
+        if (reason) rejected.push({ kind: "product", id: p.id, errors: [reason] });
+        else if (server.role === "employee")
+          rejected.push({ kind: "product", id: p.id, errors: ["role_not_allowed"] });
+        else {
+          server.products.set(p.id, { product: { ...p, shopId: SHOP_ID }, version: ++version });
+          accepted.products.push(p.id);
         }
       }
       for (const r of records) {
@@ -171,6 +190,9 @@ function fakeServer(role: Role = "owner") {
         customers: [...server.customers.values()]
           .filter((x) => x.version > cursor && x.version <= next)
           .map((x) => x.customer),
+        products: [...server.products.values()]
+          .filter((x) => x.version > cursor && x.version <= next)
+          .map((x) => x.product),
         records: page.map((x) => x.record),
       });
     }) as typeof fetch,
@@ -384,6 +406,78 @@ describe("sync engine", () => {
     await ledger.updateShop({ name: "Duka Jipya", location: "Mjini", margin: null });
     await sync.syncNow();
     expect(server.shop.margin).toBeNull();
+  });
+
+  it("products travel both ways; an employee's phone does not send them", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    const made = await ledger.addProduct({
+      name: "Unga",
+      price: "2500",
+      cost: "2000",
+      trackStock: true,
+      openingStock: "10",
+    });
+    if (!made.ok) throw new Error("not saved");
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(1);
+    await sync.syncNow();
+    expect(server.products.get(made.value.id)?.product.name).toBe("Unga");
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(0);
+
+    // A product added on the web comes to the phone, then a change here goes back.
+    server.products.set("web-product", {
+      product: {
+        id: "web-product",
+        shopId: SHOP_ID,
+        name: "Sukari",
+        trackStock: false,
+        openingStock: 0,
+        createdAt: NOW.toISOString(),
+      },
+      version: server.bump(),
+    });
+    await sync.syncNow();
+    expect(
+      ledger
+        .getData()
+        .products.map((p) => p.name)
+        .sort(),
+    ).toEqual(["Sukari", "Unga"]);
+    await ledger.setProductArchived(made.value.id, true);
+    await sync.syncNow();
+    expect(server.products.get(made.value.id)?.product.archivedAt).toBeTruthy();
+  });
+
+  it("an employee's phone gets products but never sends them", async () => {
+    const { server, ledger, sync, linkUp } = await phone(fakeServer("employee"));
+    await linkUp();
+    await ledger.addProduct({
+      name: "Chai",
+      price: "",
+      cost: "",
+      trackStock: false,
+      openingStock: "",
+    });
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(0);
+    await sync.syncNow();
+    expect(server.products.size).toBe(0);
+  });
+
+  it("a link made before products existed pulls everything again once", async () => {
+    const { server, storage, linkUp } = await phone();
+    await linkUp();
+    const old = JSON.parse(storage.get("dukaledger.sync")!);
+    delete old.sent.products;
+    old.cursor = 99;
+    storage.set("dukaledger.sync", JSON.stringify(old));
+    const reread = createSync({
+      ledger: createLedger(createMemoryStore(), () => NOW),
+      storage,
+      apiUrl: API,
+      fetch: server.fetch,
+    });
+    expect(reread.getSnapshot().link?.cursor).toBe(0);
+    expect(reread.getSnapshot().link?.sent.products).toEqual({});
   });
 
   it("remembers nothing new when offline and says so", async () => {

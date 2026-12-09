@@ -10,7 +10,7 @@
  *
  * Nothing here depends on React; src/sync/provider.tsx runs it in the app.
  */
-import type { Customer, LedgerRecord, Shop } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Shop } from "@/domain/records";
 import type { Ledger } from "@/storage/ledger-service";
 import type { LedgerData } from "@/storage/store";
 
@@ -45,7 +45,7 @@ export type DraftAnswer = {
 };
 
 export type Rejection = {
-  kind: "record" | "customer" | "shop";
+  kind: "record" | "customer" | "product" | "shop";
   id: string | null;
   errors: string[];
 };
@@ -61,7 +61,13 @@ export type SyncLink = {
   /** The last package received; kept while offline. */
   package?: ShopPackage;
   cursor: number;
-  sent: { records: Record<string, string>; customers: Record<string, string>; shop?: string };
+  sent: {
+    records: Record<string, string>;
+    customers: Record<string, string>;
+    /** Absent in a link made before products existed; reading such a link starts a full pull. */
+    products?: Record<string, string>;
+    shop?: string;
+  };
   rejected: Rejection[];
   lastSyncAt?: string;
   /** Why the last attempt failed: "offline", "unauthorized" or a server error code. */
@@ -77,11 +83,12 @@ export type SignIn = {
 type SyncResponse = {
   role: Role;
   shop: ServerShop;
-  accepted: { records: string[]; customers: string[] };
+  accepted: { records: string[]; customers: string[]; products?: string[] };
   rejected: Rejection[];
   cursor: number;
   more: boolean;
   customers: Customer[];
+  products?: Product[];
   records: LedgerRecord[];
 };
 
@@ -102,6 +109,15 @@ const MAX_ROUNDS = 50;
 
 export const recordKey = (r: LedgerRecord) => (r.voidedAt ? "voided" : "active");
 export const customerKey = (c: Customer) => JSON.stringify([c.name, c.phone ?? ""]);
+export const productKey = (p: Product) =>
+  JSON.stringify([
+    p.name,
+    p.price ?? null,
+    p.cost ?? null,
+    p.trackStock,
+    p.openingStock,
+    p.archivedAt ?? null,
+  ]);
 export const shopKey = (s: Pick<Shop, "name" | "location"> & { margin?: number | null }) =>
   JSON.stringify([s.name, s.location, s.margin ?? null]);
 
@@ -115,7 +131,12 @@ function sentMargin(key: string | undefined): number | null {
   }
 }
 
-export type Pending = { records: LedgerRecord[]; customers: Customer[]; shop: boolean };
+export type Pending = {
+  records: LedgerRecord[];
+  customers: Customer[];
+  products: Product[];
+  shop: boolean;
+};
 
 /** What the server does not have yet: records oldest first, so originals go before their corrections. */
 export function pendingChanges(data: LedgerData, link: SyncLink): Pending {
@@ -124,6 +145,11 @@ export function pendingChanges(data: LedgerData, link: SyncLink): Pending {
       .filter((r) => link.sent.records[r.id] !== recordKey(r))
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     customers: data.customers.filter((c) => link.sent.customers[c.id] !== customerKey(c)),
+    // Only owners and managers change the product list (docs/10-products.md).
+    products:
+      link.role === "employee"
+        ? []
+        : data.products.filter((p) => (link.sent.products ?? {})[p.id] !== productKey(p)),
     shop: !!data.shop && link.role === "owner" && link.sent.shop !== shopKey(data.shop),
   };
 }
@@ -131,7 +157,7 @@ export function pendingChanges(data: LedgerData, link: SyncLink): Pending {
 export function pendingCount(data: LedgerData, link: SyncLink | null): number {
   if (!link) return 0;
   const p = pendingChanges(data, link);
-  return p.records.length + p.customers.length + (p.shop ? 1 : 0);
+  return p.records.length + p.customers.length + p.products.length + (p.shop ? 1 : 0);
 }
 
 /** The phone's shop from the server's: same id, the server's details. */
@@ -194,7 +220,12 @@ export function createSync(options: {
   function readLink(): SyncLink | null {
     try {
       const raw = storage.get(LINK_KEY);
-      return raw ? (JSON.parse(raw) as SyncLink) : null;
+      const stored = raw ? (JSON.parse(raw) as SyncLink) : null;
+      // A link made before products existed pulls everything again, once, to get the products.
+      if (stored && stored.sent.products === undefined) {
+        return { ...stored, cursor: 0, sent: { ...stored.sent, products: {} } };
+      }
+      return stored;
     } catch {
       return null;
     }
@@ -267,7 +298,8 @@ export function createSync(options: {
     const pending = pendingChanges(data, current);
     const records = pending.records.filter((r) => !tried.has(r.id)).slice(0, PUSH_LIMIT);
     const customers = pending.customers.filter((c) => !tried.has(c.id));
-    for (const item of [...records, ...customers]) tried.add(item.id);
+    const products = pending.products.filter((p) => !tried.has(p.id));
+    for (const item of [...records, ...customers, ...products]) tried.add(item.id);
     const sendShop = first && pending.shop;
     const shop = data.shop;
     const body = {
@@ -276,6 +308,7 @@ export function createSync(options: {
       cursor: current.cursor,
       customers,
       records,
+      products,
       ...(sendShop
         ? {
             shop: {
@@ -304,6 +337,7 @@ export function createSync(options: {
     const sent = {
       records: { ...link.sent.records },
       customers: { ...link.sent.customers },
+      products: { ...link.sent.products },
       ...(link.sent.shop !== undefined ? { shop: link.sent.shop } : {}),
     };
     // Marked with what was sent, so a change made meanwhile is still sent later.
@@ -313,18 +347,25 @@ export function createSync(options: {
       const r = sentRecords.get(id);
       if (r) sent.records[id] = recordKey(r);
     }
+    const sentProducts = new Map(products.map((p) => [p.id, p]));
+    for (const id of answer.accepted.products ?? []) {
+      const p = sentProducts.get(id);
+      if (p) sent.products[id] = productKey(p);
+    }
     for (const id of answer.accepted.customers) {
       const c = sentCustomers.get(id);
       if (c) sent.customers[id] = customerKey(c);
     }
     for (const r of answer.records) sent.records[r.id] = recordKey(r);
     for (const c of answer.customers) sent.customers[c.id] = customerKey(c);
+    for (const p of answer.products ?? []) sent.products[p.id] = productKey(p);
     sent.shop = shopKey(answer.shop);
 
     const local = ledger.getData().shop;
     await ledger.applyServerChanges({
       ...(local ? { shop: { ...phoneShop(answer.shop), id: local.id } } : {}),
       customers: answer.customers,
+      products: answer.products ?? [],
       records: answer.records,
     });
     save({
@@ -405,7 +446,7 @@ export function createSync(options: {
           openingDate: local.openingDate,
         });
       } else {
-        await ledger.replaceAll({ shop, customers: [], records: [] });
+        await ledger.replaceAll({ shop, customers: [], products: [], records: [] });
       }
       save({
         apiUrl: options.apiUrl,
@@ -416,7 +457,7 @@ export function createSync(options: {
         shopActive: server.isActive,
         ...(server.package ? { package: server.package } : {}),
         cursor: 0,
-        sent: { records: {}, customers: {}, shop: shopKey(shop) },
+        sent: { records: {}, customers: {}, products: {}, shop: shopKey(shop) },
         rejected: [],
       });
       const result = await engine.syncNow();
