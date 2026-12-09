@@ -20,6 +20,8 @@ import { applyThemeChoice, readThemeChoice, type ThemeChoice } from "@/lib/theme
 import { lastBackupAt } from "@/storage/backup";
 import { isStoragePersisted } from "@/storage/indexeddb";
 import { useLedger } from "@/store/ledger";
+import { SyncCard } from "@/features/sync/SyncCard";
+import { useSyncRole } from "@/sync/provider";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({ meta: [{ title: `${sw.settings.title} — dukaLedger` }] }),
@@ -34,6 +36,13 @@ function Settings() {
   const [theme, setTheme] = useState<ThemeChoice>("system");
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
+  const role = useSyncRole();
+  // Shop details on a linked phone come from the server; only the owner changes them.
+  const mayEditShop = role === null || role === "owner";
+  useEffect(() => {
+    setName(shop?.name ?? "");
+    setLocation(shop?.location ?? "");
+  }, [shop?.name, shop?.location]);
 
   useEffect(() => {
     setTheme(readThemeChoice());
@@ -142,6 +151,9 @@ function Settings() {
         </div>
       </Sheet>
 
+      <SectionTitle>{sw.sync.title}</SectionTitle>
+      <SyncCard />
+
       <SectionTitle>{sw.settings.backup}</SectionTitle>
       <Card>
         <p className="text-[13.5px] text-muted-foreground">{sw.settings.backupHint}</p>
@@ -164,27 +176,31 @@ function Settings() {
       <SectionTitle>{sw.settings.shop}</SectionTitle>
       <Card>
         <form onSubmit={saveShop} noValidate>
-          <Field label={sw.setup.shopName} error={nameError} className="mt-0">
-            {(id, describedBy) => (
-              <TextInput
-                id={id}
-                aria-describedby={describedBy}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+          <fieldset disabled={!mayEditShop} className="contents">
+            <Field label={sw.setup.shopName} error={nameError} className="mt-0">
+              {(id, describedBy) => (
+                <TextInput
+                  id={id}
+                  aria-describedby={describedBy}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label={sw.setup.location}>
+              {(id) => (
+                <TextInput id={id} value={location} onChange={(e) => setLocation(e.target.value)} />
+              )}
+            </Field>
+            <p className="mt-3 text-[13px] text-muted-foreground">
+              {sw.setup.openingCash}: {formatTsh(shop.openingCash)} · {formatDate(shop.openingDate)}
+            </p>
+            {mayEditShop && (
+              <PrimaryButton type="submit" className="mt-4">
+                {sw.common.save}
+              </PrimaryButton>
             )}
-          </Field>
-          <Field label={sw.setup.location}>
-            {(id) => (
-              <TextInput id={id} value={location} onChange={(e) => setLocation(e.target.value)} />
-            )}
-          </Field>
-          <p className="mt-3 text-[13px] text-muted-foreground">
-            {sw.setup.openingCash}: {formatTsh(shop.openingCash)} · {formatDate(shop.openingDate)}
-          </p>
-          <PrimaryButton type="submit" className="mt-4">
-            {sw.common.save}
-          </PrimaryButton>
+          </fieldset>
         </form>
       </Card>
     </Page>

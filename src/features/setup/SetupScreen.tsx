@@ -3,6 +3,7 @@ import { Field, MoneyInput, PrimaryButton, SecondaryButton, TextInput } from "@/
 import { sw } from "@/i18n/sw";
 import { demoData } from "@/storage/demo";
 import { useLedger } from "@/store/ledger";
+import { LinkForm } from "@/features/sync/SyncCard";
 
 /** Shown instead of every screen until the phone has a shop. */
 export function SetupScreen({ restore }: { restore?: ReactNode }) {
@@ -12,6 +13,7 @@ export function SetupScreen({ restore }: { restore?: ReactNode }) {
   const [openingCash, setOpeningCash] = useState("");
   const [errors, setErrors] = useState<{ name?: string; cash?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [linking, setLinking] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -110,6 +112,19 @@ export function SetupScreen({ restore }: { restore?: ReactNode }) {
         </SecondaryButton>
         <p className="text-center text-sm text-muted-foreground">{sw.setup.demoHint}</p>
         {restore}
+      </div>
+
+      <div className="mt-8 border-t border-border/70 pt-6">
+        {linking ? (
+          <>
+            <p className="mb-4 text-sm text-muted-foreground">{sw.sync.setupHint}</p>
+            <LinkForm />
+          </>
+        ) : (
+          <SecondaryButton type="button" onClick={() => setLinking(true)}>
+            {sw.sync.setupLink}
+          </SecondaryButton>
+        )}
       </div>
     </main>
   );

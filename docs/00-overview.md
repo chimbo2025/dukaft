@@ -23,7 +23,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                          |
 | 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting |
 | 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                                      |
-| 5    | Sync between phones and backend       | Backend stores records          | Started: [04-sync.md](04-sync.md)                                                                |
+| 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                             |
 | 6    | Admin packages and payments           | Before charging through the app | Outline; the admin panel itself is backend task 8                                                |
 | 7    | AI model                              | Ledger is in daily use          | Outline                                                                                          |
 

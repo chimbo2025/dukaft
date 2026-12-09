@@ -413,13 +413,12 @@ function RecordDialog({
   const voidIt = useMutation({
     mutationFn: () =>
       request<ApiRecord>(`shops/${shop.id}/records/${id}/void`, { body: { reason } }),
-    onSuccess: async () => {
-      await Promise.all(
-        recordKeys(shop.id).map((key) => queryClient.invalidateQueries({ queryKey: key })),
-      );
+    onSuccess: () => {
+      // Confirm first: refreshing the lists can re-render this dialog before it finishes.
       toast.success(sw.common.saved);
       setMode("view");
       setReason("");
+      for (const key of recordKeys(shop.id)) void queryClient.invalidateQueries({ queryKey: key });
     },
     onError: (error) => setErrors(messagesOf(error)),
   });

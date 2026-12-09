@@ -49,6 +49,16 @@ export type ApiRecord = LedgerRecord & {
 
 export type ApiCustomer = Customer & { balance: number };
 
+/** A phone linked to the shop (docs/04-sync.md). */
+export type Device = {
+  id: string;
+  name: string;
+  user: { name: string; email: string } | null;
+  lastSyncAt: string | null;
+  recordsReceived: number;
+  since: string;
+};
+
 export type Summary = {
   from: string;
   to: string;

@@ -8,6 +8,7 @@ import type { LedgerRecord } from "@/domain/records";
 import { formatDate, formatTime, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { useLedger } from "@/store/ledger";
+import { useSyncRole } from "@/sync/provider";
 
 /**
  * Correct or void a record, and links to what it replaced or what replaced
@@ -16,6 +17,8 @@ import { useLedger } from "@/store/ledger";
  */
 export function RecordActions({ record }: { record: LedgerRecord }) {
   const { records, ledger } = useLedger();
+  // On an employee's linked phone, as on the web, only owners and managers void or correct.
+  const mayChange = useSyncRole() !== "employee";
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState(false);
   const replacement = records.find((r) => r.replacesId === record.id);
@@ -58,7 +61,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
         </Link>
       )}
 
-      {active && (
+      {active && mayChange && (
         <>
           {isClosing && <p className="text-sm text-muted-foreground">{sw.closing.reopenHint}</p>}
           <ConfirmDialog
@@ -107,7 +110,7 @@ export function RecordActions({ record }: { record: LedgerRecord }) {
           </ConfirmDialog>
         </>
       )}
-      {active && !isClosing && (
+      {active && mayChange && !isClosing && (
         <div className={slideBarClass}>
           <Link
             to="/add"

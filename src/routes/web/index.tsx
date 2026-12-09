@@ -3,9 +3,9 @@ import { Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { addDays, businessDate } from "@/domain/dates";
 import { formatTsh } from "@/domain/money";
-import { formatDate, sw, weekdayLabel } from "@/i18n/sw";
+import { formatDate, formatTime, sw, weekdayLabel } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, messagesOf, query, request, type Summary } from "@/web/api";
+import { can, messagesOf, query, request, type Device, type Summary } from "@/web/api";
 import { useShop } from "@/web/session";
 import { ErrorBox, Loading, Panel, StatCard, WebHeader, selectClass } from "@/web/ui";
 
@@ -160,9 +160,57 @@ function Overview() {
               )}
             </Panel>
           </div>
+          <PhonesPanel shopId={shop.id} />
         </div>
       )}
     </>
+  );
+}
+
+/** Each linked phone, who uses it and when it last synced. */
+function PhonesPanel({ shopId }: { shopId: string }) {
+  const devices = useQuery({
+    queryKey: ["web", shopId, "devices"],
+    queryFn: () => request<{ devices: Device[] }>(`shops/${shopId}/devices`),
+  });
+  const when = (iso: string) => `${formatDate(iso.slice(0, 10))} ${formatTime(iso)}`;
+  const list = devices.data?.devices ?? [];
+  return (
+    <Panel title={sw.web.phones.title}>
+      {devices.isError && <ErrorBox messages={messagesOf(devices.error)} />}
+      {devices.isPending ? (
+        <Loading />
+      ) : list.length === 0 ? (
+        <p className="py-4 text-sm text-muted-foreground">{sw.web.phones.none}</p>
+      ) : (
+        <ul className="divide-y divide-border text-sm">
+          {list.map((d) => (
+            <li
+              key={d.id}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5"
+            >
+              <span className="min-w-0">
+                <b className="block text-foreground">
+                  {d.name || sw.web.phones.unnamed}
+                  {d.user && (
+                    <span className="font-normal text-muted-foreground">
+                      {" "}
+                      · {d.user.name || d.user.email}
+                    </span>
+                  )}
+                </b>
+                <span className="text-muted-foreground">
+                  {sw.web.phones.received(d.recordsReceived)}
+                </span>
+              </span>
+              <span className="text-muted-foreground">
+                {d.lastSyncAt ? sw.web.phones.lastSync(when(d.lastSyncAt)) : sw.web.phones.never}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 

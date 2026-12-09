@@ -26,6 +26,7 @@ import { CustomerForm } from "@/features/customers/CustomerForm";
 import { byNewest } from "@/features/records/filters";
 import { sw } from "@/i18n/sw";
 import { useLedger } from "@/store/ledger";
+import { useSyncRole } from "@/sync/provider";
 
 export const Route = createFileRoute("/customers/$id")({
   head: () => ({ meta: [{ title: `${sw.customers.title} — dukaLedger` }] }),
@@ -36,6 +37,8 @@ function CustomerScreen() {
   const { id } = Route.useParams();
   const { customers, records } = useLedger();
   const [editing, setEditing] = useState(false);
+  // The server refuses an employee's change to a customer, so the phone does not offer it.
+  const mayEdit = useSyncRole() !== "employee";
   const customer = customers.find((c) => c.id === id);
 
   const history = useMemo(
@@ -71,15 +74,17 @@ function CustomerScreen() {
       <DetailHeader
         title={sw.customers.title}
         action={
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            aria-expanded={editing}
-            aria-label={sw.customers.edit}
-            className={headerButtonClass}
-          >
-            <Pencil className="h-[18px] w-[18px]" aria-hidden />
-          </button>
+          mayEdit && (
+            <button
+              type="button"
+              onClick={() => setEditing((v) => !v)}
+              aria-expanded={editing}
+              aria-label={sw.customers.edit}
+              className={headerButtonClass}
+            >
+              <Pencil className="h-[18px] w-[18px]" aria-hidden />
+            </button>
+          )
         }
       />
 

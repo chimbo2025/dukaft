@@ -4,107 +4,27 @@
 // an employee and imports a phone backup. Then the employee logs in and is
 // shown only what an employee may see. Screenshots go to .output/web-check.
 //
-// Needs the backend next to this repository (../dukaft-backend, or set
-// BACKEND_DIR) with its .venv installed, and port 8000 free: the web app
-// calls http://localhost:8000/api/v1 unless built with VITE_API_URL.
+// Needs the backend and a Node build: see scripts/lib/stack.mjs.
 //
 // Run with: npm run build:node && npm run check:web
-import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { startStack } from "./lib/stack.mjs";
 
-const repo = process.cwd();
-const backend = resolve(process.env.BACKEND_DIR ?? join(repo, "../dukaft-backend"));
-const python = [".venv/Scripts/python.exe", ".venv/bin/python"]
-  .map((p) => join(backend, p))
-  .find((p) => existsSync(p));
-const chromePath = [
-  process.env.CHROME_PATH,
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-].find((p) => p && existsSync(p));
-for (const [ok, message] of [
-  [chromePath, "Chrome not found. Set CHROME_PATH."],
-  [python, `Backend not found in ${backend}. Set BACKEND_DIR.`],
-  [
-    existsSync(join(repo, ".output/server/index.mjs")),
-    "No Node build found. Run: npm run build:node",
-  ],
-]) {
-  if (!ok) {
-    console.error(message);
-    process.exit(1);
-  }
-}
-
-const PORT = 4402;
-const API_PORT = 8000;
-const DEBUG_PORT = 9335;
-const ORIGIN = `http://localhost:${PORT}`;
-const API = `http://localhost:${API_PORT}`;
-const shots = resolve(process.env.SCREENSHOT_DIR ?? join(repo, ".output/web-check"));
-mkdirSync(shots, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "dukaft-web-check-"));
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const results = [];
-const check = (name, ok, detail = "") => {
-  results.push({ name, ok });
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `  (${detail})` : ""}`);
-};
-async function waitFor(fn, ms = 20000) {
-  const end = Date.now() + ms;
-  while (Date.now() < end) {
-    try {
-      const v = await fn();
-      if (v) return v;
-    } catch {}
-    await sleep(200);
-  }
-  return null;
-}
-
-if (
-  await fetch(`${API}/admin/login/`).then(
-    () => true,
-    () => false,
-  )
-) {
-  console.error(`Port ${API_PORT} is in use. Stop the backend running there first.`);
-  process.exit(1);
-}
-
-// A throwaway database, so the check never touches real data.
-const backendEnv = {
-  ...process.env,
-  DJANGO_DEBUG: "1",
-  SQLITE_FILE: join(work, "web-check.sqlite3"),
-  CORS_ALLOWED_ORIGINS: ORIGIN,
-  LOGIN_RATE: "100/min",
-};
-const migrate = spawnSync(python, ["manage.py", "migrate", "-v", "0"], {
-  cwd: backend,
-  env: backendEnv,
-});
-if (migrate.status !== 0) {
-  console.error(String(migrate.stderr));
-  process.exit(1);
-}
-const api = spawn(python, ["manage.py", "runserver", String(API_PORT), "--noreload"], {
-  cwd: backend,
-  env: backendEnv,
-  stdio: "ignore",
-});
-const app = spawn(process.execPath, [join(repo, ".output/server/index.mjs")], {
-  env: { ...process.env, PORT: String(PORT), HOST: "127.0.0.1" },
-  stdio: "ignore",
-});
-await waitFor(() => fetch(`${API}/admin/login/`).then((r) => r.ok));
-await waitFor(() => fetch(ORIGIN).then((r) => r.ok));
+const {
+  backend,
+  work,
+  send,
+  run,
+  go,
+  step,
+  check,
+  screenshot,
+  size,
+  noSideScroll,
+  pageErrors,
+  finish,
+} = await startStack({ name: "web-check" });
 
 // A phone backup made from the backend's copy of the phone's sample shop.
 const fixture = JSON.parse(readFileSync(join(backend, "tests/fixtures/parity.json"), "utf8"));
@@ -121,122 +41,6 @@ writeFileSync(
   }),
 );
 
-const chrome = spawn(
-  chromePath,
-  [
-    "--headless=new",
-    `--remote-debugging-port=${DEBUG_PORT}`,
-    `--user-data-dir=${join(work, "chrome")}`,
-    "--no-first-run",
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
-await waitFor(() => fetch(`http://127.0.0.1:${DEBUG_PORT}/json/version`).then((r) => r.ok));
-const targets = await (await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`)).json();
-const ws = new WebSocket(targets.find((t) => t.type === "page").webSocketDebuggerUrl);
-await new Promise((r) => ws.addEventListener("open", r, { once: true }));
-
-let nextId = 0;
-const pending = new Map();
-const pageErrors = [];
-ws.addEventListener("message", (e) => {
-  const msg = JSON.parse(e.data);
-  if (msg.id && pending.has(msg.id)) {
-    pending.get(msg.id)(msg);
-    pending.delete(msg.id);
-  }
-  if (msg.method === "Runtime.exceptionThrown") {
-    pageErrors.push(msg.params.exceptionDetails?.exception?.description ?? "exception");
-  }
-});
-const send = (method, params = {}) =>
-  new Promise((done) => {
-    const n = ++nextId;
-    pending.set(n, done);
-    ws.send(JSON.stringify({ id: n, method, params }));
-  });
-
-// Inputs are found by their visible label, buttons and links by their text.
-const HELPERS = `
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const text = (el) => (el.textContent || "").replace(/\\s+/g, " ").trim();
-  const visible = (el) => !!(el.offsetParent || el.getClientRects().length);
-  const find = (selector, label) => {
-    const all = [...document.querySelectorAll(selector)].filter(visible);
-    return all.find((el) => text(el) === label) || all.find((el) => text(el).includes(label));
-  };
-  const click = (label, selector = "button, a, [role=radio]") => {
-    const el = find(selector, label);
-    if (!el) throw new Error("No button or link: " + label);
-    el.click();
-  };
-  const input = (label) => {
-    const l = find("label", label);
-    if (!l) throw new Error("No label: " + label);
-    return document.getElementById(l.htmlFor) || l.querySelector("input, select");
-  };
-  const type = (el, value) => {
-    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
-    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, value);
-    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
-  };
-  const fill = (label, value) => type(input(label), value);
-  const submit = () => {
-    const forms = [...document.querySelectorAll("[role=dialog] form, main form")].filter(visible);
-    if (!forms.length) throw new Error("No form");
-    forms[forms.length - 1].requestSubmit();
-  };
-  const waitText = async (t, ms = 8000) => {
-    for (let i = 0; i < ms / 100; i++) {
-      if (document.body.innerText.includes(t)) return true;
-      await sleep(100);
-    }
-    return false;
-  };
-  const waitGone = async (selector, ms = 8000) => {
-    for (let i = 0; i < ms / 100; i++) {
-      if (!document.querySelector(selector)) return true;
-      await sleep(100);
-    }
-    return false;
-  };
-`;
-const run = async (body) => {
-  const r = await send("Runtime.evaluate", {
-    expression: `(async () => { ${HELPERS} ${body} })()`,
-    awaitPromise: true,
-    returnByValue: true,
-  });
-  if (r.result?.exceptionDetails) {
-    return { error: r.result.exceptionDetails.exception?.description ?? "error" };
-  }
-  return r.result?.result?.value;
-};
-const go = async (path, waitForText) => {
-  await send("Page.navigate", { url: `${ORIGIN}${path}` });
-  await waitFor(() => run("return document.readyState === 'complete'"));
-  await sleep(500);
-  if (waitForText) return run(`return waitText(${JSON.stringify(waitForText)}, 10000)`);
-  return true;
-};
-const step = async (name, body) => {
-  const out = await run(body);
-  check(name, out === true, out === true ? "" : JSON.stringify(out));
-  return out === true;
-};
-const screenshot = async (name) => {
-  const r = await send("Page.captureScreenshot", { format: "png" });
-  writeFileSync(join(shots, `${name}.png`), Buffer.from(r.result.data, "base64"));
-};
-const size = (width, height, mobile) =>
-  send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-const noSideScroll = () =>
-  run("return document.documentElement.scrollWidth <= window.innerWidth + 1");
-
-await send("Page.enable");
-await send("Runtime.enable");
-await send("DOM.enable");
 await size(1280, 900, false);
 
 const saved = `return await waitText("Imehifadhiwa");`;
@@ -404,16 +208,5 @@ try {
 
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 } finally {
-  ws.close();
-  chrome.kill();
-  app.kill();
-  api.kill();
-  await sleep(500);
-  rmSync(work, { recursive: true, force: true, maxRetries: 3 });
+  await finish();
 }
-
-const failed = results.filter((r) => !r.ok);
-console.log(
-  `\n${results.length - failed.length}/${results.length} checks passed. Screenshots: ${shots}`,
-);
-process.exit(failed.length ? 1 : 0);

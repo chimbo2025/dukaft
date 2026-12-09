@@ -59,7 +59,7 @@ function fakeServer(role: Role = "owner") {
           headers: { "Content-Type": "application/json" },
         });
       if (path === "auth/login") {
-        if (body["password"] !== "siri12345") return json(400, { errors: ["invalid_credentials"] });
+        if (body["password"] !== "siri12345") return json(400, { errors: ["credentials_wrong"] });
         return json(200, {
           token: "tok",
           user: { id: 1, name: "Mama", email: "mama@example.com" },
@@ -178,7 +178,7 @@ describe("sync engine", () => {
     const { sync, storage } = await phone();
     expect(await sync.signIn("mama@example.com", "wrong")).toEqual({
       ok: false,
-      error: "invalid_credentials",
+      error: "credentials_wrong",
     });
     expect(storage.data.has(LINK_KEY)).toBe(false);
   });

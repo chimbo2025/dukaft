@@ -1,6 +1,6 @@
 # Sync
 
-**Status:** started 9 December 2026, after the backend and web system ([03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md)).
+**Status:** built 9 December 2026, after the backend and web system ([03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md)). Checked in Chrome on this computer (`npm run check:sync`); not yet tried on a real phone, which waits for an https host.
 
 Phones keep working offline exactly as before. A phone that is linked to a shop on the server also sends its changes there and receives everyone else's, whenever it has a connection, so the phone, other phones and the web system show the same shop.
 
@@ -39,10 +39,16 @@ Phones keep working offline exactly as before. A phone that is linked to a shop 
       _Check:_ tests: sending twice stores once; a void travels both ways; an employee's void is rejected; repayments over the balance are accepted; a second day closing for a date is rejected; another shop's ids are rejected; a suspended shop pulls but cannot push; the cursor never skips a change.
 - [x] **3. Phone: sync engine.** Working out what to send, sending it, saving what comes back, remembering the cursor. No screens yet.
       _Check:_ unit tests with a fake server: only changes are sent; received records and voids are saved; a rejected record stays on the phone and is listed.
-- [ ] **4. Phone: linking and status.** Link in Settings and on the first screen of a new phone; status in Settings (last sync, waiting, rejected with reasons, sync now, unlink); automatic sync while the app is open; employee phones hide void and correct.
+- [x] **4. Phone: linking and status.** Link in Settings and on the first screen of a new phone; status in Settings (last sync, waiting, rejected with reasons, sync now, unlink); automatic sync while the app is open; employee phones hide void and correct.
       _Check:_ in Chrome: a sale made on the phone appears on the web, and a sale made on the web appears on the phone.
-- [ ] **5. Web: phones.** The overview lists each phone and when it last synced. Admin page for devices.
+- [x] **5. Web: phones.** The overview lists each phone and when it last synced. Admin page for devices.
       _Check:_ in Chrome, after the phone syncs, the owner sees it on the overview.
+
+## How it is built
+
+- Server: `ledger/sync.py` in dukaft-backend (`POST shops/<shop>/sync`, `GET shops/<shop>/devices`); version numbers in `shops/versions.py`.
+- Phone: `src/sync/engine.ts` (what to send, sending, saving what comes back; no React), `src/sync/provider.tsx` (runs it while the app is open), `src/features/sync/SyncCard.tsx` (Settings and the first screen).
+- Also decided while building: on a linked phone, only the owner can change the shop's name and location (others see them read-only), and an employee's phone does not offer to edit a customer, because the server would refuse it. A record rejected by the server stays on the phone and is sent again at each sync, so one rejected for a reason that later goes away (a suspended shop) goes through on its own.
 
 ## Later
 

@@ -23,13 +23,15 @@ The Lovable demo link (https://dukaft.lovable.app) may show an older version.
 | Customers (_Wateja_)         | Balance per customer, history, partial or full repayments                                                                                           |
 | Close the day (_Funga siku_) | Expected cash against counted cash, with the difference saved                                                                                       |
 | Reports (_Ripoti_)           | Sales, money in and out for a period, a daily chart and top items. No profit figure, because stock bought is not a loss                             |
-| Settings (_Mipangilio_)      | Shop details, light or dark theme, storage, backup and restore                                                                                      |
+| Settings (_Mipangilio_)      | Shop details, light or dark theme, storage, backup and restore, link to the shop on the server (sync)                                               |
 
 A sample shop with 20 days of records can be loaded from the first screen, to try the app before using it for real.
 
 ### Web system (December 2026)
 
-Owners, managers and employees can also work from a computer at `/web`, logged in with email and password. Records go to the server ([dukaft-backend](docs/03-backend.md)), not to the phone; phones and server are not synced yet ([docs/04-sync.md](docs/04-sync.md)), but an owner can import a phone backup.
+Owners, managers and employees can also work from a computer at `/web`, logged in with email and password. Records go to the server ([dukaft-backend](docs/03-backend.md)). An owner can also import a phone backup.
+
+**Phones and the server sync** ([docs/04-sync.md](docs/04-sync.md)). In Settings (or on the first screen of a new phone), log in with the web system's email and password: the phone's records join the shop on the server, and records from other phones and the web come to the phone. It syncs while the app is open, and keeps working offline in between. Settings shows what is waiting and anything the server refused, with the reason. The web overview lists each linked phone and when it last synced.
 
 | Role           | Can                                                                             |
 | -------------- | ------------------------------------------------------------------------------- |
@@ -90,13 +92,13 @@ Proposed pass mark, to confirm before starting: of 10 pilot shops, 5 still recor
 
 ## Roadmap
 
-| Stage                  | Features                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| 1. Pilot               | The checklist above                                                                    |
-| 2. Now (Dec 2026)      | Backend, web system for owners, managers and employees, admin panel; then two-way sync |
-| 3. If the pilot passes | Customer credit limits, WhatsApp reminder drafts, wholesaler debts                     |
-| 4. If shops ask        | Stock and local units, restock and expiry alerts                                       |
-| 5. AI experiments      | Swahili text and voice entry first; later receipt photos and questions about the shop  |
+| Stage                  | Features                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| 1. Pilot               | The checklist above                                                                   |
+| 2. Now (Dec 2026)      | Backend, web system for owners, managers and employees, admin panel, two-way sync     |
+| 3. If the pilot passes | Customer credit limits, WhatsApp reminder drafts, wholesaler debts                    |
+| 4. If shops ask        | Stock and local units, restock and expiry alerts                                      |
+| 5. AI experiments      | Swahili text and voice entry first; later receipt photos and questions about the shop |
 
 Pricing is not decided. It will be set from what pilot shops are willing to pay.
 
@@ -153,6 +155,7 @@ npm run build:node    # build that runs with node .output/server/index.mjs
 npm run check:offline # starts the node build itself; run build:node first
 npm run check:app     # starts the node build itself; run build:node first
 npm run check:web     # web system against a throwaway backend on port 8000
+npm run check:sync    # a phone and the web syncing, same throwaway backend
 ```
 
 The offline app only works over https or on localhost, because browsers only run service workers there.

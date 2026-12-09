@@ -22,6 +22,7 @@ import { themeBootScript } from "@/lib/theme";
 import { registerServiceWorker } from "@/pwa/register";
 import { cn } from "@/lib/utils";
 import { WebSessionProvider } from "@/web/session";
+import { SyncProvider } from "@/sync/provider";
 
 /** Screens drawn in the navy wallet style of the prototype. */
 const BANK_PAGES = new Set(["/customers", "/reports"]);
@@ -206,8 +207,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LedgerProvider>
-        <AppShell />
-        <Toaster position="top-center" containerAriaLabel={sw.pages.notifications} />
+        <SyncProvider>
+          <AppShell />
+          <Toaster position="top-center" containerAriaLabel={sw.pages.notifications} />
+        </SyncProvider>
       </LedgerProvider>
     </QueryClientProvider>
   );

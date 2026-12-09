@@ -202,6 +202,7 @@ export function createSync(options: {
       clearTimeout(timer);
     }
     if (response.status === 401) throw new SyncFailure("unauthorized");
+    if (response.status === 429) throw new SyncFailure("throttled");
     if (response.status === 204) return undefined as T;
     let json: unknown = null;
     try {
@@ -326,7 +327,7 @@ export function createSync(options: {
         return { ok: true, value };
       } catch (error) {
         const code = error instanceof SyncFailure ? error.code : "server_error";
-        return { ok: false, error: code === "unauthorized" ? "invalid_credentials" : code };
+        return { ok: false, error: code === "unauthorized" ? "credentials_wrong" : code };
       }
     },
 
