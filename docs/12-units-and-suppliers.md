@@ -40,8 +40,9 @@ Do them in order. Each leaves the app working and tested.
 
 ### B. Suppliers
 
-- [ ] **4. Server: suppliers.** The `Supplier` model, list/add/change in the API (owners and managers), sync like customers, the admin panel.
+- [x] **4. Server: suppliers.** The `Supplier` model, list/add/change in the API (owners and managers), sync like customers, the admin panel.
       _Check:_ tests: validation, who may do what, the shop's own suppliers only, sync both ways, an employee's phone is refused.
+      _Done:_ `Supplier` in `shops/models.py` (migration `shops/0007`), `SuppliersView` and `SupplierView` (owners and managers), `suppliers` in the sync body and answer (an employee's phone sends none and is sent none); tested in `tests/test_suppliers.py`.
 - [ ] **5. Server: buying on credit and paying suppliers.** `supplierId` and `owed` on stock purchases, the `supplierPayment` record, what is owed worked out, the cash figures counting only the paid part.
       _Check:_ tests: the checks (unknown supplier, `owed` above the amount, payment above what is owed), who may, voids, cash and summary figures, a story the phone repeats.
 - [ ] **6. Phone: storing suppliers.** The type, IndexedDB, the ledger service, backups and the sync engine.
