@@ -18,6 +18,7 @@
 - **What the reader returns:** the entry in the phone's record shape, the customer it matched from the shop's own customer list, what it could not understand, and whether it is sure. It never invents a customer: an unknown name is returned as a name to add.
 - **Sentences become examples for training.** When a draft is saved, the app sends the sentence, the draft and the entry as saved. The server keeps them as examples, with customer names replaced by `<mteja>` and phone numbers removed. Platform staff can list and export them (JSON Lines) from the admin panel. Examples never go into a repository.
 - **A test set and a score.** `tests/fixtures/draft_sentences.json` in the backend holds sample sentences with the right entries (written by us, not from shops, until real ones arrive). `python manage.py evaluate_reader` prints how many the reader gets right, by kind. The same score decides whether a model is better (task 6).
+- **The model goes last (9 December 2026).** Task 6, the model and everything that comes with it, is skipped until every other part of the system is implemented. Until then the rule-based reader stays in use.
 - **Package feature `assistant`:** packages can include or leave out the assistant, like other features. The default package includes it.
 
 ## Tasks
