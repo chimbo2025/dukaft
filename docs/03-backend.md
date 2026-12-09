@@ -52,8 +52,9 @@ Do them in order. Each should fit in one working session.
 - [x] **8. Admin panel.** Django admin for platform staff: shops (activate, suspend), users, memberships, records read-only, a log of admin actions.
       _Check:_ a suspended shop's users cannot add records but can still read and export.
       _Done:_ records and the admin log are read-only; suspending and activating are written to the log.
-- [ ] **9. Estimated profit.** The shop's `margin` ([01-data-model.md](01-data-model.md#profit)): stored, in the shop's JSON, changed by owners (API and sync), and the estimate in the summary.
+- [x] **9. Estimated profit.** The shop's `margin` ([01-data-model.md](01-data-model.md#profit)): stored, in the shop's JSON, changed by owners (API and sync), and the estimate in the summary.
       _Check:_ tests for the margin's limits, who may change it, and the estimate with and without a margin.
+      _Done:_ `Shop.margin`; `PATCH shops/<shop>` and sync take `margin` (a phone that leaves it out changes nothing); the summary has `margin` and `total.estimatedProfit`. Tested in `tests/test_profit.py`.
 
 ## Later
 
