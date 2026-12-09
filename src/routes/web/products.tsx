@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/components/form";
-import { checkProduct } from "@/domain/products";
+import { COMMON_UNITS, checkProduct } from "@/domain/products";
 import { formatTsh } from "@/domain/money";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
@@ -85,6 +85,9 @@ function ProductsPage() {
               </td>
               <td className={cn(tdClass, "text-right font-bold tabular-nums")}>
                 {p.stock ?? "—"}
+                {p.stock !== undefined && p.unit && (
+                  <span className="ml-1 font-normal text-muted-foreground">{p.unit}</span>
+                )}
                 {isLow(p) && (
                   <span className="ml-2 rounded-full bg-deni-soft px-2 py-0.5 text-[11px] text-deni">
                     {sw.products.low}
@@ -174,6 +177,7 @@ function ProductForm({
   const [cost, setCost] = useState(product?.cost?.toString() ?? "");
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
+  const [unit, setUnit] = useState(product?.unit ?? "");
   const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -199,7 +203,7 @@ function ProductForm({
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const checked = checkProduct({ name, price, cost, trackStock, openingStock, lowStockAt });
+    const checked = checkProduct({ name, price, cost, trackStock, openingStock, lowStockAt, unit });
     if (!checked.ok) {
       setErrors(checked.error.map((code) => sw.products.errors[code]));
       return;
@@ -212,6 +216,7 @@ function ProductForm({
       trackStock: v.trackStock,
       openingStock: v.openingStock,
       lowStockAt: v.lowStockAt ?? null,
+      unit: v.unit ?? null,
     });
   }
 
@@ -226,6 +231,25 @@ function ProductForm({
             onChange={(e) => setName(e.target.value)}
             placeholder={sw.products.namePlaceholder}
           />
+        )}
+      </Field>
+      <Field label={sw.products.unit} hint={sw.products.unitHint}>
+        {(id) => (
+          <>
+            <TextInput id={id} value={unit} onChange={(e) => setUnit(e.target.value)} />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {COMMON_UNITS.map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setUnit(u)}
+                  className="min-h-9 rounded-full bg-muted px-3 text-[13px] font-medium text-foreground"
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </Field>
       <Field label={sw.products.price}>

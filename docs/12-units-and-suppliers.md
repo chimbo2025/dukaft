@@ -34,8 +34,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **2. Phone: store, edit and show it.** Type, backup, sync engine, the product form with suggestion chips, and the unit after quantities and stock on the list, picker and record details.
       _Check:_ unit tests for the check; in Chrome: set a unit, it shows after the stock and in the sale picker.
       _Done:_ `unit` on the phone's `Product`, in the form check (`unit_invalid`), backups and the sync engine; the form has the unit field with `COMMON_UNITS` chips; the unit shows after the stock on the list and picker and after the quantity in record details. Browser check: `npm run check:products`.
-- [ ] **3. Web: edit and show it.** The field in the product form; the unit after stock on the page and in the product choice.
+- [x] **3. Web: edit and show it.** The field in the product form; the unit after stock on the page and in the product choice.
       _Check:_ in Chrome: set a unit on the web, it shows on a linked phone.
+      _Done:_ the unit field and chips in the web product form, the unit after the stock on the web page and in the product choice. Browser check: `npm run check:products-web`.
 
 ### B. Suppliers
 

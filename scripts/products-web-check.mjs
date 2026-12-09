@@ -67,10 +67,13 @@ try {
   await step(
     "the owner sets a warning level of 20; 12 left is low",
     `click("Sukari kilo 1"); await sleep(400);
-     fill("Nionye zikibaki (si lazima)", "20"); click("Hifadhi", "form button"); await sleep(1200);
+     fill("Nionye zikibaki (si lazima)", "20"); click("kilo", "button"); await sleep(200); click("Hifadhi", "form button"); await sleep(1200);
      return document.body.innerText.includes("Bidhaa 1 zinaisha");`,
   );
-  check("the server has the level", (await serverProducts())[0]?.lowStockAt === 20);
+  check(
+    "the server has the level and the unit",
+    (await serverProducts())[0]?.lowStockAt === 20 && (await serverProducts())[0]?.unit === "kilo",
+  );
   await step(
     "an empty name is refused",
     `click("Bidhaa mpya"); await sleep(300); click("Hifadhi", "form button");
@@ -91,7 +94,10 @@ try {
     "the product made on the web shows on the phone",
     `return await waitText("Sukari kilo 1", 15000) && document.body.innerText.includes("3,200");`,
   );
-  await step("the warning shows on the phone too", `return await waitText("Bidhaa 1 zinaisha");`);
+  await step(
+    "the warning shows on the phone too",
+    `return await waitText("Bidhaa 1 zinaisha") && document.body.innerText.includes("Zilizobaki: 12 kilo");`,
+  );
   await screenshot("02-phone-list");
   await step(
     "a product added on the phone reaches the server",
