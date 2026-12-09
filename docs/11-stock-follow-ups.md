@@ -21,8 +21,9 @@ Do them in order. Each leaves the app working and tested.
 
 ### A. Low-stock warnings
 
-- [ ] **1. Server and sync: `lowStockAt`.** The field on `Product`, checked in the API and in sync (`lowStockAt_invalid`), in the product JSON.
+- [x] **1. Server and sync: `lowStockAt`.** The field on `Product`, checked in the API and in sync (`low_stock_invalid`), in the product JSON.
       _Check:_ tests: valid and invalid values, cleared with null, travels in sync, employee still cannot send.
+      _Done:_ `low_stock_at` on `Product` (migration `shops/0005`), `lowStockAt` in `shops/products.py`, the JSON and sync; tested in `tests/test_products.py`.
 - [ ] **2. Phone: store, edit and show it.** Type, IndexedDB, backup, sync engine, the product form, and the "low" mark and count on the list and picker.
       _Check:_ unit tests for "is low" (at the level, below, no level, not tracking); in Chrome: set a level, sell down to it, the mark appears.
 - [ ] **3. Web: edit and show it.** The field in the product form; the mark and count on the web's product page.
