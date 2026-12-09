@@ -15,6 +15,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | Admin & packages | Platform staff manage shops, packages and features | [06-admin-packages.md](06-admin-packages.md)     |
 | AI model         | Swahili entry assistant                            | [07-ai-model.md](07-ai-model.md)                 |
 | Pilot            | Pass mark and progress of the pilot shops          | [09-pilot.md](09-pilot.md)                       |
+| Products & stock | Product list, selling by product, stock on hand    | [10-products.md](10-products.md)                 |
 
 ## Order of work
 
