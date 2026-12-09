@@ -1,0 +1,383 @@
+import { describe, expect, it } from "vitest";
+import { customerBalance } from "@/domain/ledger";
+import type { Customer, LedgerRecord, Sale } from "@/domain/records";
+import { createLedger } from "@/storage/ledger-service";
+import { createMemoryStore } from "@/storage/store";
+import {
+  createSync,
+  LINK_KEY,
+  pendingCount,
+  type KeyValue,
+  type Rejection,
+  type Role,
+  type ServerShop,
+} from "./engine";
+
+const API = "http://server/api/v1";
+const NOW = new Date("2026-12-07T10:00:00Z");
+const TODAY = "2026-12-07";
+const SHOP_ID = "11111111-1111-4111-8111-111111111111";
+
+/**
+ * Just enough of the server's sync endpoint to test the phone against:
+ * versions, accept/reject, void wins, employees cannot void, suspended
+ * shops cannot send. The real rules are tested in the backend.
+ */
+function fakeServer(role: Role = "owner") {
+  let version = 0;
+  const server = {
+    role,
+    shop: {
+      id: SHOP_ID,
+      name: "Duka la Server",
+      location: "Mjini",
+      openingCash: 20000,
+      openingDate: "2026-12-01",
+      createdAt: "2026-12-01T05:00:00Z",
+      isActive: true,
+    } as ServerShop,
+    records: new Map<string, { record: LedgerRecord; version: number }>(),
+    customers: new Map<string, { customer: Customer; version: number }>(),
+    /** Record ids the server will refuse, as if a check failed. */
+    refuse: new Set<string>(),
+    requests: [] as { path: string; body: Record<string, unknown> }[],
+    online: true,
+    pullLimit: 1000,
+
+    addRecord(record: LedgerRecord) {
+      server.records.set(record.id, { record: { ...record, shopId: SHOP_ID }, version: ++version });
+    },
+
+    fetch: (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (!server.online) throw new TypeError("Failed to fetch");
+      const path = String(input).replace(API + "/", "");
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      server.requests.push({ path, body });
+      const json = (status: number, data: unknown) =>
+        new Response(JSON.stringify(data), {
+          status,
+          headers: { "Content-Type": "application/json" },
+        });
+      if (path === "auth/login") {
+        if (body["password"] !== "siri12345") return json(400, { errors: ["invalid_credentials"] });
+        return json(200, {
+          token: "tok",
+          user: { id: 1, name: "Mama", email: "mama@example.com" },
+          shops: [{ ...server.shop, role: server.role }],
+        });
+      }
+      if (path === "auth/logout") return new Response(null, { status: 204 });
+      if (path !== `shops/${SHOP_ID}/sync`) return json(404, { errors: ["shop_not_found"] });
+
+      const rejected: Rejection[] = [];
+      const accepted = { records: [] as string[], customers: [] as string[] };
+      const customers = (body["customers"] ?? []) as Customer[];
+      const records = (body["records"] ?? []) as LedgerRecord[];
+      const reason = !server.shop.isActive ? "shop_suspended" : null;
+      if (body["shop"] && !reason) {
+        const details = body["shop"] as { name: string; location: string };
+        server.shop = { ...server.shop, ...details };
+      }
+      for (const c of customers) {
+        if (reason) rejected.push({ kind: "customer", id: c.id, errors: [reason] });
+        else {
+          server.customers.set(c.id, { customer: { ...c, shopId: SHOP_ID }, version: ++version });
+          accepted.customers.push(c.id);
+        }
+      }
+      for (const r of records) {
+        const stored = server.records.get(r.id);
+        if (reason) rejected.push({ kind: "record", id: r.id, errors: [reason] });
+        else if (server.refuse.has(r.id))
+          rejected.push({ kind: "record", id: r.id, errors: ["exceeds_balance"] });
+        else if (stored) {
+          if (r.voidedAt && !stored.record.voidedAt) {
+            if (server.role === "employee") {
+              rejected.push({ kind: "record", id: r.id, errors: ["role_not_allowed"] });
+              continue;
+            }
+            stored.record = {
+              ...stored.record,
+              voidedAt: r.voidedAt,
+              voidReason: r.voidReason ?? "",
+            };
+            stored.version = ++version;
+          }
+          accepted.records.push(r.id);
+        } else {
+          server.addRecord(r);
+          accepted.records.push(r.id);
+        }
+      }
+      const cursor = Number(body["cursor"] ?? 0);
+      const newer = [...server.records.values()]
+        .filter((x) => x.version > cursor)
+        .sort((a, b) => a.version - b.version);
+      const page = newer.slice(0, server.pullLimit);
+      const more = newer.length > page.length;
+      const next = more ? page[page.length - 1]!.version : version;
+      return json(200, {
+        role: server.role,
+        shop: { ...server.shop, role: server.role },
+        accepted,
+        rejected,
+        serverTime: NOW.toISOString(),
+        cursor: next,
+        more,
+        customers: [...server.customers.values()]
+          .filter((x) => x.version > cursor && x.version <= next)
+          .map((x) => x.customer),
+        records: page.map((x) => x.record),
+      });
+    }) as typeof fetch,
+  };
+  return server;
+}
+
+function memoryKeyValue(): KeyValue & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return {
+    data,
+    get: (k) => data.get(k) ?? null,
+    set: (k, v) => void data.set(k, v),
+    remove: (k) => void data.delete(k),
+  };
+}
+
+const sale = (description: string, total: number): Omit<Sale, "id" | "shopId" | "createdAt"> => ({
+  type: "sale",
+  businessDate: TODAY,
+  description,
+  total,
+  paidCash: total,
+  paidMobile: 0,
+});
+
+async function phone(server = fakeServer(), withShop = true) {
+  let tick = 0;
+  // Each record gets a later time, so "oldest first" is well defined.
+  const clock = () => new Date(NOW.getTime() + tick++ * 1000);
+  const ledger = createLedger(createMemoryStore(), clock);
+  if (withShop)
+    await ledger.createShop({ name: "Duka la Simu", location: "", openingCash: "5,000" });
+  const storage = memoryKeyValue();
+  const sync = createSync({ ledger, apiUrl: API, storage, fetch: server.fetch, clock });
+  const linkUp = async () => {
+    const session = await sync.signIn("mama@example.com", "siri12345");
+    if (!session.ok) throw new Error(session.error);
+    return sync.link(session.value, SHOP_ID);
+  };
+  return { server, ledger, sync, storage, linkUp };
+}
+
+const syncBodies = (server: ReturnType<typeof fakeServer>) =>
+  server.requests.filter((r) => r.path.endsWith("/sync")).map((r) => r.body);
+
+describe("sync engine", () => {
+  it("refuses a wrong password and stores nothing", async () => {
+    const { sync, storage } = await phone();
+    expect(await sync.signIn("mama@example.com", "wrong")).toEqual({
+      ok: false,
+      error: "invalid_credentials",
+    });
+    expect(storage.data.has(LINK_KEY)).toBe(false);
+  });
+
+  it("links a phone's own records to the server shop and sends them once", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await ledger.addRecord(sale("Mkate", 500));
+    await ledger.addRecord(sale("Sukari", 2500));
+    expect(await linkUp()).toEqual({ ok: true });
+
+    const data = ledger.getData();
+    expect(data.shop).toMatchObject({ id: SHOP_ID, name: "Duka la Server", location: "Mjini" });
+    expect(data.records.every((r) => r.shopId === SHOP_ID)).toBe(true);
+    expect(server.records.size).toBe(2);
+    expect(pendingCount(data, sync.getSnapshot().link)).toBe(0);
+
+    // The phone's opening count goes along with the first sync, for the owner.
+    expect(syncBodies(server)[0]!["opening"]).toEqual({
+      openingCash: 5000,
+      openingDate: TODAY,
+    });
+
+    await sync.syncNow();
+    expect(syncBodies(server)[1]).toMatchObject({ records: [], customers: [] });
+    expect(syncBodies(server)[1]!["shop"]).toBeUndefined();
+  });
+
+  it("only sends changes: a new sale, then a void of it", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await ledger.addRecord(sale("Mkate", 500));
+    await linkUp();
+    const added = await ledger.addRecord(sale("Maziwa", 1200));
+    if (!added.ok) throw new Error();
+    await sync.syncNow();
+    expect((syncBodies(server).at(-1)!["records"] as LedgerRecord[]).map((r) => r.id)).toEqual([
+      added.value.id,
+    ]);
+
+    await ledger.voidRecord(added.value.id, "Nimekosea");
+    await sync.syncNow();
+    const sent = syncBodies(server).at(-1)!["records"] as LedgerRecord[];
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.voidedAt).toBeDefined();
+    expect(server.records.get(added.value.id)!.record.voidedAt).toBeDefined();
+  });
+
+  it("saves records and voids made elsewhere", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    const id = crypto.randomUUID();
+    server.addRecord({ ...sale("Unga", 3000), id, shopId: SHOP_ID, createdAt: NOW.toISOString() });
+    await sync.syncNow();
+    expect(ledger.getData().records.find((r) => r.id === id)).toMatchObject({ total: 3000 });
+
+    const stored = server.records.get(id)!;
+    server.addRecord({ ...stored.record, voidedAt: NOW.toISOString(), voidReason: "Imerudishwa" });
+    await sync.syncNow();
+    expect(ledger.getData().records.find((r) => r.id === id)!.voidedAt).toBeDefined();
+    expect(ledger.getData().records).toHaveLength(1);
+  });
+
+  it("a new phone takes the server's shop, customers and records", async () => {
+    const server = fakeServer();
+    const first = await phone(server);
+    const c = await first.ledger.addCustomer({ name: "Juma", phone: "" });
+    if (!c.ok) throw new Error();
+    await first.ledger.addRecord({
+      ...sale("Mchele", 4000),
+      paidCash: 1000,
+      customerId: c.value.id,
+    });
+    await first.linkUp();
+
+    const second = await phone(server, false);
+    await second.linkUp();
+    const data = second.ledger.getData();
+    expect(data.shop?.id).toBe(SHOP_ID);
+    expect(data.customers.map((x) => x.name)).toEqual(["Juma"]);
+    expect(customerBalance(data.records, c.value.id)).toBe(3000);
+    expect(pendingCount(data, second.sync.getSnapshot().link)).toBe(0);
+  });
+
+  it("keeps a rejected record on the phone, lists it, and sends it again later", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    const added = await ledger.addRecord(sale("Soda", 800));
+    if (!added.ok) throw new Error();
+    server.refuse.add(added.value.id);
+    await sync.syncNow();
+    const link = sync.getSnapshot().link!;
+    expect(link.rejected).toEqual([
+      { kind: "record", id: added.value.id, errors: ["exceeds_balance"] },
+    ]);
+    expect(ledger.getData().records).toHaveLength(1);
+    expect(pendingCount(ledger.getData(), link)).toBe(1);
+
+    server.refuse.clear();
+    await sync.syncNow();
+    expect(sync.getSnapshot().link!.rejected).toEqual([]);
+    expect(server.records.has(added.value.id)).toBe(true);
+  });
+
+  it("an employee's void is rejected, but stays voided on the phone", async () => {
+    const { server, ledger, sync, linkUp } = await phone(fakeServer("employee"));
+    await linkUp();
+    const added = await ledger.addRecord(sale("Chai", 300));
+    if (!added.ok) throw new Error();
+    await sync.syncNow();
+    await ledger.voidRecord(added.value.id, "Kosa");
+    await sync.syncNow();
+    expect(sync.getSnapshot().link!.rejected[0]).toMatchObject({ errors: ["role_not_allowed"] });
+    expect(ledger.getData().records[0]!.voidedAt).toBeDefined();
+    // An employee does not send the phone's opening count.
+    expect(syncBodies(server)[0]!["opening"]).toBeUndefined();
+  });
+
+  it("a suspended shop still receives but its changes wait", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    server.shop.isActive = false;
+    await ledger.addRecord(sale("Sabuni", 1500));
+    await sync.syncNow();
+    const link = sync.getSnapshot().link!;
+    expect(link.shopActive).toBe(false);
+    expect(link.rejected[0]!.errors).toEqual(["shop_suspended"]);
+    expect(pendingCount(ledger.getData(), link)).toBe(1);
+  });
+
+  it("the owner's shop name goes to the server; the server's comes back", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    await ledger.updateShop({ name: "Duka Jipya", location: "Mjini" });
+    await sync.syncNow();
+    expect(server.shop.name).toBe("Duka Jipya");
+
+    server.shop.name = "Duka la Wavuti";
+    await sync.syncNow();
+    expect(ledger.getData().shop!.name).toBe("Duka la Wavuti");
+  });
+
+  it("remembers nothing new when offline and says so", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    server.online = false;
+    await ledger.addRecord(sale("Mkate", 500));
+    expect(await sync.syncNow()).toEqual({ ok: false, error: "offline" });
+    expect(sync.getSnapshot().link!.lastError).toBe("offline");
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(1);
+
+    server.online = true;
+    expect(await sync.syncNow()).toEqual({ ok: true });
+    expect(sync.getSnapshot().link!.lastError).toBeUndefined();
+    expect(server.records.size).toBe(1);
+  });
+
+  it("follows pages until the server has sent everything", async () => {
+    const server = fakeServer();
+    for (let i = 0; i < 7; i++) {
+      server.addRecord({
+        ...sale(`Kitu ${i}`, 100),
+        id: crypto.randomUUID(),
+        shopId: SHOP_ID,
+        createdAt: NOW.toISOString(),
+      });
+    }
+    server.pullLimit = 3;
+    const { ledger, linkUp } = await phone(server, false);
+    await linkUp();
+    expect(ledger.getData().records).toHaveLength(7);
+    expect(syncBodies(server).length).toBe(3);
+  });
+
+  it("will not link the sample shop", async () => {
+    const server = fakeServer();
+    const ledger = createLedger(createMemoryStore(), () => NOW);
+    await ledger.createShop({ name: "Mfano", location: "", openingCash: "0" }, true);
+    const sync = createSync({
+      ledger,
+      apiUrl: API,
+      storage: memoryKeyValue(),
+      fetch: server.fetch,
+    });
+    const session = await sync.signIn("mama@example.com", "siri12345");
+    if (!session.ok) throw new Error();
+    expect(await sync.link(session.value, SHOP_ID)).toEqual({ ok: false, error: "demo_shop" });
+    expect(sync.getSnapshot().link).toBeNull();
+  });
+
+  it("unlinking keeps every record and the link survives a reload until then", async () => {
+    const { server, ledger, sync, storage, linkUp } = await phone();
+    await ledger.addRecord(sale("Mkate", 500));
+    await linkUp();
+    const reloaded = createSync({ ledger, apiUrl: API, storage, fetch: server.fetch });
+    expect(reloaded.getSnapshot().link?.shopId).toBe(SHOP_ID);
+
+    await sync.unlink();
+    expect(sync.getSnapshot().link).toBeNull();
+    expect(storage.data.has(LINK_KEY)).toBe(false);
+    expect(ledger.getData().records).toHaveLength(1);
+    expect(server.requests.at(-1)!.path).toBe("auth/logout");
+  });
+});

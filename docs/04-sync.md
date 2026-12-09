@@ -33,11 +33,11 @@ Phones keep working offline exactly as before. A phone that is linked to a shop 
 
 ## Tasks
 
-- [ ] **1. Server: versions and devices.** Version numbers on records and customers, set on every write (including imports). `Device` with the last sync time. Customers remember who changed them last.
+- [x] **1. Server: versions and devices.** Version numbers on records and customers, set on every write (including imports). `Device` with the last sync time. Customers remember who changed them last.
       _Check:_ tests: every write raises the version; versions never repeat.
-- [ ] **2. Server: sync endpoint.** Push and pull in one request, with the rules above. Devices list for the web.
+- [x] **2. Server: sync endpoint.** Push and pull in one request, with the rules above. Devices list for the web.
       _Check:_ tests: sending twice stores once; a void travels both ways; an employee's void is rejected; repayments over the balance are accepted; a second day closing for a date is rejected; another shop's ids are rejected; a suspended shop pulls but cannot push; the cursor never skips a change.
-- [ ] **3. Phone: sync engine.** Working out what to send, sending it, saving what comes back, remembering the cursor. No screens yet.
+- [x] **3. Phone: sync engine.** Working out what to send, sending it, saving what comes back, remembering the cursor. No screens yet.
       _Check:_ unit tests with a fake server: only changes are sent; received records and voids are saved; a rejected record stays on the phone and is listed.
 - [ ] **4. Phone: linking and status.** Link in Settings and on the first screen of a new phone; status in Settings (last sync, waiting, rejected with reasons, sync now, unlink); automatic sync while the app is open; employee phones hide void and correct.
       _Check:_ in Chrome: a sale made on the phone appears on the web, and a sale made on the web appears on the phone.

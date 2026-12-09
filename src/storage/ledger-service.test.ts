@@ -244,4 +244,28 @@ describe("normalisePhone", () => {
   it.each(["123", "abc", "0777 12a 456", "+255 777 123 456 789 012"])("rejects %s", (input) =>
     expect(normalisePhone(input)).toBeNull(),
   );
+  it("saves server changes, but a record voided on the phone stays voided", async () => {
+    const { store, ledger } = await setup();
+    const added = await ledger.addRecord({
+      type: "sale",
+      businessDate: TODAY,
+      description: "Mkate",
+      total: 500,
+      paidCash: 500,
+      paidMobile: 0,
+    });
+    if (!added.ok) throw new Error();
+    await ledger.voidRecord(added.value.id, "Kosa");
+    const shopId = ledger.getData().shop!.id;
+    const other = { ...added.value, id: "b4c1e0de-0000-4000-8000-000000000001", total: 900 };
+    await ledger.applyServerChanges({
+      customers: [{ id: "c1", shopId, name: "Asha", createdAt: NOW.toISOString() }],
+      records: [added.value, other],
+    });
+    const saved = await store.load();
+    expect(saved.records.find((r) => r.id === added.value.id)!.voidedAt).toBeDefined();
+    expect(saved.records).toHaveLength(2);
+    expect(saved.customers.map((c) => c.name)).toEqual(["Asha"]);
+    expect(ledger.getData().records).toHaveLength(2);
+  });
 });

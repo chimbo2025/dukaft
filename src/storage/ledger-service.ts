@@ -202,6 +202,44 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       await store.replaceAll(next);
       set(structuredClone(next));
     },
+
+    /**
+     * Saves what the server sent, without checking it again: the server
+     * already did. A record voided on this phone stays voided even if the
+     * server's copy is not (yet): a void on any device wins.
+     */
+    async applyServerChanges(changes: {
+      shop?: Shop;
+      customers: Customer[];
+      records: LedgerRecord[];
+    }) {
+      const local = new Map(data.records.map((r) => [r.id, r]));
+      const records = changes.records.filter((r) => {
+        const mine = local.get(r.id);
+        return !(mine && !isActive(mine) && isActive(r));
+      });
+      if (changes.shop) await store.saveShop(changes.shop);
+      for (const c of changes.customers) await store.saveCustomer(c);
+      if (records.length) await store.saveRecords(records);
+      const customers = new Map(data.customers.map((c) => [c.id, c]));
+      for (const c of changes.customers) customers.set(c.id, c);
+      set({
+        shop: changes.shop ?? data.shop,
+        customers: [...customers.values()],
+        records: replaceRecords(records),
+      });
+    },
+
+    /** Puts the shop and everything in it under another shop id (linking to the server). */
+    async moveToShop(shop: Shop) {
+      const next: LedgerData = {
+        shop,
+        customers: data.customers.map((c) => ({ ...c, shopId: shop.id })),
+        records: data.records.map((r) => ({ ...r, shopId: shop.id })),
+      };
+      await store.replaceAll(next);
+      set(next);
+    },
   };
 }
 
