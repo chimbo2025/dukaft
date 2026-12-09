@@ -17,8 +17,9 @@ Of 10 pilot shops, **5 record on most days in week four** and **3 pay**.
 
 ## Tasks
 
-- [ ] **1. Pilot shops and progress.** Platform staff mark a shop as a pilot shop with its start date and a note. A "Pilot progress" page in the admin panel lists each pilot shop with the days recorded in each of its first four weeks, whether week four reached 4 of 7, and whether it paid; at the top, how many shops pass each part against the pass mark and whether the pilot passes.
+- [x] **1. Pilot shops and progress.** Platform staff mark a shop as a pilot shop with its start date and a note. A "Pilot progress" page in the admin panel lists each pilot shop with the days recorded in each of its first four weeks, whether week four reached 4 of 7, and whether it paid; at the top, how many shops pass each part against the pass mark and whether the pilot passes.
       _Check:_ tests for the week counting (voided records, several records on one day, records after week four, a shop with no records), for payments (cancelled ones do not count) and for the overall result; the admin page opens for staff only.
+      _Done:_ the `pilot` app in the backend (`pilot/progress.py`, admin page Pilot → Pilot shops), tested in `tests/test_pilot.py`. The result says "not decided yet" while week four or shops still to join could change it; a pass is final.
 
 ## Later
 
