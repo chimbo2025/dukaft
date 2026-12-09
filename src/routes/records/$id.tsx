@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { DetailHeader, DetailSheet, EmptyState, Page, PageHeader } from "@/components/layout";
 import { describeRecord } from "@/features/records/describe";
 import { RecordActions } from "@/features/records/RecordActions";
@@ -13,8 +14,9 @@ export const Route = createFileRoute("/records/$id")({
 
 function RecordScreen() {
   const { id } = Route.useParams();
-  const { records } = useLedger();
+  const { records, products } = useLedger();
   const customers = useCustomerMap();
+  const productNames = useMemo(() => new Map(products.map((p) => [p.id, p.name])), [products]);
   const record = records.find((r) => r.id === id);
 
   if (!record) {
@@ -32,7 +34,7 @@ function RecordScreen() {
     <div className="pb-2">
       <DetailHeader title={sw.records.detail} />
       <DetailSheet badge={<RecordBadge record={record} tone={tone} />}>
-        <RecordDetails record={record} customers={customers} />
+        <RecordDetails record={record} customers={customers} products={productNames} />
         <RecordActions record={record} />
       </DetailSheet>
     </div>

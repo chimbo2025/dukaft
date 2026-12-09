@@ -55,3 +55,9 @@ export function checkProduct(
     },
   };
 }
+
+/** The quantity typed in a form: a whole number of 1 or more, or null. */
+export function readQuantity(text: string): number | null {
+  const n = Number(text);
+  return /^\d+$/.test(text) && n >= 1 ? n : null;
+}

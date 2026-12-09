@@ -9,7 +9,8 @@ import { toast } from "sonner";
 import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/components/form";
 import { businessDate } from "@/domain/dates";
 import { parseAmount } from "@/domain/money";
-import type { ExpenseCategory, LedgerRecord, Method } from "@/domain/records";
+import { readQuantity } from "@/domain/products";
+import type { ExpenseCategory, LedgerRecord, Method, Product } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import {
   messagesOf,
@@ -19,7 +20,7 @@ import {
   type WebShop,
   type WordsDraft,
 } from "./api";
-import { ErrorBox, WebButton, recordKeys, selectClass, useCustomers } from "./ui";
+import { ErrorBox, WebButton, recordKeys, selectClass, useCustomers, useProducts } from "./ui";
 
 export const FORM_TYPES = [
   "sale",
@@ -59,6 +60,8 @@ function initialValues(r: LedgerRecord | undefined) {
     paidCash: r?.type === "sale" ? digits(r.paidCash) : "",
     paidMobile: r?.type === "sale" ? digits(r.paidMobile) : "",
     customerId: r && "customerId" in r ? (r.customerId ?? "") : "",
+    productId: r && "productId" in r ? (r.productId ?? "") : "",
+    quantity: r && "quantity" in r && r.quantity ? String(r.quantity) : "",
     method: (r && "method" in r && r.method ? r.method : "cash") as Method,
     category: (r?.type === "expense" ? r.category : "running") as ExpenseCategory,
     form: (r?.type === "withdrawal" ? r.form : "money") as "money" | "goods",
@@ -84,6 +87,9 @@ export function RecordForm({
 }) {
   const queryClient = useQueryClient();
   const customers = useCustomers(shop);
+  const products = useProducts(shop);
+  /** True while the amount is the product's price (or cost) × quantity. */
+  const [follows, setFollows] = useState(false);
   const [type, setType] = useState<FormType>(
     (correcting?.type as FormType | undefined) ??
       (draft?.answer.entry.type as FormType | undefined) ??
@@ -145,6 +151,12 @@ export function RecordForm({
     };
     const base = { type, businessDate: v.businessDate };
     let record: Record<string, unknown>;
+    const addProduct = (target: Record<string, unknown>) => {
+      if (!v.productId) return;
+      const howMany = readQuantity(v.quantity);
+      if (howMany === null) problems.push(recordErrorText.quantity_invalid);
+      else Object.assign(target, { productId: v.productId, quantity: howMany });
+    };
     switch (type) {
       case "sale": {
         const total = amount(v.total);
@@ -152,6 +164,7 @@ export function RecordForm({
         const paidMobile =
           v.pay === "mobile" ? total : v.pay === "part" ? amount(v.paidMobile, true) : 0;
         record = { ...base, description: v.description, total, paidCash, paidMobile };
+        addProduct(record);
         if (v.customerId) record["customerId"] = v.customerId;
         else if (v.pay === "credit" || v.pay === "part") {
           problems.push(recordErrorText.credit_needs_customer);
@@ -174,6 +187,7 @@ export function RecordForm({
           method: v.method,
           category: v.category,
         };
+        if (v.category === "stock") addProduct(record);
         break;
       case "withdrawal":
         record = { ...base, description: v.description, amount: amount(v.amount), form: v.form };
@@ -235,6 +249,45 @@ export function RecordForm({
         </p>
       )}
 
+      {(type === "sale" || (type === "expense" && v.category === "stock")) && (
+        <ProductSelect
+          products={(products.data?.products ?? []).filter(
+            (p) => !p.archivedAt || p.id === v.productId,
+          )}
+          value={v.productId}
+          quantity={v.quantity}
+          onPick={(p) => {
+            const price = type === "sale" ? p?.price : p?.cost;
+            setV((old) => ({
+              ...old,
+              productId: p?.id ?? "",
+              quantity: p ? "1" : "",
+              description: p ? p.name : old.description,
+              ...(p && price !== undefined
+                ? type === "sale"
+                  ? { total: String(price) }
+                  : { amount: String(price) }
+                : {}),
+            }));
+            setFollows(p !== null && price !== undefined);
+          }}
+          onQuantity={(q) => {
+            const p = products.data?.products.find((x) => x.id === v.productId);
+            const price = type === "sale" ? p?.price : p?.cost;
+            const n = readQuantity(q);
+            setV((old) => ({
+              ...old,
+              quantity: q,
+              ...(follows && price !== undefined && n !== null
+                ? type === "sale"
+                  ? { total: String(price * n) }
+                  : { amount: String(price * n) }
+                : {}),
+            }));
+          }}
+        />
+      )}
+
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label={sw.common.date}>
           {(id) => (
@@ -269,11 +322,29 @@ export function RecordForm({
 
         {type === "sale" ? (
           <Field label={sw.sale.total}>
-            {(id) => <MoneyInput id={id} value={v.total} onChange={set("total")} />}
+            {(id) => (
+              <MoneyInput
+                id={id}
+                value={v.total}
+                onChange={(x) => {
+                  set("total")(x);
+                  setFollows(false);
+                }}
+              />
+            )}
           </Field>
         ) : (
           <Field label={sw.common.amount}>
-            {(id) => <MoneyInput id={id} value={v.amount} onChange={set("amount")} />}
+            {(id) => (
+              <MoneyInput
+                id={id}
+                value={v.amount}
+                onChange={(x) => {
+                  set("amount")(x);
+                  setFollows(false);
+                }}
+              />
+            )}
           </Field>
         )}
       </div>
@@ -487,5 +558,56 @@ function CustomerSelect({
         </div>
       )}
     </Field>
+  );
+}
+
+/** Optional product for a sale or stock purchase, and how many. */
+function ProductSelect({
+  products,
+  value,
+  quantity,
+  onPick,
+  onQuantity,
+}: {
+  products: Product[];
+  value: string;
+  quantity: string;
+  onPick: (product: Product | null) => void;
+  onQuantity: (quantity: string) => void;
+}) {
+  if (products.length === 0) return null;
+  const sorted = [...products].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <div className="grid gap-x-4 sm:grid-cols-2">
+      <Field label={sw.products.pick}>
+        {(id) => (
+          <select
+            id={id}
+            className={`${selectClass} w-full`}
+            value={value}
+            onChange={(e) => onPick(products.find((p) => p.id === e.target.value) ?? null)}
+          >
+            <option value="">—</option>
+            {sorted.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      {value && (
+        <Field label={sw.products.quantity}>
+          {(id) => (
+            <TextInput
+              id={id}
+              inputMode="numeric"
+              value={quantity}
+              onChange={(e) => onQuantity(e.target.value.replace(/\D/g, "").slice(0, 7))}
+            />
+          )}
+        </Field>
+      )}
+    </div>
   );
 }

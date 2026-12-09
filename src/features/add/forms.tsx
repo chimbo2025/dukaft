@@ -8,6 +8,7 @@ import {
   TextInput,
 } from "@/components/form";
 import { customerBalance } from "@/domain/ledger";
+import { readQuantity } from "@/domain/products";
 import { formatTsh, parseAmount } from "@/domain/money";
 import type {
   NewRecord,
@@ -16,14 +17,15 @@ import type {
   LedgerRecord,
   Method,
   OpeningDebt,
+  Product,
   Repayment,
   Sale,
   Transfer,
   Withdrawal,
 } from "@/domain/records";
-import { amountErrorText, sw } from "@/i18n/sw";
+import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import { useLedger, useToday } from "@/store/ledger";
-import { CustomerPicker, DateField, FormIntro, useSaveRecord } from "./shared";
+import { CustomerPicker, DateField, FormIntro, ProductPicker, useSaveRecord } from "./shared";
 
 export type FormProps<T extends LedgerRecord> = {
   /** The voided record this form corrects, if any. */
@@ -121,7 +123,7 @@ export function SaleForm({
   onDone,
   credit,
 }: FormProps<Sale> & { credit?: boolean }) {
-  const { records } = useLedger();
+  const { records, products } = useLedger();
   const { today } = useToday();
   const start = replaces ?? prefill;
   const [description, setDescription] = useState(start?.description ?? "");
@@ -130,6 +132,10 @@ export function SaleForm({
   const [paidCash, setPaidCash] = useState(digits(start?.paidCash));
   const [paidMobile, setPaidMobile] = useState(digits(start?.paidMobile));
   const [customer, setCustomer] = useState(start?.customerId ?? customerId ?? "");
+  const [productId, setProductId] = useState(start?.productId ?? "");
+  const [quantity, setQuantity] = useState(start?.quantity ? String(start.quantity) : "");
+  /** True while the total is the product's price × quantity, so a new quantity updates it. */
+  const [totalFollows, setTotalFollows] = useState(false);
   const [date, setDate] = useState(start?.businessDate ?? today);
   const { errors, busy, run } = useSubmit(replaces, onSaved);
   const descriptionRef = useRef<HTMLInputElement>(null);
@@ -163,11 +169,28 @@ export function SaleForm({
         ? totalValue.value - partPaid
         : 0;
 
+  const pickProduct = (product: Product | null) => {
+    setProductId(product?.id ?? "");
+    setQuantity(product ? "1" : "");
+    if (!product) return setTotalFollows(false);
+    setDescription(product.name);
+    if (product.price !== undefined) setTotal(String(product.price));
+    setTotalFollows(product.price !== undefined);
+  };
+  const changeQuantity = (next: string) => {
+    setQuantity(next);
+    const price = products.find((p) => p.id === productId)?.price;
+    const n = readQuantity(next);
+    if (totalFollows && price !== undefined && n !== null) setTotal(String(price * n));
+  };
+
   const submit = () =>
     run(
       () => {
         const errs: string[] = [];
         if (!description.trim()) errs.push(sw.sale.itemRequired);
+        const howMany = productId ? readQuantity(quantity) : null;
+        if (productId && howMany === null) errs.push(recordErrorText.quantity_invalid);
         const amount = amountOrError(total, errs);
         const optional = (v: string) => (v ? amountOrError(v, errs) : 0);
         const paid =
@@ -188,10 +211,14 @@ export function SaleForm({
           total: amount,
           ...paid,
           ...(needsCustomer && customer ? { customerId: customer } : {}),
+          ...(productId && howMany !== null ? { productId, quantity: howMany } : {}),
         };
       },
       () => {
         if (customerId) return onDone();
+        setProductId("");
+        setQuantity("");
+        setTotalFollows(false);
         setDescription("");
         setTotal("");
         setPaidCash("");
@@ -228,6 +255,12 @@ export function SaleForm({
           </div>
         </div>
       )}
+      <ProductPicker
+        value={productId}
+        quantity={quantity}
+        onPick={pickProduct}
+        onQuantity={changeQuantity}
+      />
       <Field label={sw.sale.item}>
         {(id) => (
           <TextInput
@@ -242,7 +275,17 @@ export function SaleForm({
         )}
       </Field>
       <Field label={sw.sale.total}>
-        {(id) => <MoneyInput id={id} value={total} onChange={setTotal} placeholder="6,400" />}
+        {(id) => (
+          <MoneyInput
+            id={id}
+            value={total}
+            onChange={(v) => {
+              setTotal(v);
+              setTotalFollows(false);
+            }}
+            placeholder="6,400"
+          />
+        )}
       </Field>
 
       <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.sale.payment}</p>
@@ -406,14 +449,36 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
   const [description, setDescription] = useState(start?.description ?? "");
   const [amount, setAmount] = useState(digits(start?.amount));
   const [method, setMethod] = useState<Method>(start?.method ?? "cash");
+  const [productId, setProductId] = useState(start?.productId ?? "");
+  const [quantity, setQuantity] = useState(start?.quantity ? String(start.quantity) : "");
+  const [amountFollows, setAmountFollows] = useState(false);
   const [date, setDate] = useState(start?.businessDate ?? today);
   const { errors, busy, run } = useSubmit(replaces, onSaved);
+  const { products } = useLedger();
+
+  const pickProduct = (product: Product | null) => {
+    setProductId(product?.id ?? "");
+    setQuantity(product ? "1" : "");
+    if (!product) return setAmountFollows(false);
+    setDescription(product.name);
+    if (product.cost !== undefined) setAmount(String(product.cost));
+    setAmountFollows(product.cost !== undefined);
+  };
+  const changeQuantity = (next: string) => {
+    setQuantity(next);
+    const cost = products.find((p) => p.id === productId)?.cost;
+    const n = readQuantity(next);
+    if (amountFollows && cost !== undefined && n !== null) setAmount(String(cost * n));
+  };
 
   const submit = () =>
     run(() => {
       const errs: string[] = [];
       if (!description.trim()) errs.push(sw.common.descriptionRequired);
       const value = amountOrError(amount, errs);
+      const named = category === "stock" && productId !== "";
+      const howMany = named ? readQuantity(quantity) : null;
+      if (named && howMany === null) errs.push(recordErrorText.quantity_invalid);
       if (errs.length) return errs;
       return {
         type: "expense",
@@ -422,6 +487,7 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
         amount: value,
         method,
         category,
+        ...(named && howMany !== null ? { productId, quantity: howMany } : {}),
       };
     }, onDone);
 
@@ -440,6 +506,14 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
           ]}
         />
       </div>
+      {category === "stock" && (
+        <ProductPicker
+          value={productId}
+          quantity={quantity}
+          onPick={pickProduct}
+          onQuantity={changeQuantity}
+        />
+      )}
       <Field label={sw.common.description}>
         {(id) => (
           <TextInput
@@ -453,7 +527,17 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
         )}
       </Field>
       <Field label={sw.common.amount}>
-        {(id) => <MoneyInput id={id} value={amount} onChange={setAmount} placeholder="10,000" />}
+        {(id) => (
+          <MoneyInput
+            id={id}
+            value={amount}
+            onChange={(v) => {
+              setAmount(v);
+              setAmountFollows(false);
+            }}
+            placeholder="10,000"
+          />
+        )}
       </Field>
       <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.expense.paidWith}</p>
       <div className="mt-1">

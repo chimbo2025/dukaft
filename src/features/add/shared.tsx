@@ -5,7 +5,7 @@ import { Chips, Field, TextInput } from "@/components/form";
 import { Initials } from "@/components/layout";
 import { customerBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
-import type { LedgerRecord, NewRecord } from "@/domain/records";
+import type { LedgerRecord, NewRecord, Product } from "@/domain/records";
 import type { RecordError } from "@/domain/validation";
 import { recordErrorText, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
@@ -237,5 +237,76 @@ export function FormIntro({ title, correcting }: { title: string; correcting: bo
     </p>
   ) : (
     <span className="sr-only">{title}</span>
+  );
+}
+
+/**
+ * Optional product choice for a sale or a stock purchase: tap a product to
+ * pick it (tap again to drop it), then say how many. The form decides what
+ * picking fills in (docs/10-products.md).
+ */
+export function ProductPicker({
+  value,
+  quantity,
+  onPick,
+  onQuantity,
+}: {
+  value: string;
+  quantity: string;
+  onPick: (product: Product | null) => void;
+  onQuantity: (quantity: string) => void;
+}) {
+  const { products } = useLedger();
+  // A product hidden since the record was made stays pickable on that record.
+  const choices = products
+    .filter((p) => !p.archivedAt || p.id === value)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (choices.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-bold text-muted-foreground">{sw.products.pick}</p>
+      <div
+        role="radiogroup"
+        aria-label={sw.products.pick}
+        className="no-scrollbar -mx-[18px] mt-1 flex gap-2 overflow-x-auto px-[18px] pb-1"
+      >
+        {choices.map((p) => {
+          const on = p.id === value;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => onPick(on ? null : p)}
+              className={cn(
+                "min-h-14 shrink-0 rounded-2xl border px-4 py-2 text-left",
+                on ? "border-primary bg-primary/10" : "float border-border",
+              )}
+            >
+              <span className="block text-sm font-extrabold text-foreground">{p.name}</span>
+              {p.price !== undefined && (
+                <span className="block text-xs font-bold text-muted-foreground">
+                  {formatTsh(p.price)}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {value && (
+        <Field label={sw.products.quantity}>
+          {(id) => (
+            <TextInput
+              id={id}
+              inputMode="numeric"
+              autoComplete="off"
+              value={quantity}
+              onChange={(e) => onQuantity(e.target.value.replace(/\D/g, "").slice(0, 7))}
+            />
+          )}
+        </Field>
+      )}
+    </div>
   );
 }

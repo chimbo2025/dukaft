@@ -32,8 +32,9 @@ Do them in order. Each leaves the app working and tested.
       _Check:_ in Chrome at phone size: add a product, change it, archive it; it stays after a reload.
 - [x] **5. Web: products.** A products page for owners and managers; employees see the list.
       _Check:_ in Chrome: add and change a product on the web and it shows on a linked phone.
-- [ ] **6. Selling and buying a product.** `productId` and `quantity` on sales and stock purchases: the server, the phone's forms (pick a product, quantity, price filled in) and the web's forms.
+- [x] **6. Selling and buying a product.** `productId` and `quantity` on sales and stock purchases: the server, the phone's forms (pick a product, quantity, price filled in) and the web's forms.
       _Check:_ tests for the checks (unknown product, quantity below 1); in Chrome: pick a product, the price fills, and the record keeps the product.
+      _Done:_ `productId` and `quantity` on sales and stock-purchase expenses, both or neither (`quantity_required`, `quantity_invalid`, `unknown_product`, `product_needs_stock_purchase`), checked the same on the server (`ledger/rules.py`, also in sync and backup import, which now brings a backup's products) and the phone (`src/domain/validation.ts`). Phone forms have a product picker that fills the item and the price (cost for a purchase) × quantity until the amount is typed by hand; the web forms have a product list that does the same. Record details name the product. Browser check: `npm run check:products-sell`.
 - [ ] **7. Stock on hand.** Worked out from records, shown on the product list and in pickers, on the phone and the web.
       _Check:_ unit tests for the figure (bought, sold, voided, below zero); the server and the phone give the same figure.
 

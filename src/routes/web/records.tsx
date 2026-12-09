@@ -26,6 +26,7 @@ import {
   tableClass,
   tdClass,
   thClass,
+  useProducts,
 } from "@/web/ui";
 
 type Search = { add?: FormType };
@@ -408,6 +409,11 @@ function RecordDialog({
     queryKey: ["web", shop.id, "records", "one", id],
     queryFn: () => request<ApiRecord>(`shops/${shop.id}/records/${id}`),
   });
+  const products = useProducts(shop);
+  const productNames = useMemo(
+    () => new Map((products.data?.products ?? []).map((p) => [p.id, p.name])),
+    [products.data],
+  );
   const names = useMemo(() => {
     const map = new Map(customers);
     const r = record.data;
@@ -457,7 +463,7 @@ function RecordDialog({
       {r && mode === "correct" && <RecordForm shop={shop} correcting={r} onDone={onClose} />}
       {r && mode !== "correct" && (
         <>
-          <RecordDetails record={r} customers={names} />
+          <RecordDetails record={r} customers={names} products={productNames} />
           <dl className="mt-4 grid gap-2 rounded-[18px] bg-muted p-4 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">{sw.web.recordedBy}</dt>

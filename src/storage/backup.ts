@@ -39,6 +39,8 @@ const recordSchema = z.union([
     paidCash: amount,
     paidMobile: amount,
     customerId: id.optional(),
+    productId: id.optional(),
+    quantity: z.number().int().optional(),
   }),
   z.object({ ...base, type: z.literal("openingDebt"), customerId: id, amount }),
   z.object({ ...base, type: z.literal("repayment"), customerId: id, amount, method }),
@@ -49,6 +51,8 @@ const recordSchema = z.union([
     amount,
     method,
     category: z.enum(["running", "stock"]),
+    productId: id.optional(),
+    quantity: z.number().int().optional(),
   }),
   z.object({
     ...base,
@@ -155,6 +159,7 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
   const shopId = b.shop.id;
   const customerIds = new Set(b.customers.map((c) => c.id));
   const recordIds = new Set(b.records.map((r) => r.id));
+  const productIds = new Set(b.products.map((p) => p.id));
   const consistent =
     customerIds.size === b.customers.length &&
     new Set(b.products.map((p) => p.id)).size === b.products.length &&
@@ -165,7 +170,8 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
       (r) =>
         r.shopId === shopId &&
         (r.replacesId === undefined || recordIds.has(r.replacesId)) &&
-        (!("customerId" in r) || r.customerId === undefined || customerIds.has(r.customerId)),
+        (!("customerId" in r) || r.customerId === undefined || customerIds.has(r.customerId)) &&
+        (!("productId" in r) || r.productId === undefined || productIds.has(r.productId)),
     );
   if (!consistent) return { ok: false, error: "invalid" };
 

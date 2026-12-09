@@ -70,6 +70,32 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify(twice)).ok).toBe(false);
   });
 
+  it("keeps the product on a sale, and refuses one that names a missing product", () => {
+    const original = demoData(TODAY, NOW);
+    const productId = "11111111-1111-4111-8111-111111111111";
+    original.products = [
+      {
+        id: productId,
+        shopId: original.shop!.id,
+        name: "Unga",
+        trackStock: true,
+        openingStock: 10,
+        createdAt: NOW.toISOString(),
+      },
+    ];
+    const sale = original.records.find((r) => r.type === "sale")!;
+    original.records = original.records.map((r) =>
+      r === sale ? ({ ...sale, productId, quantity: 2 } as typeof sale) : r,
+    );
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.records.find((r) => r.id === sale.id)).toMatchObject({
+      productId,
+      quantity: 2,
+    });
+    original.products = [];
+    expect(parseBackup(JSON.stringify(createBackup(original, NOW))).ok).toBe(false);
+  });
+
   it("keeps voided records and corrections", async () => {
     const ledger = createLedger(createMemoryStore(), () => NOW);
     await ledger.createShop({ name: "Duka", location: "", openingCash: "0" });

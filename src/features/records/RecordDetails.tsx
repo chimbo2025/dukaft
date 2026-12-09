@@ -10,7 +10,16 @@ import { recordIcon, toneLook } from "./look";
 type Row = [label: string, value: string];
 
 /** Every field of a record, as label/value rows. */
-export function recordRows(r: LedgerRecord, customers: Map<string, Customer>): Row[] {
+export function recordRows(
+  r: LedgerRecord,
+  customers: Map<string, Customer>,
+  products?: Map<string, string>,
+): Row[] {
+  const product = (r: { productId?: string; quantity?: number }): Row | false =>
+    r.productId !== undefined && [
+      sw.products.title,
+      `${products?.get(r.productId) ?? "?"} × ${r.quantity ?? ""}`,
+    ];
   const name = (id: string | undefined) => (id ? (customers.get(id)?.name ?? "?") : undefined);
   const rows: (Row | false)[] = [[sw.common.date, formatDate(r.businessDate)]];
 
@@ -24,6 +33,7 @@ export function recordRows(r: LedgerRecord, customers: Map<string, Customer>): R
         r.paidMobile > 0 && [sw.sale.paidMobile, formatTsh(r.paidMobile)],
         unpaid > 0 && [sw.records.unpaid, formatTsh(unpaid)],
         r.customerId !== undefined && [sw.customers.name, name(r.customerId) ?? ""],
+        product(r),
       );
       break;
     }
@@ -46,6 +56,7 @@ export function recordRows(r: LedgerRecord, customers: Map<string, Customer>): R
         [sw.expense.category, sw.expenseCategories[r.category]],
         [sw.common.amount, formatTsh(r.amount)],
         [sw.expense.paidWith, sw.methods[r.method]],
+        product(r),
       );
       break;
     case "withdrawal":
@@ -107,9 +118,12 @@ export function RecordBadge({ record, tone }: { record: LedgerRecord; tone: Tone
 export function RecordDetails({
   record,
   customers,
+  products,
 }: {
   record: LedgerRecord;
   customers: Map<string, Customer>;
+  /** Product names by id, to name the product a record mentions. */
+  products?: Map<string, string>;
 }) {
   const v = describeRecord(record, customers);
   const look = toneLook[v.tone];
@@ -139,7 +153,7 @@ export function RecordDetails({
 
       <SectionTitle>{sw.records.details}</SectionTitle>
       <Sheet>
-        {recordRows(record, customers).map(([label, value]) => (
+        {recordRows(record, customers, products).map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
             <span className="text-[13px] text-muted-foreground">{label}</span>
             <span className="text-right text-[14.5px] font-bold text-foreground">{value}</span>

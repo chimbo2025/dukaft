@@ -29,6 +29,9 @@ export type Sale = RecordBase & {
   paidMobile: number;
   /** Required when part of the total is unpaid (credit). */
   customerId?: string;
+  /** A product of the shop and how many were sold; both or neither (docs/10-products.md). */
+  productId?: string;
+  quantity?: number;
 };
 
 /** Debt copied from the paper notebook when the shop starts. Not a sale. */
@@ -54,6 +57,9 @@ export type Expense = RecordBase & {
   method: Method;
   /** `stock` is buying goods to sell; `running` is everything else (rent, power, transport). */
   category: ExpenseCategory;
+  /** A stock purchase may name the product bought and how many; both or neither. */
+  productId?: string;
+  quantity?: number;
 };
 
 /** Household use of shop money or goods. */

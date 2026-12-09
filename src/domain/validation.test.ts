@@ -15,6 +15,7 @@ const TODAY = "2026-12-07";
 const ctx = (records: LedgerRecord[] = []): ValidationContext => ({
   records,
   customerIds: new Set(["zainab", "juma"]),
+  productIds: new Set(["sukari", "mchele"]),
   today: TODAY,
 });
 
@@ -121,5 +122,38 @@ describe("validateRecord", () => {
     expect(errors).toEqual(
       expect.arrayContaining(["date_future", "description_required", "amount_invalid"]),
     );
+  });
+
+  describe("products on sales and stock purchases", () => {
+    const stock = (o = {}) => expense(TODAY, { category: "stock", ...o });
+
+    it("accepts a sale or a stock purchase that names a product and a quantity", () => {
+      expect(validateRecord(sale(TODAY, { productId: "sukari", quantity: 3 }), ctx())).toEqual([]);
+      expect(validateRecord(stock({ productId: "sukari", quantity: 20 }), ctx())).toEqual([]);
+    });
+
+    it("refuses a product that is not the shop's", () => {
+      expect(validateRecord(sale(TODAY, { productId: "nope", quantity: 1 }), ctx())).toEqual([
+        "unknown_product",
+      ]);
+    });
+
+    it("needs a whole quantity of 1 or more, with the product", () => {
+      for (const quantity of [0, -1, 1.5, 1_000_001]) {
+        expect(validateRecord(sale(TODAY, { productId: "sukari", quantity }), ctx())).toEqual([
+          "quantity_invalid",
+        ]);
+      }
+      expect(validateRecord(sale(TODAY, { productId: "sukari" }), ctx())).toEqual([
+        "quantity_required",
+      ]);
+      expect(validateRecord(sale(TODAY, { quantity: 2 }), ctx())).toEqual(["unknown_product"]);
+    });
+
+    it("lets only stock purchases name a product", () => {
+      expect(validateRecord(expense(TODAY, { productId: "sukari", quantity: 1 }), ctx())).toEqual([
+        "product_needs_stock_purchase",
+      ]);
+    });
   });
 });

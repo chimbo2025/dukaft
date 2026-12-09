@@ -17,6 +17,10 @@ export type RecordError =
   | "overpaid"
   | "credit_needs_customer"
   | "unknown_customer"
+  | "unknown_product"
+  | "quantity_invalid"
+  | "quantity_required"
+  | "product_needs_stock_purchase"
   | "exceeds_balance"
   | "same_account"
   | "already_closed"
@@ -27,6 +31,8 @@ export type ValidationContext = {
   records: readonly LedgerRecord[];
   /** Ids of the shop's customers. */
   customerIds: ReadonlySet<string>;
+  /** Ids of the shop's products, archived ones too. */
+  productIds: ReadonlySet<string>;
   /** Shop's today, `YYYY-MM-DD`. */
   today: string;
 };
@@ -35,6 +41,8 @@ export type ValidationContext = {
 const isAmount = (n: number) => Number.isInteger(n) && n > 0 && n <= MAX_AMOUNT;
 /** Like isAmount but zero is allowed (paid parts of a sale, counted cash). */
 const isAmountOrZero = (n: number) => n === 0 || isAmount(n);
+/** The most of one product a single record may name. */
+export const MAX_QUANTITY = 1_000_000;
 
 export function validateRecord(record: LedgerRecord, ctx: ValidationContext): RecordError[] {
   const errors = new Set<RecordError>();
@@ -55,6 +63,15 @@ export function validateRecord(record: LedgerRecord, ctx: ValidationContext): Re
     if (customerId === undefined) return;
     if (!ctx.customerIds.has(customerId)) errors.add("unknown_customer");
   };
+  /** A product and its quantity come together: both or neither. */
+  const checkProduct = (productId: string | undefined, quantity: number | undefined) => {
+    if (productId === undefined && quantity === undefined) return;
+    if (productId === undefined || !ctx.productIds.has(productId)) errors.add("unknown_product");
+    if (quantity === undefined) errors.add("quantity_required");
+    else if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      errors.add("quantity_invalid");
+    }
+  };
   const needsDescription = (text: string) => {
     if (!text.trim()) errors.add("description_required");
   };
@@ -70,6 +87,7 @@ export function validateRecord(record: LedgerRecord, ctx: ValidationContext): Re
       if (unpaid < 0) errors.add("overpaid");
       if (unpaid > 0 && record.customerId === undefined) errors.add("credit_needs_customer");
       needsCustomer(record.customerId);
+      checkProduct(record.productId, record.quantity);
       break;
     }
     case "openingDebt":
@@ -85,6 +103,13 @@ export function validateRecord(record: LedgerRecord, ctx: ValidationContext): Re
       }
       break;
     case "expense":
+      needsDescription(record.description);
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      if (record.category === "stock") checkProduct(record.productId, record.quantity);
+      else if (record.productId !== undefined || record.quantity !== undefined) {
+        errors.add("product_needs_stock_purchase");
+      }
+      break;
     case "withdrawal":
       needsDescription(record.description);
       if (!isAmount(record.amount)) errors.add("amount_invalid");

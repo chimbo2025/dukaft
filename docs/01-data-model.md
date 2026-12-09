@@ -28,15 +28,15 @@ The backend adds `receivedAt` and `recordedBy`.
 
 Every record has a `type` saying what it is. `method` is `cash` or `mobile`. Code: `src/domain/records.ts`.
 
-| `type`        | Own fields                                                      | Notes                                                      |
-| ------------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
-| `sale`        | `description`, `total`, `paidCash`, `paidMobile`, `customerId?` | Unpaid part is credit and then needs a customer            |
-| `openingDebt` | `customerId`, `amount`                                          | Debt copied from the notebook. Not a new sale              |
-| `repayment`   | `customerId`, `amount`, `method`                                | Cannot exceed the customer's balance in the pilot          |
-| `expense`     | `description`, `amount`, `method`, `category`                   | `category`: `running` or `stock`                           |
-| `withdrawal`  | `description`, `amount`, `form`, `method?`                      | Household use. `form`: `money` (needs `method`) or `goods` |
-| `transfer`    | `amount`, `from`, `to`                                          | Between cash and mobile money                              |
-| `dayClosing`  | `expectedCash`, `countedCash`, `note?`                          | One active closing per business date                       |
+| `type`        | Own fields                                                      | Notes                                                                                                                         |
+| ------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `sale`        | `description`, `total`, `paidCash`, `paidMobile`, `customerId?` | Unpaid part is credit and then needs a customer. May also carry `productId` and `quantity` ([10-products.md](10-products.md)) |
+| `openingDebt` | `customerId`, `amount`                                          | Debt copied from the notebook. Not a new sale                                                                                 |
+| `repayment`   | `customerId`, `amount`, `method`                                | Cannot exceed the customer's balance in the pilot                                                                             |
+| `expense`     | `description`, `amount`, `method`, `category`                   | `category`: `running` or `stock`. A `stock` purchase may carry `productId` and `quantity`                                     |
+| `withdrawal`  | `description`, `amount`, `form`, `method?`                      | Household use. `form`: `money` (needs `method`) or `goods`                                                                    |
+| `transfer`    | `amount`, `from`, `to`                                          | Between cash and mobile money                                                                                                 |
+| `dayClosing`  | `expectedCash`, `countedCash`, `note?`                          | One active closing per business date                                                                                          |
 
 `Shop` (name, location, opening cash and its date) and `Customer` (name, phone optional) are the only records that can be edited. A sample shop for trying the app (three weeks of sales, credit, repayments and day closings for nine customers) has `demo: true`; the app shows a banner and offers to clear it, and it is never mixed with a real shop.
 

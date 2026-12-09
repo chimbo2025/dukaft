@@ -80,6 +80,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     return {
       records: data.records,
       customerIds: new Set(data.customers.map((c) => c.id)),
+      productIds: new Set(data.products.map((p) => p.id)),
       today: today(),
     };
   }

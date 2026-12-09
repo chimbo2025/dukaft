@@ -24,7 +24,8 @@
     "check:profit": "node scripts/profit-check.mjs",
     "check:reset": "node scripts/reset-check.mjs",
     "check:products": "node scripts/products-check.mjs",
-    "check:products-web": "node scripts/products-web-check.mjs"
+    "check:products-web": "node scripts/products-web-check.mjs",
+    "check:products-sell": "node scripts/products-sell-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"
