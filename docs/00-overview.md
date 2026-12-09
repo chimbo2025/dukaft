@@ -4,19 +4,20 @@ The whole system, the order of work and where we are. The product, pilot plan an
 
 ## Parts
 
-| Part             | What it is                                          | Plan                                             |
-| ---------------- | --------------------------------------------------- | ------------------------------------------------ |
-| Data model       | Records and money rules shared by all parts         | [01-data-model.md](01-data-model.md)             |
-| Design standards | Interface and code rules for mobile and web         | [08-design-standards.md](08-design-standards.md) |
-| Mobile pilot     | Offline counter app (PWA)                           | [02-mobile-pilot.md](02-mobile-pilot.md)         |
-| Backend          | Django API and database                             | [03-backend.md](03-backend.md)                   |
-| Sync             | Two-way exchange between phones and backend         | [04-sync.md](04-sync.md)                         |
-| Web system       | Owner, manager and employee screens                 | [05-web-dashboard.md](05-web-dashboard.md)       |
-| Admin & packages | Platform staff manage shops, packages and features  | [06-admin-packages.md](06-admin-packages.md)     |
-| AI model         | Swahili entry assistant                             | [07-ai-model.md](07-ai-model.md)                 |
-| Pilot            | Pass mark and progress of the pilot shops           | [09-pilot.md](09-pilot.md)                       |
-| Products & stock | Product list, selling by product, stock on hand     | [10-products.md](10-products.md)                 |
-| Stock follow-ups | Low-stock warnings, counting the shelf, real profit | [11-stock-follow-ups.md](11-stock-follow-ups.md) |
+| Part              | What it is                                          | Plan                                                   |
+| ----------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| Data model        | Records and money rules shared by all parts         | [01-data-model.md](01-data-model.md)                   |
+| Design standards  | Interface and code rules for mobile and web         | [08-design-standards.md](08-design-standards.md)       |
+| Mobile pilot      | Offline counter app (PWA)                           | [02-mobile-pilot.md](02-mobile-pilot.md)               |
+| Backend           | Django API and database                             | [03-backend.md](03-backend.md)                         |
+| Sync              | Two-way exchange between phones and backend         | [04-sync.md](04-sync.md)                               |
+| Web system        | Owner, manager and employee screens                 | [05-web-dashboard.md](05-web-dashboard.md)             |
+| Admin & packages  | Platform staff manage shops, packages and features  | [06-admin-packages.md](06-admin-packages.md)           |
+| AI model          | Swahili entry assistant                             | [07-ai-model.md](07-ai-model.md)                       |
+| Pilot             | Pass mark and progress of the pilot shops           | [09-pilot.md](09-pilot.md)                             |
+| Products & stock  | Product list, selling by product, stock on hand     | [10-products.md](10-products.md)                       |
+| Stock follow-ups  | Low-stock warnings, counting the shelf, real profit | [11-stock-follow-ups.md](11-stock-follow-ups.md)       |
+| Units & suppliers | Product units, buying on credit, paying suppliers   | [12-units-and-suppliers.md](12-units-and-suppliers.md) |
 
 ## Order of work
 
@@ -31,6 +32,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) is last, after everything else          |
 | 8    | Products & stock                      | Ledger is in daily use          | Built: [10-products.md](10-products.md); all 7 tasks done, needs a real shop to try it              |
 | 9    | Stock follow-ups                      | Products & stock is built       | Built: [11-stock-follow-ups.md](11-stock-follow-ups.md); all 8 tasks done; AI model stays last      |
+| 10   | Units and suppliers                   | Stock follow-ups are built      | Planned: [12-units-and-suppliers.md](12-units-and-suppliers.md); AI model stays last                |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 
