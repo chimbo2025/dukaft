@@ -8,11 +8,12 @@ import { formatTsh } from "@/domain/money";
 import { describeRecord } from "@/features/records/describe";
 import { formatDate, formatTime, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, messagesOf, request, type ApiCustomer, type Statement } from "@/web/api";
+import { can, has, messagesOf, request, type ApiCustomer, type Statement } from "@/web/api";
 import { useShop } from "@/web/session";
 import {
   ErrorBox,
   Loading,
+  NotIncluded,
   WebButton,
   WebDialog,
   WebHeader,
@@ -33,7 +34,7 @@ function StatementPage() {
   const statement = useQuery({
     queryKey: ["web", shop.id, "statement", id],
     queryFn: () => request<Statement>(`shops/${shop.id}/customers/${id}/statement`),
-    enabled: can.readAll(shop.role),
+    enabled: can.readAll(shop.role) && has(shop, "statements"),
   });
   const customers = useMemo(
     () => new Map(statement.data ? [[statement.data.customer.id, statement.data.customer]] : []),
@@ -41,6 +42,7 @@ function StatementPage() {
   );
 
   if (!can.readAll(shop.role)) return <Navigate to="/web/customers" replace />;
+  if (!has(shop, "statements")) return <NotIncluded feature="statements" />;
   if (statement.isPending) return <Loading />;
   if (statement.isError) return <ErrorBox messages={messagesOf(statement.error)} />;
 
@@ -64,7 +66,7 @@ function StatementPage() {
         }
         actions={
           <div className="flex gap-2 print:hidden">
-            {can.correct(shop.role) && shop.isActive && (
+            {can.correct(shop.role) && shop.isActive && has(shop, "web_records") && (
               <WebButton onClick={() => setEditing(true)}>{sw.customers.edit}</WebButton>
             )}
             <WebButton variant="primary" onClick={() => window.print()}>

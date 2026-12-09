@@ -20,6 +20,33 @@ const SHOP_KEY = "dukaledger.web.shop";
 
 export type Role = "owner" | "manager" | "employee";
 
+export type Feature = "sync" | "web_records" | "staff" | "reports" | "statements";
+
+/** The shop's package (docs/06-admin-packages.md). `endsOn` is sent to owners only. */
+export type Package = {
+  code: string;
+  name: string;
+  features: Feature[];
+  limits: { staff: number | null; phones: number | null };
+  endsOn?: string | null;
+};
+
+export type Billing = {
+  package: Package;
+  subscriptions: { package: string; startsOn: string; endsOn: string }[];
+  payments: {
+    id: number;
+    paidOn: string;
+    amount: number;
+    method: string;
+    reference: string;
+    package: string;
+    months: number;
+    startsOn: string;
+    endsOn: string;
+  }[];
+};
+
 export type WebShop = {
   id: string;
   name: string;
@@ -29,6 +56,7 @@ export type WebShop = {
   createdAt: string;
   isActive: boolean;
   role: Role;
+  package: Package;
 };
 
 export type Me = {
@@ -228,6 +256,11 @@ export function query(params: Record<string, string | number | boolean | undefin
   }
   const text = search.toString();
   return text ? `?${text}` : "";
+}
+
+/** Whether the shop's package includes a feature. The server checks too. */
+export function has(shop: Pick<WebShop, "package">, feature: Feature): boolean {
+  return shop.package.features.includes(feature);
 }
 
 export const can = {

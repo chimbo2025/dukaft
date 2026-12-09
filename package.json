@@ -17,7 +17,8 @@
     "format": "prettier --write .",
     "check:app": "node scripts/app-check.mjs",
     "check:web": "node scripts/web-check.mjs",
-    "check:sync": "node scripts/sync-check.mjs"
+    "check:sync": "node scripts/sync-check.mjs",
+    "check:packages": "node scripts/packages-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

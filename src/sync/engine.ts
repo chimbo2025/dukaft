@@ -16,8 +16,22 @@ import type { LedgerData } from "@/storage/store";
 
 export type Role = "owner" | "manager" | "employee";
 
+/** The shop's package as the server sends it (docs/06-admin-packages.md). */
+export type ShopPackage = {
+  code: string;
+  name: string;
+  features: string[];
+  limits: { staff: number | null; phones: number | null };
+  /** Sent to owners only. */
+  endsOn?: string | null;
+};
+
 /** A shop as the server describes it. */
-export type ServerShop = Omit<Shop, "demo"> & { isActive: boolean; role?: Role };
+export type ServerShop = Omit<Shop, "demo"> & {
+  isActive: boolean;
+  role?: Role;
+  package?: ShopPackage;
+};
 
 export type Rejection = {
   kind: "record" | "customer" | "shop";
@@ -33,6 +47,8 @@ export type SyncLink = {
   shopId: string;
   role: Role;
   shopActive: boolean;
+  /** The last package received; kept while offline. */
+  package?: ShopPackage;
   cursor: number;
   sent: { records: Record<string, string>; customers: Record<string, string>; shop?: string };
   rejected: Rejection[];
@@ -211,8 +227,12 @@ export function createSync(options: {
       // Not JSON: a proxy page or a server crash.
     }
     if (!response.ok) {
-      const errors = (json as { errors?: unknown } | null)?.errors;
-      const first = Array.isArray(errors) && typeof errors[0] === "string" ? errors[0] : null;
+      // Our checks answer {errors: [...]}; permission checks answer {detail: "code"}.
+      const body = json as { errors?: unknown; detail?: unknown } | null;
+      const errors = body?.errors;
+      const detail =
+        typeof body?.detail === "string" && /^[a-z_]+$/.test(body.detail) ? body.detail : null;
+      const first = Array.isArray(errors) && typeof errors[0] === "string" ? errors[0] : detail;
       throw new SyncFailure(first ?? (response.status === 404 ? "shop_not_found" : "server_error"));
     }
     return json as T;
@@ -277,6 +297,7 @@ export function createSync(options: {
       ...link,
       role: answer.role,
       shopActive: answer.shop.isActive,
+      ...(answer.shop.package ? { package: answer.shop.package } : {}),
       cursor: answer.cursor,
       sent,
     });
@@ -359,11 +380,15 @@ export function createSync(options: {
         shopId: server.id,
         role: server.role,
         shopActive: server.isActive,
+        ...(server.package ? { package: server.package } : {}),
         cursor: 0,
         sent: { records: {}, customers: {}, shop: shopKey(shop) },
         rejected: [],
       });
-      return engine.syncNow();
+      const result = await engine.syncNow();
+      // The package's phone limit is full: this phone is not linked after all.
+      if (!result.ok && result.error === "limit_phones") save(null);
+      return result;
     },
 
     /** Stops syncing. Every record stays on the phone. */

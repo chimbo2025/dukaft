@@ -236,6 +236,17 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     return json;
   };
 
+  /** Runs Python in the throwaway backend, e.g. to set up packages and payments. */
+  const django = (code) => {
+    const result = spawnSync(python, ["manage.py", "shell", "-v", "0", "-c", code], {
+      cwd: backend,
+      env: backendEnv,
+      encoding: "utf8",
+    });
+    if (result.status !== 0) throw new Error(`django: ${result.stderr}`);
+    return result.stdout.trim();
+  };
+
   async function finish() {
     ws.close();
     chrome.kill();
@@ -267,6 +278,7 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     size,
     noSideScroll,
     apiCall,
+    django,
     pageErrors,
     finish,
   };

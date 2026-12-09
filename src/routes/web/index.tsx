@@ -5,9 +5,9 @@ import { addDays, businessDate } from "@/domain/dates";
 import { formatTsh } from "@/domain/money";
 import { formatDate, formatTime, sw, weekdayLabel } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, messagesOf, query, request, type Device, type Summary } from "@/web/api";
+import { can, has, messagesOf, query, request, type Device, type Summary } from "@/web/api";
 import { useShop } from "@/web/session";
-import { ErrorBox, Loading, Panel, StatCard, WebHeader, selectClass } from "@/web/ui";
+import { ErrorBox, Loading, NotIncluded, Panel, StatCard, WebHeader, selectClass } from "@/web/ui";
 
 export const Route = createFileRoute("/web/")({
   head: () => ({ meta: [{ title: `${sw.web.menu.overview} — ${sw.web.title}` }] }),
@@ -28,7 +28,7 @@ function Overview() {
   const summary = useQuery({
     queryKey: ["web", shop.id, "summary", range],
     queryFn: () => request<Summary>(`shops/${shop.id}/summary${query(range)}`),
-    enabled: can.readAll(shop.role),
+    enabled: can.readAll(shop.role) && has(shop, "reports"),
     placeholderData: (previous) => previous,
   });
 
@@ -81,7 +81,12 @@ function Overview() {
       />
 
       {summary.isError && <ErrorBox messages={messagesOf(summary.error)} />}
-      {!s ? (
+      {!has(shop, "reports") ? (
+        <div className="space-y-4">
+          <NotIncluded feature="reports" />
+          <PhonesPanel shopId={shop.id} />
+        </div>
+      ) : !s ? (
         summary.isPending && <Loading />
       ) : (
         <div className={cn("space-y-4", summary.isFetching && "opacity-70")}>

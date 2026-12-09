@@ -11,7 +11,7 @@ import { RecordDetails } from "@/features/records/RecordDetails";
 import { recordIcon, toneLook } from "@/features/records/look";
 import { formatDate, formatTime, relativeDate, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, messagesOf, query, request, type ApiRecord, type WebShop } from "@/web/api";
+import { can, has, messagesOf, query, request, type ApiRecord, type WebShop } from "@/web/api";
 import { FORM_TYPES, RecordForm, type FormType } from "@/web/RecordForm";
 import { useShop } from "@/web/session";
 import {
@@ -125,7 +125,7 @@ function RecordsPage() {
         actions={
           <>
             {list.length > 0 && <WebButton onClick={downloadCsv}>{sw.web.exportCsv}</WebButton>}
-            {shop.isActive && (
+            {shop.isActive && has(shop, "web_records") && (
               <WebButton
                 variant="primary"
                 onClick={() => void navigate({ search: { add: "sale" } })}
@@ -425,7 +425,12 @@ function RecordDialog({
 
   const r = record.data;
   const canChange =
-    can.correct(shop.role) && shop.isActive && r && !r.voidedAt && r.type !== "dayClosing";
+    can.correct(shop.role) &&
+    shop.isActive &&
+    has(shop, "web_records") &&
+    r &&
+    !r.voidedAt &&
+    r.type !== "dayClosing";
   const person = (p: ApiRecord["recordedBy"]) => (p ? p.name || p.email : "—");
 
   return (

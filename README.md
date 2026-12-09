@@ -33,6 +33,8 @@ Owners, managers and employees can also work from a computer at `/web`, logged i
 
 **Phones and the server sync** ([docs/04-sync.md](docs/04-sync.md)). In Settings (or on the first screen of a new phone), log in with the web system's email and password: the phone's records join the shop on the server, and records from other phones and the web come to the phone. It syncs while the app is open, and keeps working offline in between. Settings shows what is waiting and anything the server refused, with the reason. The web overview lists each linked phone and when it last synced.
 
+**Packages and payments** ([docs/06-admin-packages.md](docs/06-admin-packages.md)). Platform staff set up packages (which features each includes, how many staff and phones) and record payments by hand in the admin panel; a payment adds its months to the shop's subscription. The server refuses what a shop's package does not include, but never blocks reading, closing the day or exporting. Owners see their package, its end date and their payments in Settings on the web and the phone. Until prices are decided every shop is on a default package that includes everything.
+
 | Role           | Can                                                                             |
 | -------------- | ------------------------------------------------------------------------------- |
 | Owner          | Everything: overview, records, customers and statements, closing, staff, import |
@@ -156,6 +158,7 @@ npm run check:offline # starts the node build itself; run build:node first
 npm run check:app     # starts the node build itself; run build:node first
 npm run check:web     # web system against a throwaway backend on port 8000
 npm run check:sync    # a phone and the web syncing, same throwaway backend
+npm run check:packages # packages and payments on the web and a phone, same backend
 ```
 
 The offline app only works over https or on localhost, because browsers only run service workers there.

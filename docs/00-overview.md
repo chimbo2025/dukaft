@@ -17,15 +17,15 @@ The whole system, the order of work and where we are. The product, pilot plan an
 
 ## Order of work
 
-| Step | Work                                  | Starts when                     | Status                                                                                           |
-| ---- | ------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1    | Data model                            | Now                             | Done                                                                                             |
-| 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                          |
-| 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting |
-| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                                      |
-| 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                             |
-| 6    | Admin packages and payments           | Before charging through the app | Planned: [06-admin-packages.md](06-admin-packages.md)                                            |
-| 7    | AI model                              | Ledger is in daily use          | Outline                                                                                          |
+| Step | Work                                  | Starts when                     | Status                                                                                              |
+| ---- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 1    | Data model                            | Now                             | Done                                                                                                |
+| 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                             |
+| 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting    |
+| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                                         |
+| 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                                |
+| 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot |
+| 7    | AI model                              | Ledger is in daily use          | Outline                                                                                             |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 

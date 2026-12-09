@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { formatTsh } from "@/domain/money";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { query, request, type ApiCustomer, type WebShop } from "./api";
+import { query, request, type ApiCustomer, type Feature, type WebShop } from "./api";
 
 /** Page title row: title and subtitle on the left, actions on the right. */
 export function WebHeader({
@@ -178,6 +178,19 @@ export function Loading() {
   return (
     <p className="py-10 text-center text-sm text-muted-foreground" aria-busy="true">
       {sw.common.loading}
+    </p>
+  );
+}
+
+/** Shown in place of a screen the shop's package does not include. */
+export function NotIncluded({ feature }: { feature: Feature }) {
+  return (
+    <p
+      role="status"
+      className="rounded-[18px] bg-deni-soft p-4 text-sm font-semibold text-deni"
+      data-testid="not-included"
+    >
+      {sw.package.missing(sw.package.features[feature] ?? feature)}
     </p>
   );
 }

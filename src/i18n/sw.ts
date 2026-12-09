@@ -393,6 +393,8 @@ export const sw = {
     unlinkBody: "Kumbukumbu zote zitabaki kwenye simu hii. Zile ambazo hazijatumwa hazitatumwa.",
     suspended: "Duka limesimamishwa. Mabadiliko ya simu hii yanasubiri hadi duka lifunguliwe.",
     employeeNote: "Kama mfanyakazi, huwezi kufuta wala kusahihisha kumbukumbu kwenye simu hii.",
+    noSyncFeature:
+      "Kifurushi cha duka hakijumuishi kutuma kumbukumbu kutoka simu. Simu hii inapokea tu; kumbukumbu zake zinabaki hapa na zitatumwa kifurushi kikibadilishwa.",
     roles: { owner: "Mmiliki", manager: "Meneja", employee: "Mfanyakazi" },
     kinds: { record: "Kumbukumbu", customer: "Mteja", shop: "Duka" },
     errors: {
@@ -408,6 +410,49 @@ export const sw = {
   },
 
   /** The web system for owners, managers and employees (docs/05-web-dashboard.md). */
+  /** Packages (docs/06-admin-packages.md); used on the web and the phone. */
+  package: {
+    title: "Kifurushi",
+    until: (date: string) => `Hadi ${date}`,
+    noEnd: "Hakina tarehe ya mwisho",
+    endsSoon: (date: string) =>
+      `Kifurushi chako kinaisha ${date}. Lipia mapema ili usikose huduma za mtandaoni.`,
+    includes: "Kinajumuisha",
+    notIncluded: "Hakijumuishi",
+    limits: (staff: number | null, phones: number | null) =>
+      [
+        staff === null ? "Wafanyakazi bila kikomo" : `Wafanyakazi hadi ${staff}`,
+        phones === null ? "simu bila kikomo" : `simu hadi ${phones}`,
+      ].join(", "),
+    features: {
+      sync: "Simu kutuma kumbukumbu mtandaoni",
+      web_records: "Kuandika na kurekebisha kumbukumbu mtandaoni",
+      staff: "Meneja na wafanyakazi",
+      reports: "Muhtasari na ripoti",
+      statements: "Taarifa za deni za wateja",
+    } as Record<string, string>,
+    missing: (feature: string) =>
+      `Kifurushi chako hakijumuishi: ${feature}. Kumbukumbu zako bado zinaonekana na unaweza kuzipakua.`,
+    payments: "Malipo",
+    noPayments: "Bado hakuna malipo.",
+    paidOn: "Tarehe",
+    amount: "Kiasi",
+    method: "Njia",
+    reference: "Namba ya muamala",
+    covers: "Kipindi",
+    methods: {
+      cash: "Taslimu",
+      mpesa: "M-Pesa",
+      tigopesa: "Tigo Pesa",
+      airtel: "Airtel Money",
+      halopesa: "HaloPesa",
+      bank: "Benki",
+      other: "Nyingine",
+    } as Record<string, string>,
+    staffCount: (n: number, max: number | null) =>
+      max === null ? "" : `Wafanyakazi ${n} kati ya ${max} wanaoruhusiwa na kifurushi.`,
+  },
+
   web: {
     phones: {
       title: "Simu zilizounganishwa",
@@ -569,6 +614,9 @@ export const serverErrorText: Record<string, string> = {
   shop_not_found: "Duka halijapatikana.",
   backup_invalid: "Faili hili si nakala ya dukaLedger, au limeharibika.",
   shop_suspended: "Duka hili limesimamishwa. Huwezi kuongeza wala kubadilisha.",
+  feature_not_included: "Kifurushi cha duka lako hakijumuishi hiki.",
+  limit_staff: "Kifurushi cha duka lako kimefikia idadi ya wafanyakazi inayoruhusiwa.",
+  limit_phones: "Kifurushi cha duka lako kimefikia idadi ya simu inayoruhusiwa.",
   role_not_allowed: "Huna ruhusa ya kufanya hivi.",
   method_invalid: "Chagua njia ya malipo.",
   category_invalid: "Chagua aina ya matumizi.",

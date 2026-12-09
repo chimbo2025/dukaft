@@ -8,7 +8,7 @@ import { Initials } from "@/components/layout";
 import { formatTsh } from "@/domain/money";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, messagesOf, request } from "@/web/api";
+import { can, has, messagesOf, request } from "@/web/api";
 import { useShop } from "@/web/session";
 import {
   ErrorBox,
@@ -34,7 +34,7 @@ function CustomersPage() {
   const customers = useCustomers(shop);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const statements = can.readAll(shop.role);
+  const statements = can.readAll(shop.role) && has(shop, "statements");
 
   const q = search.trim().toLocaleLowerCase();
   const list = (customers.data?.customers ?? []).filter(
@@ -48,7 +48,8 @@ function CustomersPage() {
         title={sw.web.menu.customers}
         subtitle={sw.customers.subtitle}
         actions={
-          shop.isActive && (
+          shop.isActive &&
+          has(shop, "web_records") && (
             <WebButton variant="primary" onClick={() => setAdding(true)}>
               <Plus className="h-4 w-4" aria-hidden />
               {sw.customers.add}

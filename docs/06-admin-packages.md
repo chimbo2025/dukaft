@@ -1,6 +1,6 @@
 # Admin and packages
 
-**Status:** planned 9 December 2026, after sync ([04-sync.md](04-sync.md)). Built before the pilot, like the backend, so it is ready when shops start paying. Package names, contents and prices are not decided yet: they are set in the admin panel later, from pilot results, without changing code.
+**Status:** built 9 December 2026, after sync ([04-sync.md](04-sync.md)), before the pilot, so it is ready when shops start paying. Checked in Chrome on this computer (`npm run check:packages`). Package names, contents and prices are not decided yet: they are set in the admin panel later, from pilot results, without changing code.
 
 **Users:** platform staff, in Django's admin panel (`/admin/`). Shop owners see their package and payments on the web and the phone.
 
@@ -37,14 +37,21 @@
 
 ## Tasks
 
-- [ ] **1. Server: packages, subscriptions, payments.** A `billing` app with the three models, the default package made by a migration, and the admin pages: payment entry that adds the subscription, cancelling a payment, shop list showing package and end date with an "ends within 7 days" filter.
+- [x] **1. Server: packages, subscriptions, payments.** A `billing` app with the three models, the default package made by a migration, and the admin pages: payment entry that adds the subscription, cancelling a payment, shop list showing package and end date with an "ends within 7 days" filter.
       _Check:_ tests: a payment adds the right months after the last subscription; cancelling one cancels its subscription; a shop with no subscription is on the default package; payments cannot be changed in the admin; each change is in the admin log.
-- [ ] **2. Server: enforce features and limits.** Each feature and limit checked where it is used (records, customers, staff, sync, summary, statement); the package in the shop's details (`package` in `auth/me`, shop details and sync answers); `GET shops/<shop>/billing` for owners.
+- [x] **2. Server: enforce features and limits.** Each feature and limit checked where it is used (records, customers, staff, sync, summary, statement); the package in the shop's details (`package` in `auth/me`, shop details and sync answers); `GET shops/<shop>/billing` for owners.
       _Check:_ tests: each feature switched off refuses its action with `feature_not_included` and leaves reading alone; the staff and phone limits stop the next one only; an expired subscription falls back to the default package; the phone receives while `sync` is off.
-- [ ] **3. Web: package and payments.** Settings shows the package, what it includes, the end date and payments; screens for features not included say so instead of failing; the ending-soon warning.
+- [x] **3. Web: package and payments.** Settings shows the package, what it includes, the end date and payments; screens for features not included say so instead of failing; the ending-soon warning.
       _Check:_ in Chrome: a shop whose package lacks `reports` sees the message on the overview; the owner sees the payment the admin entered.
-- [ ] **4. Phone: package.** The linked phone keeps the last package it received and shows it in Settings; records waiting because `sync` is not included say why.
+- [x] **4. Phone: package.** The linked phone keeps the last package it received and shows it in Settings; records waiting because `sync` is not included say why.
       _Check:_ unit tests for the engine; in Chrome, a phone of a shop without `sync` shows the reason.
+
+## How it is built
+
+- Server: the `billing` app in dukaft-backend (`models.py`, `plans.py` for the current package and the checks, `admin.py`, `api.py` for `GET shops/<shop>/billing`).
+- Web: `has(shop, feature)` in `src/web/api.ts`, `NotIncluded` in `src/web/ui.tsx`, the package panel in `src/routes/web/settings.tsx`.
+- Phone: the package is kept in the sync link (`src/sync/engine.ts`) and shown by `src/features/sync/SyncCard.tsx`.
+- Also decided while building: closing and reopening a day stay allowed on the web without `web_records`; a phone over the phone limit is not linked and keeps its records; the end date owners see counts subscriptions that follow without a gap, so paying early does not show the "ends soon" warning.
 
 ## Later
 

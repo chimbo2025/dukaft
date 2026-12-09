@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Field, PrimaryButton, SecondaryButton, TextInput } from "@/components/form";
 import { Card } from "@/components/layout";
 import { describeRecord } from "@/features/records/describe";
+import { addDays } from "@/domain/dates";
 import { formatDate, formatTime, sw } from "@/i18n/sw";
 import { useCustomerMap, useLedger } from "@/store/ledger";
 import type { SignIn } from "@/sync/engine";
@@ -120,7 +121,7 @@ export function LinkForm({ onLinked }: { onLinked?: () => void }) {
 /** Settings: link this phone, or see how sync is doing. */
 export function SyncCard() {
   const { engine, link, syncing, pending } = useSync();
-  const { records, customers, shop } = useLedger();
+  const { records, customers, shop, ledger } = useLedger();
   const customerMap = useCustomerMap();
 
   if (!link) {
@@ -157,6 +158,22 @@ export function SyncCard() {
       <p className="mt-1 text-[13.5px] text-muted-foreground">
         {sw.sync.linkedAs(link.user.email, sw.sync.roles[link.role])}
       </p>
+      {link.package && (
+        <p className="mt-1 text-[13.5px] text-muted-foreground" data-testid="sync-package">
+          {sw.package.title}: <b className="text-foreground">{link.package.name}</b>
+          {link.package.endsOn ? ` · ${sw.package.until(formatDate(link.package.endsOn))}` : ""}
+        </p>
+      )}
+      {link.package?.endsOn && link.package.endsOn <= addDays(ledger.today(), 7) && (
+        <p className="mt-3 rounded-2xl bg-deni-soft p-3 text-sm font-bold text-deni">
+          {sw.package.endsSoon(formatDate(link.package.endsOn))}
+        </p>
+      )}
+      {link.package && !link.package.features.includes("sync") && (
+        <p className="mt-3 rounded-2xl bg-deni-soft p-3 text-sm font-bold text-deni">
+          {sw.sync.noSyncFeature}
+        </p>
+      )}
       <p className="mt-3 text-sm text-foreground">
         {syncing
           ? sw.sync.syncing

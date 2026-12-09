@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Initials } from "@/components/layout";
-import { sw } from "@/i18n/sw";
+import { addDays, businessDate } from "@/domain/dates";
+import { formatDate, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { ADMIN_URL, can, type Role } from "@/web/api";
 import { useSession } from "@/web/session";
@@ -174,6 +175,14 @@ function WebLayout() {
             className="border-b border-deni/30 bg-deni-soft px-4 py-3 text-sm font-semibold text-deni print:hidden"
           >
             {sw.web.suspended}
+          </p>
+        )}
+        {shop.package.endsOn && shop.package.endsOn <= addDays(businessDate(), 7) && (
+          <p
+            role="status"
+            className="border-b border-deni/30 bg-deni-soft px-4 py-3 text-sm font-semibold text-deni print:hidden"
+          >
+            {sw.package.endsSoon(formatDate(shop.package.endsOn))}
           </p>
         )}
         <main className={cn("mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8")}>

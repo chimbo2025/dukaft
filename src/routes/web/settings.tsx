@@ -1,14 +1,24 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/components/form";
 import { businessDate } from "@/domain/dates";
-import { sw } from "@/i18n/sw";
+import { formatTsh } from "@/domain/money";
+import { formatDate, sw } from "@/i18n/sw";
 import { applyThemeChoice, readThemeChoice, type ThemeChoice } from "@/lib/theme";
-import { can, messagesOf, request } from "@/web/api";
+import { can, messagesOf, request, type Billing, type Feature } from "@/web/api";
 import { useSession, useShop } from "@/web/session";
-import { ErrorBox, Panel, WebButton, WebHeader } from "@/web/ui";
+import {
+  ErrorBox,
+  Loading,
+  Panel,
+  WebButton,
+  WebHeader,
+  tableClass,
+  tdClass,
+  thClass,
+} from "@/web/ui";
 
 export const Route = createFileRoute("/web/settings")({
   head: () => ({ meta: [{ title: `${sw.web.menu.settings} — ${sw.web.title}` }] }),
@@ -22,6 +32,7 @@ function SettingsPage() {
     <>
       <WebHeader title={sw.web.menu.settings} subtitle={me?.user.email} />
       <div className="grid gap-4 lg:grid-cols-2">
+        <PackagePanel />
         {can.manageShop(shop.role) && <ShopDetails />}
         <ChangePassword />
         <Panel title={sw.settings.theme}>
@@ -39,6 +50,98 @@ function SettingsPage() {
         </Panel>
       </div>
     </>
+  );
+}
+
+const FEATURES: Feature[] = ["sync", "web_records", "staff", "reports", "statements"];
+
+/** The shop's package; owners also see when it ends and their payments. */
+function PackagePanel() {
+  const shop = useShop();
+  const owner = can.manageShop(shop.role);
+  const billing = useQuery({
+    queryKey: ["web", shop.id, "billing"],
+    queryFn: () => request<Billing>(`shops/${shop.id}/billing`),
+    enabled: owner,
+  });
+  const pkg = billing.data?.package ?? shop.package;
+  const payments = billing.data?.payments ?? [];
+  return (
+    <Panel title={sw.package.title} className="lg:col-span-2">
+      <p className="text-xl font-bold text-foreground" data-testid="package-name">
+        {pkg.name}
+      </p>
+      {owner && (
+        <p className="text-sm text-muted-foreground">
+          {pkg.endsOn ? sw.package.until(formatDate(pkg.endsOn)) : sw.package.noEnd}
+        </p>
+      )}
+      <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+        {FEATURES.map((f) => {
+          const included = pkg.features.includes(f);
+          return (
+            <li
+              key={f}
+              className={included ? "text-foreground" : "text-muted-foreground line-through"}
+            >
+              <span aria-hidden>{included ? "✓ " : "✗ "}</span>
+              <span className="sr-only">
+                {included ? sw.package.includes : sw.package.notIncluded}:{" "}
+              </span>
+              {sw.package.features[f]}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {sw.package.limits(pkg.limits.staff, pkg.limits.phones)}
+      </p>
+
+      {owner && (
+        <div className="mt-5">
+          <h3 className="text-sm font-bold text-foreground">{sw.package.payments}</h3>
+          {billing.isPending ? (
+            <Loading />
+          ) : billing.isError ? (
+            <ErrorBox messages={messagesOf(billing.error)} />
+          ) : payments.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">{sw.package.noPayments}</p>
+          ) : (
+            <div className="mt-2 overflow-x-auto">
+              <table className={tableClass}>
+                <thead>
+                  <tr>
+                    <th className={thClass}>{sw.package.paidOn}</th>
+                    <th className={thClass}>{sw.package.amount}</th>
+                    <th className={thClass}>{sw.package.method}</th>
+                    <th className={thClass}>{sw.package.title}</th>
+                    <th className={thClass}>{sw.package.covers}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {payments.map((p) => (
+                    <tr key={p.id}>
+                      <td className={tdClass}>{formatDate(p.paidOn)}</td>
+                      <td className={tdClass}>{formatTsh(p.amount)}</td>
+                      <td className={tdClass}>
+                        {sw.package.methods[p.method] ?? p.method}
+                        {p.reference && (
+                          <span className="block text-xs text-muted-foreground">{p.reference}</span>
+                        )}
+                      </td>
+                      <td className={tdClass}>{p.package}</td>
+                      <td className={tdClass}>
+                        {formatDate(p.startsOn)} – {formatDate(p.endsOn)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </Panel>
   );
 }
 

@@ -38,6 +38,20 @@ function fakeServer(role: Role = "owner") {
     } as ServerShop,
     records: new Map<string, { record: LedgerRecord; version: number }>(),
     customers: new Map<string, { customer: Customer; version: number }>(),
+    package: {
+      code: "msingi",
+      name: "Kifurushi cha msingi",
+      features: ["sync", "web_records", "staff", "reports", "statements"],
+      limits: { staff: null, phones: null },
+      endsOn: null,
+    } as {
+      code: string;
+      name: string;
+      features: string[];
+      limits: { staff: number | null; phones: number | null };
+      endsOn: string | null;
+    },
+    devices: new Set<string>(),
     /** Record ids the server will refuse, as if a check failed. */
     refuse: new Set<string>(),
     requests: [] as { path: string; body: Record<string, unknown> }[],
@@ -63,7 +77,7 @@ function fakeServer(role: Role = "owner") {
         return json(200, {
           token: "tok",
           user: { id: 1, name: "Mama", email: "mama@example.com" },
-          shops: [{ ...server.shop, role: server.role }],
+          shops: [{ ...server.shop, role: server.role, package: server.package }],
         });
       }
       if (path === "auth/logout") return new Response(null, { status: 204 });
@@ -73,7 +87,19 @@ function fakeServer(role: Role = "owner") {
       const accepted = { records: [] as string[], customers: [] as string[] };
       const customers = (body["customers"] ?? []) as Customer[];
       const records = (body["records"] ?? []) as LedgerRecord[];
-      const reason = !server.shop.isActive ? "shop_suspended" : null;
+      const device = String(body["deviceId"]);
+      if (!server.devices.has(device)) {
+        const max = server.package.limits.phones;
+        // Like DRF's permission errors: {detail: code}.
+        if (max !== null && server.devices.size >= max)
+          return json(403, { detail: "limit_phones" });
+        server.devices.add(device);
+      }
+      const reason = !server.shop.isActive
+        ? "shop_suspended"
+        : !server.package.features.includes("sync")
+          ? "feature_not_included"
+          : null;
       if (body["shop"] && !reason) {
         const details = body["shop"] as { name: string; location: string };
         server.shop = { ...server.shop, ...details };
@@ -118,7 +144,7 @@ function fakeServer(role: Role = "owner") {
       const next = more ? page[page.length - 1]!.version : version;
       return json(200, {
         role: server.role,
-        shop: { ...server.shop, role: server.role },
+        shop: { ...server.shop, role: server.role, package: server.package },
         accepted,
         rejected,
         serverTime: NOW.toISOString(),
@@ -379,5 +405,43 @@ describe("sync engine", () => {
     expect(storage.data.has(LINK_KEY)).toBe(false);
     expect(ledger.getData().records).toHaveLength(1);
     expect(server.requests.at(-1)!.path).toBe("auth/logout");
+  });
+
+  it("keeps the package the server sent, for when the phone is offline", async () => {
+    const { server, ledger, sync, storage, linkUp } = await phone();
+    await linkUp();
+    expect(sync.getSnapshot().link!.package!.name).toBe("Kifurushi cha msingi");
+    server.package = { ...server.package, name: "Biashara", endsOn: "2027-01-06" };
+    await sync.syncNow();
+    server.online = false;
+    const reloaded = createSync({ ledger, apiUrl: API, storage, fetch: server.fetch });
+    await reloaded.syncNow();
+    expect(reloaded.getSnapshot().link!.package).toMatchObject({
+      name: "Biashara",
+      endsOn: "2027-01-06",
+    });
+  });
+
+  it("without sync in the package, records wait on the phone with the reason", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    server.package = { ...server.package, features: ["web_records"] };
+    await ledger.addRecord(sale("Mkate", 500));
+    await sync.syncNow();
+    const link = sync.getSnapshot().link!;
+    expect(link.rejected[0]!.errors).toEqual(["feature_not_included"]);
+    expect(pendingCount(ledger.getData(), link)).toBe(1);
+    expect(server.records.size).toBe(0);
+  });
+
+  it("a phone over the package's phone limit is not linked, and keeps its records", async () => {
+    const server = fakeServer();
+    server.package = { ...server.package, limits: { staff: null, phones: 1 } };
+    await (await phone(server)).linkUp();
+    const second = await phone(server);
+    await second.ledger.addRecord(sale("Chai", 300));
+    expect(await second.linkUp()).toEqual({ ok: false, error: "limit_phones" });
+    expect(second.sync.getSnapshot().link).toBeNull();
+    expect(second.ledger.getData().records).toHaveLength(1);
   });
 });

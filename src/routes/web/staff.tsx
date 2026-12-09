@@ -82,6 +82,7 @@ function StaffPage() {
           )
         }
       />
+      <StaffAllowance members={staff.data?.staff} />
       <ErrorBox messages={errors} />
       {staff.isPending ? (
         <Loading />
@@ -319,5 +320,25 @@ function ResetPassword({
         {sw.common.save}
       </PrimaryButton>
     </form>
+  );
+}
+
+/** What the package allows: no staff at all, or how many of the limit are used. */
+function StaffAllowance({ members }: { members: Member[] | undefined }) {
+  const shop = useShop();
+  const { features, limits } = shop.package;
+  if (!features.includes("staff")) {
+    return (
+      <p className="mb-4 rounded-[18px] bg-deni-soft p-4 text-sm font-semibold text-deni">
+        {sw.package.missing(sw.package.features["staff"]!)}
+      </p>
+    );
+  }
+  if (limits.staff === null || !members) return null;
+  const used = members.filter((m) => m.role !== "owner").length;
+  return (
+    <p className="mb-4 text-sm text-muted-foreground">
+      {sw.package.staffCount(used, limits.staff)}
+    </p>
   );
 }
