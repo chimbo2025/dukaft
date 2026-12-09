@@ -30,7 +30,7 @@
       _Check:_ in Chrome: a typed sentence becomes a filled sale form, saved after checking.
 - [x] **4. Phone: write it in words.** The same on the Add screen of a linked phone, with the offline message.
       _Check:_ in Chrome at phone size: a typed sentence becomes a filled form; offline, the box explains and the form still works.
-- [ ] **5. Collecting sentences on shop visits.** A short sheet for visits (sentences written as the shopkeeper would say them, no customer names), and a way to load them as examples.
+- [x] **5. Collecting sentences on shop visits.** A short sheet for visits (sentences written as the shopkeeper would say them, no customer names), and a way to load them as examples. The sheet is [assistant-sentence-sheet.md](assistant-sentence-sheet.md); `python manage.py load_examples sheet.csv` loads it as examples from a visit, and `evaluate_reader --examples visit` scores the reader on them.
       _Check:_ a sheet of sentences loads into the examples.
 - [ ] **6. The AI model (last).** With about 100 real sentences: set the accuracy and speed needed, test two or three ready-made models whose licences allow commercial use, fine-tune only if they fall short (keeping the test sentences out of training), measure speed on the server that will be used, and plug the best one in behind the reader interface.
       _Check:_ the model beats the rule-based reader on the test set and answers fast enough.
