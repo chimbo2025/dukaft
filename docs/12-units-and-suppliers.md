@@ -31,8 +31,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **1. Server and sync: `unit`.** The field on `Product`, checked in the API and in sync (`unit_invalid`), in the JSON.
       _Check:_ tests: valid and invalid values, cleared with null, travels in sync, employee still cannot send.
       _Done:_ `unit` on `Product` (migration `shops/0006`), checked in `shops/products.py`, in the JSON and sync; tested in `tests/test_products.py`.
-- [ ] **2. Phone: store, edit and show it.** Type, backup, sync engine, the product form with suggestion chips, and the unit after quantities and stock on the list, picker and record details.
+- [x] **2. Phone: store, edit and show it.** Type, backup, sync engine, the product form with suggestion chips, and the unit after quantities and stock on the list, picker and record details.
       _Check:_ unit tests for the check; in Chrome: set a unit, it shows after the stock and in the sale picker.
+      _Done:_ `unit` on the phone's `Product`, in the form check (`unit_invalid`), backups and the sync engine; the form has the unit field with `COMMON_UNITS` chips; the unit shows after the stock on the list and picker and after the quantity in record details. Browser check: `npm run check:products`.
 - [ ] **3. Web: edit and show it.** The field in the product form; the unit after stock on the page and in the product choice.
       _Check:_ in Chrome: set a unit on the web, it shows on a linked phone.
 

@@ -8,7 +8,7 @@ import {
   Segmented,
   TextInput,
 } from "@/components/form";
-import type { ProductError } from "@/domain/products";
+import { COMMON_UNITS, type ProductError } from "@/domain/products";
 import type { Product } from "@/domain/records";
 import { sw } from "@/i18n/sw";
 import { useLedger } from "@/store/ledger";
@@ -29,6 +29,7 @@ export function ProductForm({
   const [cost, setCost] = useState(product?.cost?.toString() ?? "");
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
+  const [unit, setUnit] = useState(product?.unit ?? "");
   const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<ProductError[]>([]);
   const [failed, setFailed] = useState(false);
@@ -39,7 +40,7 @@ export function ProductForm({
     setBusy(true);
     setFailed(false);
     try {
-      const input = { name, price, cost, trackStock, openingStock, lowStockAt };
+      const input = { name, price, cost, trackStock, openingStock, lowStockAt, unit };
       const result = product
         ? await ledger.updateProduct(product.id, input)
         : await ledger.addProduct(input);
@@ -72,6 +73,31 @@ export function ProductForm({
             placeholder={sw.products.namePlaceholder}
             autoComplete="off"
           />
+        )}
+      </Field>
+      <Field label={sw.products.unit} hint={sw.products.unitHint} error={problem("unit_invalid")}>
+        {(id, describedBy) => (
+          <>
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              autoComplete="off"
+              value={unit}
+              onChange={(e) => setUnit(e.target.value)}
+            />
+            <div className="mt-2 flex flex-wrap gap-2">
+              {COMMON_UNITS.map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setUnit(u)}
+                  className="min-h-9 rounded-full bg-muted px-3 text-[13px] font-medium text-foreground"
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </Field>
       <Field label={sw.products.price} error={problem("price_invalid")}>

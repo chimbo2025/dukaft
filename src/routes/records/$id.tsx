@@ -16,7 +16,10 @@ function RecordScreen() {
   const { id } = Route.useParams();
   const { records, products } = useLedger();
   const customers = useCustomerMap();
-  const productNames = useMemo(() => new Map(products.map((p) => [p.id, p.name])), [products]);
+  const productNames = useMemo(
+    () => new Map(products.map((p) => [p.id, { name: p.name, unit: p.unit }])),
+    [products],
+  );
   const record = records.find((r) => r.id === id);
 
   if (!record) {

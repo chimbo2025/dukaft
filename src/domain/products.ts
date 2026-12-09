@@ -2,6 +2,10 @@
 import { parseAmount } from "./money";
 
 export const MAX_STOCK = 1_000_000;
+export const MAX_UNIT = 20;
+
+/** Units offered as taps in the product form (docs/12-units-and-suppliers.md). */
+export const COMMON_UNITS = ["kilo", "pakiti", "lita", "kipande", "dazeni", "katoni"] as const;
 
 /** What the product form holds: text as typed. Empty price or cost means "not set". */
 export type ProductInput = {
@@ -12,6 +16,8 @@ export type ProductInput = {
   openingStock: string;
   /** Empty means no warning. */
   lowStockAt?: string;
+  /** Empty means no unit. */
+  unit?: string;
 };
 
 export type ProductError =
@@ -20,6 +26,7 @@ export type ProductError =
   | "cost_invalid"
   | "opening_stock_invalid"
   | "low_stock_invalid"
+  | "unit_invalid"
   | "not_found";
 
 export type CheckedProduct = {
@@ -29,6 +36,7 @@ export type CheckedProduct = {
   trackStock: boolean;
   openingStock: number;
   lowStockAt?: number;
+  unit?: string;
 };
 
 function optionalAmount(text: string): { ok: true; value?: number } | { ok: false } {
@@ -56,6 +64,8 @@ export function checkProduct(
   if (low !== undefined && (!Number.isSafeInteger(low) || low > MAX_STOCK)) {
     errors.push("low_stock_invalid");
   }
+  const unit = (input.unit ?? "").trim().replace(/\s+/g, " ");
+  if (unit.length > MAX_UNIT) errors.push("unit_invalid");
   if (errors.length || !price.ok || !cost.ok) return { ok: false, error: errors };
   return {
     ok: true,
@@ -66,6 +76,7 @@ export function checkProduct(
       trackStock: input.trackStock,
       openingStock: stock,
       ...(low !== undefined ? { lowStockAt: low } : {}),
+      ...(unit ? { unit } : {}),
     },
   };
 }

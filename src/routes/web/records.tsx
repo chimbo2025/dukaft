@@ -411,7 +411,8 @@ function RecordDialog({
   });
   const products = useProducts(shop);
   const productNames = useMemo(
-    () => new Map((products.data?.products ?? []).map((p) => [p.id, p.name])),
+    () =>
+      new Map((products.data?.products ?? []).map((p) => [p.id, { name: p.name, unit: p.unit }])),
     [products.data],
   );
   const names = useMemo(() => {

@@ -74,7 +74,7 @@ function Products() {
             <b className="block truncate text-[14.5px] font-bold text-foreground">{p.name}</b>
             <small className="block truncate text-[12.5px] text-muted-foreground">
               {p.price !== undefined ? formatTsh(p.price) : sw.products.noPrice}
-              {stock.has(p.id) && ` · ${sw.products.stockLeft(stock.get(p.id)!)}`}
+              {stock.has(p.id) && ` · ${sw.products.stockLeft(stock.get(p.id)!, p.unit)}`}
               {isLowStock(p, stock) && (
                 <b className="ml-1.5 rounded-full bg-deni-soft px-2 py-0.5 text-[11px] text-deni">
                   {sw.products.low}

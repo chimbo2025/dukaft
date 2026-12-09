@@ -148,6 +148,8 @@ export type Product = {
   openingStock: number;
   /** Warn when the stock on hand is at or below this (docs/11-stock-follow-ups.md). */
   lowStockAt?: number;
+  /** What it is counted in: kilo, pakiti... A label only (docs/12-units-and-suppliers.md). */
+  unit?: string;
   archivedAt?: string;
   createdAt: string;
 };

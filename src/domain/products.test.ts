@@ -76,4 +76,18 @@ describe("checkProduct", () => {
       });
     }
   });
+
+  it("reads an optional unit, trimmed, up to 20 characters", () => {
+    const base = { name: "Sukari", price: "", cost: "", trackStock: false, openingStock: "" };
+    expect(checkProduct({ ...base, unit: "  kilo " })).toMatchObject({
+      ok: true,
+      value: { unit: "kilo" },
+    });
+    const none = checkProduct({ ...base, unit: " " });
+    expect(none.ok && "unit" in none.value).toBe(false);
+    expect(checkProduct({ ...base, unit: "x".repeat(21) })).toEqual({
+      ok: false,
+      error: ["unit_invalid"],
+    });
+  });
 });

@@ -117,6 +117,7 @@ export const productKey = (p: Product) =>
     p.trackStock,
     p.openingStock,
     p.lowStockAt ?? null,
+    p.unit ?? null,
     p.archivedAt ?? null,
   ]);
 export const shopKey = (s: Pick<Shop, "name" | "location"> & { margin?: number | null }) =>

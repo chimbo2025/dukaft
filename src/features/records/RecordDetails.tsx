@@ -13,12 +13,14 @@ type Row = [label: string, value: string];
 export function recordRows(
   r: LedgerRecord,
   customers: Map<string, Customer>,
-  products?: Map<string, string>,
+  products?: Map<string, { name: string; unit?: string | undefined }>,
 ): Row[] {
   const product = (r: { productId?: string; quantity?: number }): Row | false =>
     r.productId !== undefined && [
       sw.products.title,
-      `${products?.get(r.productId) ?? "?"} × ${r.quantity ?? ""}`,
+      `${products?.get(r.productId)?.name ?? "?"} × ${r.quantity ?? ""}${
+        products?.get(r.productId)?.unit ? ` ${products.get(r.productId)!.unit}` : ""
+      }`,
     ];
   const name = (id: string | undefined) => (id ? (customers.get(id)?.name ?? "?") : undefined);
   const rows: (Row | false)[] = [[sw.common.date, formatDate(r.businessDate)]];
@@ -78,7 +80,7 @@ export function recordRows(
       break;
     case "stockCount":
       rows.push(
-        [sw.products.title, products?.get(r.productId) ?? "?"],
+        [sw.products.title, products?.get(r.productId)?.name ?? "?"],
         [sw.stockCount.counted, String(r.counted)],
         [
           sw.stockCount.difference,
@@ -137,7 +139,7 @@ export function RecordDetails({
   record: LedgerRecord;
   customers: Map<string, Customer>;
   /** Product names by id, to name the product a record mentions. */
-  products?: Map<string, string>;
+  products?: Map<string, { name: string; unit?: string | undefined }>;
 }) {
   const v = describeRecord(record, customers);
   const look = toneLook[v.tone];

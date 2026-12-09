@@ -61,7 +61,7 @@ try {
   await step(
     "a warning level of 10 is set; 12 left is not low",
     `click("Sukari kilo 1"); await sleep(300);
-     fill("Nionye zikibaki (si lazima)", "10"); click("Hifadhi", "form button"); await sleep(600);
+     fill("Nionye zikibaki (si lazima)", "10"); click("kilo", "button"); await sleep(200); click("Hifadhi", "form button"); await sleep(600);
      return document.body.innerText.includes("Zilizobaki: 12") && !document.body.innerText.includes("Zinaisha");`,
   );
   await go("/add?type=sale", "Bei jumla (TSh)");
@@ -74,7 +74,7 @@ try {
   await go("/products", "Sukari kilo 1");
   await step(
     "the list marks it and counts the low products",
-    `return await waitText("Bidhaa 1 zinaisha") && document.body.innerText.includes("Zilizobaki: 9");`,
+    `return (await waitText("Bidhaa 1 zinaisha") && document.body.innerText.includes("Zilizobaki: 9 kilo")) || document.body.innerText.slice(0, 600);`,
   );
   await screenshot("03-low");
   check("the page fits the phone width", await noSideScroll());

@@ -291,7 +291,7 @@ export function ProductPicker({
                 <span className="block text-xs font-bold text-muted-foreground">
                   {[
                     p.price !== undefined ? formatTsh(p.price) : null,
-                    stock.has(p.id) ? sw.products.stockLeft(stock.get(p.id)!) : null,
+                    stock.has(p.id) ? sw.products.stockLeft(stock.get(p.id)!, p.unit) : null,
                     isLowStock(p, stock) ? sw.products.low : null,
                   ]
                     .filter(Boolean)

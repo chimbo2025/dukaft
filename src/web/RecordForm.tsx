@@ -637,7 +637,9 @@ function ProductSelect({
             <option value="">—</option>
             {sorted.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.stock === undefined ? p.name : `${p.name} (${sw.products.stockLeft(p.stock)})`}
+                {p.stock === undefined
+                  ? p.name
+                  : `${p.name} (${sw.products.stockLeft(p.stock, p.unit)})`}
               </option>
             ))}
           </select>
