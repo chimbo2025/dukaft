@@ -5,7 +5,7 @@
  * The server's address comes from VITE_API_URL at build time, and defaults to
  * the Django server on this computer.
  */
-import type { Customer, LedgerRecord } from "@/domain/records";
+import type { Customer, LedgerRecord, Product } from "@/domain/records";
 import { recordErrorText, serverErrorText } from "@/i18n/sw";
 import type { DraftAnswer } from "@/sync/engine";
 
@@ -79,6 +79,8 @@ export type ApiRecord = LedgerRecord & {
 };
 
 export type ApiCustomer = Customer & { balance: number };
+/** A product with its stock on hand, which the server works out (only when it tracks stock). */
+export type ApiProduct = Product & { stock?: number };
 
 export type { DraftAnswer };
 

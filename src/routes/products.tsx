@@ -6,6 +6,7 @@ import { SecondaryButton } from "@/components/form";
 import { Card, EmptyState, Page, PageHeader, SectionTitle, Sheet } from "@/components/layout";
 import { formatTsh } from "@/domain/money";
 import type { Product } from "@/domain/records";
+import { stockLevels } from "@/domain/stock";
 import { ProductForm } from "@/features/products/ProductForm";
 import { sw } from "@/i18n/sw";
 import { useLedger } from "@/store/ledger";
@@ -18,7 +19,8 @@ export const Route = createFileRoute("/products")({
 
 /** The shop's products: add, change, hide. Employees on a linked phone only look. */
 function Products() {
-  const { products, ledger } = useLedger();
+  const { products, records, ledger } = useLedger();
+  const stock = useMemo(() => stockLevels(products, records), [products, records]);
   const role = useSyncRole();
   const mayEdit = role !== "employee";
   const [adding, setAdding] = useState(false);
@@ -70,6 +72,7 @@ function Products() {
             <b className="block truncate text-[14.5px] font-bold text-foreground">{p.name}</b>
             <small className="block truncate text-[12.5px] text-muted-foreground">
               {p.price !== undefined ? formatTsh(p.price) : sw.products.noPrice}
+              {stock.has(p.id) && ` · ${sw.products.stockLeft(stock.get(p.id)!)}`}
             </small>
           </span>
         </button>

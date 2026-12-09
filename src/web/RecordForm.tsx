@@ -10,12 +10,13 @@ import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/compon
 import { businessDate } from "@/domain/dates";
 import { parseAmount } from "@/domain/money";
 import { readQuantity } from "@/domain/products";
-import type { ExpenseCategory, LedgerRecord, Method, Product } from "@/domain/records";
+import type { ExpenseCategory, LedgerRecord, Method } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import {
   messagesOf,
   request,
   type ApiCustomer,
+  type ApiProduct,
   type ApiRecord,
   type WebShop,
   type WordsDraft,
@@ -569,10 +570,10 @@ function ProductSelect({
   onPick,
   onQuantity,
 }: {
-  products: Product[];
+  products: ApiProduct[];
   value: string;
   quantity: string;
-  onPick: (product: Product | null) => void;
+  onPick: (product: ApiProduct | null) => void;
   onQuantity: (quantity: string) => void;
 }) {
   if (products.length === 0) return null;
@@ -590,7 +591,7 @@ function ProductSelect({
             <option value="">—</option>
             {sorted.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {p.stock === undefined ? p.name : `${p.name} (${sw.products.stockLeft(p.stock)})`}
               </option>
             ))}
           </select>

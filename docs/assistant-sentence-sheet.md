@@ -18,18 +18,18 @@ Save the sheet as CSV (UTF-8) with this first row:
 sentence,type,description,amount,paid,method,customer,category,form,from,to
 ```
 
-| Column | What to write |
-| --- | --- |
-| sentence | What the shopkeeper said, with `[mteja]` for any name. |
-| type | `sale`, `repayment`, `expense`, `household` or `transfer`. |
-| description | What was sold or bought ("sukari kilo mbili"). Empty for repayments and transfers. |
-| amount | The total in shillings, digits only (5000). |
-| paid | Sales only: how much was paid now. Empty means all of it, or nothing when a customer is named. |
-| method | `cash` (or empty) or `simu` for mobile money. |
-| customer | `ndiyo` when a customer is named (credit sales and repayments). |
-| category | Expenses: `mzigo` for stock, empty for running costs. |
-| form | Household use: `bidhaa` for goods taken from the shop, empty for money. |
-| to | Transfers: `cash` when money comes from the phone into the drawer, empty when cash goes onto the phone. |
+| Column      | What to write                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------- |
+| sentence    | What the shopkeeper said, with `[mteja]` for any name.                                                  |
+| type        | `sale`, `repayment`, `expense`, `household` or `transfer`.                                              |
+| description | What was sold or bought ("sukari kilo mbili"). Empty for repayments and transfers.                      |
+| amount      | The total in shillings, digits only (5000).                                                             |
+| paid        | Sales only: how much was paid now. Empty means all of it, or nothing when a customer is named.          |
+| method      | `cash` (or empty) or `simu` for mobile money.                                                           |
+| customer    | `ndiyo` when a customer is named (credit sales and repayments).                                         |
+| category    | Expenses: `mzigo` for stock, empty for running costs.                                                   |
+| form        | Household use: `bidhaa` for goods taken from the shop, empty for money.                                 |
+| to          | Transfers: `cash` when money comes from the phone into the drawer, empty when cash goes onto the phone. |
 
 The `from` column can stay empty; it follows from `to`.
 

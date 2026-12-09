@@ -35,8 +35,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **6. Selling and buying a product.** `productId` and `quantity` on sales and stock purchases: the server, the phone's forms (pick a product, quantity, price filled in) and the web's forms.
       _Check:_ tests for the checks (unknown product, quantity below 1); in Chrome: pick a product, the price fills, and the record keeps the product.
       _Done:_ `productId` and `quantity` on sales and stock-purchase expenses, both or neither (`quantity_required`, `quantity_invalid`, `unknown_product`, `product_needs_stock_purchase`), checked the same on the server (`ledger/rules.py`, also in sync and backup import, which now brings a backup's products) and the phone (`src/domain/validation.ts`). Phone forms have a product picker that fills the item and the price (cost for a purchase) × quantity until the amount is typed by hand; the web forms have a product list that does the same. Record details name the product. Browser check: `npm run check:products-sell`.
-- [ ] **7. Stock on hand.** Worked out from records, shown on the product list and in pickers, on the phone and the web.
+- [x] **7. Stock on hand.** Worked out from records, shown on the product list and in pickers, on the phone and the web.
       _Check:_ unit tests for the figure (bought, sold, voided, below zero); the server and the phone give the same figure.
+      _Done:_ `src/domain/stock.ts` on the phone and `ledger/stock.py` on the server work out the same figure (opening + bought - sold, voided left out, can be negative); both have a test with the same story. The server adds `stock` to each product that tracks it in the products list; the phone works it out from its own records. Shown on the phone's product list and picker, and on the web's product page and product choice.
 
 ## Later
 

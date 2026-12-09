@@ -5,6 +5,7 @@ import { Chips, Field, TextInput } from "@/components/form";
 import { Initials } from "@/components/layout";
 import { customerBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
+import { stockLevels } from "@/domain/stock";
 import type { LedgerRecord, NewRecord, Product } from "@/domain/records";
 import type { RecordError } from "@/domain/validation";
 import { recordErrorText, sw } from "@/i18n/sw";
@@ -256,7 +257,8 @@ export function ProductPicker({
   onPick: (product: Product | null) => void;
   onQuantity: (quantity: string) => void;
 }) {
-  const { products } = useLedger();
+  const { products, records } = useLedger();
+  const stock = useMemo(() => stockLevels(products, records), [products, records]);
   // A product hidden since the record was made stays pickable on that record.
   const choices = products
     .filter((p) => !p.archivedAt || p.id === value)
@@ -285,9 +287,14 @@ export function ProductPicker({
               )}
             >
               <span className="block text-sm font-extrabold text-foreground">{p.name}</span>
-              {p.price !== undefined && (
+              {(p.price !== undefined || stock.has(p.id)) && (
                 <span className="block text-xs font-bold text-muted-foreground">
-                  {formatTsh(p.price)}
+                  {[
+                    p.price !== undefined ? formatTsh(p.price) : null,
+                    stock.has(p.id) ? sw.products.stockLeft(stock.get(p.id)!) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               )}
             </button>

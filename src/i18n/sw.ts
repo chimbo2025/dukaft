@@ -266,6 +266,8 @@ export const sw = {
     archivedHint: "Hazionekani wakati wa kuuza. Kumbukumbu zake zinabaki.",
     archived: "Imefichwa",
     pick: "Chagua kwenye orodha (si lazima)",
+    stockLeft: (n: number) => `Zilizobaki: ${n}`,
+    stockHeading: "Zilizobaki",
     quantity: "Idadi",
     priceHeading: "Bei ya kuuza",
     costHeading: "Bei ya kununua",

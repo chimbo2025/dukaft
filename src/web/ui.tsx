@@ -8,10 +8,16 @@ import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatTsh } from "@/domain/money";
-import type { Product } from "@/domain/records";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { query, request, type ApiCustomer, type Feature, type WebShop } from "./api";
+import {
+  query,
+  request,
+  type ApiCustomer,
+  type ApiProduct,
+  type Feature,
+  type WebShop,
+} from "./api";
 
 /** Page title row: title and subtitle on the left, actions on the right. */
 export function WebHeader({
@@ -223,7 +229,7 @@ export function useCustomers(shop: WebShop) {
 export function useProducts(shop: WebShop) {
   return useQuery({
     queryKey: ["web", shop.id, "products"],
-    queryFn: () => request<{ products: Product[] }>(`shops/${shop.id}/products?archived=1`),
+    queryFn: () => request<{ products: ApiProduct[] }>(`shops/${shop.id}/products?archived=1`),
   });
 }
 

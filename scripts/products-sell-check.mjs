@@ -74,6 +74,13 @@ try {
     JSON.stringify(sale),
   );
 
+  await go("/products", "Sukari kilo 1");
+  await step(
+    "the phone's product list shows 12 - 3 = 9 left",
+    `return await waitText("Zilizobaki: 9");`,
+  );
+  await screenshot("01b-phone-stock");
+
   await go("/add?type=sale", "Bei jumla (TSh)");
   await step(
     "a quantity of 0 is refused",
@@ -112,6 +119,14 @@ try {
     JSON.stringify(purchase),
   );
   await screenshot("02-web-purchase");
+  await go("/web/products", "Sukari kilo 1");
+  await step(
+    "the web's product page shows 12 - 3 + 10 = 19 left",
+    `await waitText("Sukari kilo 1");
+     const row = [...document.querySelectorAll("tr")].find((r) => r.textContent.includes("Sukari kilo 1"));
+     return row.lastElementChild.textContent.trim() === "19" || row.textContent;`,
+  );
+  await screenshot("03-web-stock");
 
   check("no page errors", pageErrors.length === 0, pageErrors.join("; "));
   check("no console errors", consoleErrors.length === 0, consoleErrors.join("; "));

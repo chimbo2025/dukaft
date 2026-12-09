@@ -6,10 +6,9 @@ import { toast } from "sonner";
 import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/components/form";
 import { checkProduct } from "@/domain/products";
 import { formatTsh } from "@/domain/money";
-import type { Product } from "@/domain/records";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, has, messagesOf, request } from "@/web/api";
+import { can, has, messagesOf, request, type ApiProduct } from "@/web/api";
 import { useShop } from "@/web/session";
 import {
   ErrorBox,
@@ -31,15 +30,15 @@ export const Route = createFileRoute("/web/products")({
 function ProductsPage() {
   const shop = useShop();
   const products = useProducts(shop);
-  const [editing, setEditing] = useState<Product | "new" | null>(null);
+  const [editing, setEditing] = useState<ApiProduct | "new" | null>(null);
   const mayEdit = can.correct(shop.role) && shop.isActive && has(shop, "web_records");
 
   const all = products.data?.products ?? [];
-  const byName = (a: Product, b: Product) => a.name.localeCompare(b.name);
+  const byName = (a: ApiProduct, b: ApiProduct) => a.name.localeCompare(b.name);
   const active = all.filter((p) => !p.archivedAt).sort(byName);
   const hidden = all.filter((p) => p.archivedAt).sort(byName);
 
-  const table = (list: Product[]) => (
+  const table = (list: ApiProduct[]) => (
     <div className="sheet overflow-x-auto rounded-[22px]">
       <table className={tableClass}>
         <thead>
@@ -52,6 +51,7 @@ function ProductsPage() {
             <th className={cn(thClass, "hidden text-right sm:table-cell")}>
               {sw.products.openingHeading}
             </th>
+            <th className={cn(thClass, "text-right")}>{sw.products.stockHeading}</th>
           </tr>
         </thead>
         <tbody>
@@ -79,6 +79,7 @@ function ProductsPage() {
               <td className={cn(tdClass, "hidden text-right tabular-nums sm:table-cell")}>
                 {p.trackStock ? p.openingStock : "—"}
               </td>
+              <td className={cn(tdClass, "text-right font-bold tabular-nums")}>{p.stock ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -148,7 +149,7 @@ function ProductForm({
   onDone,
 }: {
   shopId: string;
-  product?: Product | undefined;
+  product?: ApiProduct | undefined;
   onDone: () => void;
 }) {
   const queryClient = useQueryClient();
