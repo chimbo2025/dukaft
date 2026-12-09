@@ -23,6 +23,7 @@ import { registerServiceWorker } from "@/pwa/register";
 import { cn } from "@/lib/utils";
 import { WebSessionProvider } from "@/web/session";
 import { SyncProvider } from "@/sync/provider";
+import { LockGate } from "@/features/lock/LockGate";
 
 /** Screens drawn in the navy wallet style of the prototype. */
 const BANK_PAGES = new Set(["/customers", "/reports"]);
@@ -208,7 +209,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LedgerProvider>
         <SyncProvider>
-          <AppShell />
+          <LockGate>
+            <AppShell />
+          </LockGate>
           <Toaster position="top-center" containerAriaLabel={sw.pages.notifications} />
         </SyncProvider>
       </LedgerProvider>

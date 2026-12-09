@@ -41,8 +41,9 @@ Do them in order. Each should fit in one working session.
 - [x] **14. PIN logic.** Set, check, change and remove a PIN; the recovery code; the wait after wrong tries; locking after time away. See [PIN on a shared phone](#pin-on-a-shared-phone).
       _Check:_ unit tests, including that a reload does not reset the wait.
       _Done:_ `src/features/lock/pin.ts`, tested in `pin.test.ts`.
-- [ ] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
+- [x] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
       _Check:_ in Chrome at phone size: set a PIN, reload, a wrong PIN then the right one opens the app; the recovery code removes the PIN; the web system is not locked.
+      _Done:_ `src/features/lock/` (LockGate, PinSettings); checked in `npm run check:lock` (16 checks), which also shows that a reload keeps the wait. Locking after 5 minutes away is covered by unit tests.
 
 ## PIN on a shared phone
 

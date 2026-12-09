@@ -367,6 +367,49 @@ export const sw = {
     closedDays: "Siku zilizofungwa",
   },
 
+  /** An optional PIN on a shared phone (docs/02-mobile-pilot.md). */
+  lock: {
+    title: "Weka PIN kufungua",
+    keypad: "Vitufe vya PIN",
+    digit: (n: number) => `Tarakimu ${n}`,
+    entered: (n: number, of: number) => `Tarakimu ${n} kati ya ${of}`,
+    erase: "Futa tarakimu",
+    wrong: "PIN si sahihi. Jaribu tena.",
+    wait: (seconds: number) => `Umekosea mara nyingi. Subiri sekunde ${seconds}.`,
+    forgot: "Nimesahau PIN",
+    recoveryTitle: "Fungua kwa namba ya dharura",
+    recoveryHint:
+      "Andika namba ya tarakimu 8 uliyopewa ulipoweka PIN. PIN itaondolewa, na unaweza kuweka mpya kwenye Mipangilio.",
+    recoveryCode: "Namba ya dharura",
+    recoveryWrong: "Namba hii si sahihi.",
+    open: "Fungua",
+    noCode:
+      "Huna namba ya dharura? Futa data ya programu kwenye kivinjari, kisha rudisha nakala ya kumbukumbu au unganisha simu na duka lako tena. Kumbukumbu ambazo hazikuwa kwenye nakala au mtandaoni zitapotea.",
+    backToPin: "Rudi kwenye PIN",
+    removed: "PIN imeondolewa",
+    // Settings
+    section: "PIN ya simu",
+    offHint:
+      "Simu ikitumiwa na watu wengine, weka PIN ya tarakimu 4. Programu itaiuliza ikifunguliwa, na ukirudi baada ya dakika 5.",
+    onHint: "PIN imewekwa. Programu inaiuliza ikifunguliwa, na ukirudi baada ya dakika 5.",
+    notSecret:
+      "PIN inazuia watu wasiifungue programu kwa bahati. Haifichi kumbukumbu kwa mtu mwenye ujuzi wa simu.",
+    set: "Weka PIN",
+    change: "Badilisha PIN",
+    remove: "Ondoa PIN",
+    lockNow: "Funga sasa",
+    current: "PIN ya sasa",
+    newPin: "PIN mpya (tarakimu 4)",
+    repeat: "Andika PIN mpya tena",
+    shape: "PIN ni tarakimu 4.",
+    mismatch: "PIN mbili hazifanani.",
+    changed: "PIN imebadilishwa",
+    codeTitle: "Andika namba hii ya dharura",
+    codeBody:
+      "Ukisahau PIN, namba hii itafungua programu. Iandike kwenye karatasi na uiweke mbali na simu. Haitaonyeshwa tena.",
+    codeDone: "Nimeiandika",
+  },
+
   /** Linking a phone to a shop on the server (docs/04-sync.md). */
   sync: {
     title: "Unganisha na mtandao",

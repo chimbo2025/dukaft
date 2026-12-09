@@ -21,6 +21,7 @@ import { lastBackupAt } from "@/storage/backup";
 import { isStoragePersisted } from "@/storage/indexeddb";
 import { useLedger } from "@/store/ledger";
 import { SyncCard } from "@/features/sync/SyncCard";
+import { PinSettings } from "@/features/lock/PinSettings";
 import { useSyncRole } from "@/sync/provider";
 
 export const Route = createFileRoute("/settings")({
@@ -150,6 +151,9 @@ function Settings() {
           </div>
         </div>
       </Sheet>
+
+      <SectionTitle>{sw.lock.section}</SectionTitle>
+      <PinSettings />
 
       <SectionTitle>{sw.sync.title}</SectionTitle>
       <SyncCard />
