@@ -13,6 +13,7 @@ import { readQuantity } from "@/domain/products";
 import type { ExpenseCategory, LedgerRecord, Method } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import {
+  can,
   messagesOf,
   request,
   type ApiCustomer,
@@ -30,6 +31,7 @@ export const FORM_TYPES = [
   "expense",
   "withdrawal",
   "transfer",
+  "stockCount",
 ] as const;
 export type FormType = (typeof FORM_TYPES)[number];
 
@@ -63,6 +65,7 @@ function initialValues(r: LedgerRecord | undefined) {
     customerId: r && "customerId" in r ? (r.customerId ?? "") : "",
     productId: r && "productId" in r ? (r.productId ?? "") : "",
     quantity: r && "quantity" in r && r.quantity ? String(r.quantity) : "",
+    counted: r?.type === "stockCount" ? String(r.counted) : "",
     method: (r && "method" in r && r.method ? r.method : "cash") as Method,
     category: (r?.type === "expense" ? r.category : "running") as ExpenseCategory,
     form: (r?.type === "withdrawal" ? r.form : "money") as "money" | "goods",
@@ -172,6 +175,13 @@ export function RecordForm({
         }
         break;
       }
+      case "stockCount": {
+        const found = /^\d+$/.test(v.counted) ? Number(v.counted) : null;
+        if (!v.productId) problems.push(sw.stockCount.chooseProduct);
+        if (found === null) problems.push(recordErrorText.count_invalid);
+        record = { ...base, productId: v.productId, counted: found ?? 0 };
+        break;
+      }
       case "repayment":
         record = { ...base, customerId: v.customerId, amount: amount(v.amount), method: v.method };
         if (!v.customerId) problems.push(sw.customers.chooseRequired);
@@ -235,7 +245,7 @@ export function RecordForm({
                 setErrors([]);
               }}
             >
-              {FORM_TYPES.map((t) => (
+              {FORM_TYPES.filter((t) => t !== "stockCount" || can.correct(shop.role)).map((t) => (
                 <option key={t} value={t}>
                   {sw.recordTypes[t]}
                 </option>
@@ -248,6 +258,42 @@ export function RecordForm({
         <p className="mt-2 rounded-[18px] bg-accent p-3 text-sm font-bold text-accent-foreground">
           {sw.add.correcting}
         </p>
+      )}
+
+      {type === "stockCount" && (
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <Field label={sw.stockCount.product}>
+            {(id) => (
+              <select
+                id={id}
+                className={`${selectClass} w-full`}
+                value={v.productId}
+                disabled={!!correcting}
+                onChange={(e) => set("productId")(e.target.value)}
+              >
+                <option value="">—</option>
+                {(products.data?.products ?? [])
+                  .filter((p) => p.trackStock && (!p.archivedAt || p.id === v.productId))
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.stock !== undefined && ` (${sw.stockCount.expected(p.stock)})`}
+                    </option>
+                  ))}
+              </select>
+            )}
+          </Field>
+          <Field label={sw.stockCount.counted}>
+            {(id) => (
+              <TextInput
+                id={id}
+                inputMode="numeric"
+                value={v.counted}
+                onChange={(e) => set("counted")(e.target.value.replace(/\D/g, "").slice(0, 7))}
+              />
+            )}
+          </Field>
+        </div>
       )}
 
       {(type === "sale" || (type === "expense" && v.category === "stock")) && (
@@ -334,7 +380,7 @@ export function RecordForm({
               />
             )}
           </Field>
-        ) : (
+        ) : type === "stockCount" ? null : (
           <Field label={sw.common.amount}>
             {(id) => (
               <MoneyInput

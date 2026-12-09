@@ -4,6 +4,7 @@ import { ArrowLeftRight, Home, Receipt, ShoppingCart, Wallet, type LucideIcon } 
 import { EmptyState, Page, PageHeader } from "@/components/layout";
 import type { LedgerRecord } from "@/domain/records";
 import {
+  CountForm,
   ExpenseForm,
   HouseholdForm,
   OpeningDebtForm,
@@ -18,7 +19,15 @@ import { useSync } from "@/sync/provider";
 import { cn } from "@/lib/utils";
 import { useLedger } from "@/store/ledger";
 
-const formTypes = ["sale", "repayment", "openingDebt", "expense", "household", "transfer"] as const;
+const formTypes = [
+  "sale",
+  "repayment",
+  "openingDebt",
+  "expense",
+  "household",
+  "transfer",
+  "count",
+] as const;
 type FormType = (typeof formTypes)[number];
 
 type Search = { type?: FormType; customer?: string; replaces?: string; credit?: boolean };
@@ -30,6 +39,7 @@ const titles: Record<FormType, string> = {
   expense: sw.expense.title,
   household: sw.household.title,
   transfer: sw.transfer.title,
+  count: sw.stockCount.title,
 };
 
 const recordTypeToForm: Record<LedgerRecord["type"], FormType | null> = {
@@ -40,7 +50,7 @@ const recordTypeToForm: Record<LedgerRecord["type"], FormType | null> = {
   withdrawal: "household",
   transfer: "transfer",
   dayClosing: null,
-  stockCount: null,
+  stockCount: "count",
 };
 
 export const Route = createFileRoute("/add")({
@@ -236,6 +246,9 @@ function AddScreen() {
         )}
         {type === "household" && (
           <HouseholdForm {...common} replaces={r?.type === "withdrawal" ? r : undefined} />
+        )}
+        {type === "count" && (
+          <CountForm {...common} replaces={r?.type === "stockCount" ? r : undefined} />
         )}
         {type === "transfer" && (
           <TransferForm {...common} replaces={r?.type === "transfer" ? r : undefined} />

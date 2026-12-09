@@ -9,6 +9,7 @@ import {
 } from "@/components/form";
 import { customerBalance } from "@/domain/ledger";
 import { readQuantity } from "@/domain/products";
+import { stockLevels } from "@/domain/stock";
 import { formatTsh, parseAmount } from "@/domain/money";
 import type {
   NewRecord,
@@ -20,11 +21,14 @@ import type {
   Product,
   Repayment,
   Sale,
+  StockCount,
   Transfer,
   Withdrawal,
 } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
+import { cn } from "@/lib/utils";
 import { useLedger, useToday } from "@/store/ledger";
+import { useSyncRole } from "@/sync/provider";
 import { CustomerPicker, DateField, FormIntro, ProductPicker, useSaveRecord } from "./shared";
 
 export type FormProps<T extends LedgerRecord> = {
@@ -680,4 +684,107 @@ export function TransferForm({ replaces, prefill, onSaved, onDone }: FormProps<T
       <DateField value={date} onChange={setDate} />
     </FormShell>
   );
+}
+
+/**
+ * Counting the shelf (docs/11-stock-follow-ups.md): pick a product that keeps
+ * a stock count, type what is on the shelf, see how far it is from what the
+ * app expected. Owners and managers only.
+ */
+export function CountForm({ replaces, onSaved, onDone }: FormProps<StockCount>) {
+  const { today } = useToday();
+  const { products, records } = useLedger();
+  const role = useSyncRole();
+  const [productId, setProductId] = useState(replaces?.productId ?? "");
+  const [counted, setCounted] = useState(replaces ? String(replaces.counted) : "");
+  const [date, setDate] = useState(replaces?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
+
+  const levels = useMemo(() => stockLevels(products, records), [products, records]);
+  // Correcting a count: compare with the stock as it was before the wrong one.
+  const expected = (id: string) =>
+    (levels.get(id) ?? 0) - (replaces && replaces.productId === id ? replaces.difference : 0);
+  const choices = products
+    .filter((p) => p.trackStock && (!p.archivedAt || p.id === productId))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  if (role === "employee") {
+    return <p className="mt-4 text-sm text-muted-foreground">{sw.web.roleNotAllowed}</p>;
+  }
+  if (choices.length === 0) {
+    return <p className="mt-4 text-sm text-muted-foreground">{sw.stockCount.noProducts}</p>;
+  }
+
+  const found = readCount(counted);
+  const difference = productId && found !== null ? found - expected(productId) : null;
+
+  const submit = () =>
+    run(() => {
+      const errs: string[] = [];
+      if (!productId) errs.push(sw.stockCount.chooseProduct);
+      if (found === null) errs.push(recordErrorText.count_invalid);
+      if (errs.length || found === null) return errs;
+      return { type: "stockCount", businessDate: date, productId, counted: found };
+    }, onDone);
+
+  return (
+    <FormShell onSubmit={submit} errors={errors} busy={busy}>
+      <FormIntro title={sw.stockCount.title} correcting={!!replaces} />
+      <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.stockCount.product}</p>
+      <div
+        role="radiogroup"
+        aria-label={sw.stockCount.product}
+        className="no-scrollbar -mx-[18px] mt-1 flex gap-2 overflow-x-auto px-[18px] pb-1"
+      >
+        {choices.map((p) => {
+          const on = p.id === productId;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              disabled={!!replaces}
+              onClick={() => setProductId(p.id)}
+              className={cn(
+                "min-h-14 shrink-0 rounded-2xl border px-4 py-2 text-left",
+                on ? "border-primary bg-primary/10" : "float border-border",
+              )}
+            >
+              <span className="block text-sm font-extrabold text-foreground">{p.name}</span>
+              <span className="block text-xs font-bold text-muted-foreground">
+                {sw.stockCount.expected(expected(p.id))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <Field label={sw.stockCount.counted}>
+        {(id) => (
+          <TextInput
+            id={id}
+            inputMode="numeric"
+            autoComplete="off"
+            value={counted}
+            onChange={(e) => setCounted(e.target.value.replace(/\D/g, "").slice(0, 7))}
+          />
+        )}
+      </Field>
+      {difference !== null && (
+        <p className="mt-3 rounded-3xl bg-accent p-3 text-base font-extrabold text-accent-foreground">
+          {difference === 0
+            ? sw.stockCount.same
+            : difference > 0
+              ? sw.stockCount.more(difference)
+              : sw.stockCount.less(-difference)}
+        </p>
+      )}
+      <DateField value={date} onChange={setDate} />
+    </FormShell>
+  );
+}
+
+/** What was typed as the count: a whole number from 0, or null. */
+function readCount(text: string): number | null {
+  return /^\d+$/.test(text) ? Number(text) : null;
 }

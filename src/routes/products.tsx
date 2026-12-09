@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClipboardList, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { SecondaryButton } from "@/components/form";
@@ -116,6 +116,16 @@ function Products() {
         <p className="mb-3 text-[13px] text-muted-foreground">{sw.products.readOnly}</p>
       )}
 
+      {mayEdit && products.some((p) => p.trackStock && !p.archivedAt) && (
+        <Link
+          to="/add"
+          search={{ type: "count" }}
+          className="glass mb-4 flex min-h-14 w-full items-center justify-center gap-2 rounded-[1.25rem] text-[15px] font-bold text-primary"
+        >
+          <ClipboardList className="h-5 w-5" aria-hidden />
+          {sw.stockCount.open}
+        </Link>
+      )}
       {lowCount > 0 && (
         <p className="mb-3 rounded-3xl bg-deni-soft p-3 text-sm font-bold text-deni">
           {sw.products.lowCount(lowCount)}
