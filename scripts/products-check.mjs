@@ -58,6 +58,25 @@ try {
     `click("Sukari kilo 1"); await sleep(300); click("Rudisha bidhaa"); await sleep(600);
      return !document.body.innerText.includes("Bidhaa zilizofichwa");`,
   );
+  await step(
+    "a warning level of 10 is set; 12 left is not low",
+    `click("Sukari kilo 1"); await sleep(300);
+     fill("Nionye zikibaki (si lazima)", "10"); click("Hifadhi", "form button"); await sleep(600);
+     return document.body.innerText.includes("Zilizobaki: 12") && !document.body.innerText.includes("Zinaisha");`,
+  );
+  await go("/add?type=sale", "Bei jumla (TSh)");
+  await step(
+    "selling 3 leaves 9, which is low",
+    `click("Sukari kilo 1", "[role=radio]"); await sleep(200);
+     fill("Idadi", "3"); click("Hifadhi", "button[type=submit]");
+     return await waitText("Imehifadhiwa");`,
+  );
+  await go("/products", "Sukari kilo 1");
+  await step(
+    "the list marks it and counts the low products",
+    `return await waitText("Bidhaa 1 zinaisha") && document.body.innerText.includes("Zilizobaki: 9");`,
+  );
+  await screenshot("03-low");
   check("the page fits the phone width", await noSideScroll());
   check("no page errors", pageErrors.length === 0, pageErrors.join("; "));
   check("no console errors", consoleErrors.length === 0, consoleErrors.join("; "));

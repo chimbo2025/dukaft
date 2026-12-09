@@ -10,10 +10,17 @@ export type ProductInput = {
   cost: string;
   trackStock: boolean;
   openingStock: string;
+  /** Empty means no warning. */
+  lowStockAt?: string;
 };
 
 export type ProductError =
-  "name_required" | "price_invalid" | "cost_invalid" | "opening_stock_invalid" | "not_found";
+  | "name_required"
+  | "price_invalid"
+  | "cost_invalid"
+  | "opening_stock_invalid"
+  | "low_stock_invalid"
+  | "not_found";
 
 export type CheckedProduct = {
   name: string;
@@ -21,6 +28,7 @@ export type CheckedProduct = {
   cost?: number;
   trackStock: boolean;
   openingStock: number;
+  lowStockAt?: number;
 };
 
 function optionalAmount(text: string): { ok: true; value?: number } | { ok: false } {
@@ -43,6 +51,11 @@ export function checkProduct(
   const stockText = input.openingStock.replace(/[\s,]/g, "");
   const stock = stockText === "" ? 0 : /^\d+$/.test(stockText) ? Number(stockText) : NaN;
   if (!Number.isSafeInteger(stock) || stock > MAX_STOCK) errors.push("opening_stock_invalid");
+  const lowText = (input.lowStockAt ?? "").replace(/[\s,]/g, "");
+  const low = lowText === "" ? undefined : /^\d+$/.test(lowText) ? Number(lowText) : NaN;
+  if (low !== undefined && (!Number.isSafeInteger(low) || low > MAX_STOCK)) {
+    errors.push("low_stock_invalid");
+  }
   if (errors.length || !price.ok || !cost.ok) return { ok: false, error: errors };
   return {
     ok: true,
@@ -52,6 +65,7 @@ export function checkProduct(
       ...(cost.value !== undefined ? { cost: cost.value } : {}),
       trackStock: input.trackStock,
       openingStock: stock,
+      ...(low !== undefined ? { lowStockAt: low } : {}),
     },
   };
 }

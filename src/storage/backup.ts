@@ -107,6 +107,7 @@ const backupSchema = z.object({
         cost: amount.optional(),
         trackStock: z.boolean(),
         openingStock: z.number().int().min(0),
+        lowStockAt: z.number().int().min(0).optional(),
         archivedAt: timestamp.optional(),
         createdAt: timestamp,
       }),

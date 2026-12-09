@@ -29,6 +29,7 @@ export function ProductForm({
   const [cost, setCost] = useState(product?.cost?.toString() ?? "");
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
+  const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<ProductError[]>([]);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,7 @@ export function ProductForm({
     setBusy(true);
     setFailed(false);
     try {
-      const input = { name, price, cost, trackStock, openingStock };
+      const input = { name, price, cost, trackStock, openingStock, lowStockAt };
       const result = product
         ? await ledger.updateProduct(product.id, input)
         : await ledger.addProduct(input);
@@ -111,6 +112,24 @@ export function ProductForm({
               autoComplete="off"
               value={openingStock}
               onChange={(e) => setOpeningStock(e.target.value.replace(/\D/g, "").slice(0, 7))}
+            />
+          )}
+        </Field>
+      )}
+      {trackStock && (
+        <Field
+          label={sw.products.lowStockAt}
+          hint={sw.products.lowStockAtHint}
+          error={problem("low_stock_invalid")}
+        >
+          {(id, describedBy) => (
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              inputMode="numeric"
+              autoComplete="off"
+              value={lowStockAt}
+              onChange={(e) => setLowStockAt(e.target.value.replace(/\D/g, "").slice(0, 7))}
             />
           )}
         </Field>

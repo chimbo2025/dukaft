@@ -56,4 +56,24 @@ describe("checkProduct", () => {
     expect(checkProduct(input({ openingStock: "1000001" }))).toMatchObject({ ok: false });
     expect(checkProduct(input({ openingStock: "1000000" })).ok).toBe(true);
   });
+
+  it("reads an optional low-stock level", () => {
+    const base = { name: "Sukari", price: "", cost: "", trackStock: true, openingStock: "10" };
+    expect(checkProduct({ ...base, lowStockAt: "3" })).toMatchObject({
+      ok: true,
+      value: { lowStockAt: 3 },
+    });
+    expect(checkProduct({ ...base, lowStockAt: "0" })).toMatchObject({
+      ok: true,
+      value: { lowStockAt: 0 },
+    });
+    const none = checkProduct({ ...base, lowStockAt: "" });
+    expect(none.ok && "lowStockAt" in none.value).toBe(false);
+    for (const bad of ["-1", "1.5", "abc", "1000001"]) {
+      expect(checkProduct({ ...base, lowStockAt: bad })).toEqual({
+        ok: false,
+        error: ["low_stock_invalid"],
+      });
+    }
+  });
 });

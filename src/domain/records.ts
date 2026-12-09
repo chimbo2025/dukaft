@@ -132,6 +132,8 @@ export type Product = {
   trackStock: boolean;
   /** The count when tracking started. */
   openingStock: number;
+  /** Warn when the stock on hand is at or below this (docs/11-stock-follow-ups.md). */
+  lowStockAt?: number;
   archivedAt?: string;
   createdAt: string;
 };

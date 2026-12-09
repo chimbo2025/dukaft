@@ -26,3 +26,9 @@ export function stockLevels(
   }
   return levels;
 }
+
+/** True when the product has a warning level and its stock is at or below it. */
+export function isLowStock(product: Product, levels: ReadonlyMap<string, number>): boolean {
+  const stock = levels.get(product.id);
+  return product.lowStockAt !== undefined && stock !== undefined && stock <= product.lowStockAt;
+}

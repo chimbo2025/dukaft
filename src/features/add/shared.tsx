@@ -5,7 +5,7 @@ import { Chips, Field, TextInput } from "@/components/form";
 import { Initials } from "@/components/layout";
 import { customerBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
-import { stockLevels } from "@/domain/stock";
+import { isLowStock, stockLevels } from "@/domain/stock";
 import type { LedgerRecord, NewRecord, Product } from "@/domain/records";
 import type { RecordError } from "@/domain/validation";
 import { recordErrorText, sw } from "@/i18n/sw";
@@ -292,6 +292,7 @@ export function ProductPicker({
                   {[
                     p.price !== undefined ? formatTsh(p.price) : null,
                     stock.has(p.id) ? sw.products.stockLeft(stock.get(p.id)!) : null,
+                    isLowStock(p, stock) ? sw.products.low : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}

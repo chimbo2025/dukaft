@@ -6,7 +6,7 @@ import { SecondaryButton } from "@/components/form";
 import { Card, EmptyState, Page, PageHeader, SectionTitle, Sheet } from "@/components/layout";
 import { formatTsh } from "@/domain/money";
 import type { Product } from "@/domain/records";
-import { stockLevels } from "@/domain/stock";
+import { isLowStock, stockLevels } from "@/domain/stock";
 import { ProductForm } from "@/features/products/ProductForm";
 import { sw } from "@/i18n/sw";
 import { useLedger } from "@/store/ledger";
@@ -33,6 +33,8 @@ function Products() {
       hidden: products.filter((p) => p.archivedAt).sort(byName),
     };
   }, [products]);
+
+  const lowCount = active.filter((p) => isLowStock(p, stock)).length;
 
   async function archive(product: Product, archived: boolean) {
     await ledger.setProductArchived(product.id, archived);
@@ -73,6 +75,11 @@ function Products() {
             <small className="block truncate text-[12.5px] text-muted-foreground">
               {p.price !== undefined ? formatTsh(p.price) : sw.products.noPrice}
               {stock.has(p.id) && ` · ${sw.products.stockLeft(stock.get(p.id)!)}`}
+              {isLowStock(p, stock) && (
+                <b className="ml-1.5 rounded-full bg-deni-soft px-2 py-0.5 text-[11px] text-deni">
+                  {sw.products.low}
+                </b>
+              )}
             </small>
           </span>
         </button>
@@ -109,6 +116,11 @@ function Products() {
         <p className="mb-3 text-[13px] text-muted-foreground">{sw.products.readOnly}</p>
       )}
 
+      {lowCount > 0 && (
+        <p className="mb-3 rounded-3xl bg-deni-soft p-3 text-sm font-bold text-deni">
+          {sw.products.lowCount(lowCount)}
+        </p>
+      )}
       {active.length === 0 ? (
         <EmptyState>{sw.products.none}</EmptyState>
       ) : (

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Product } from "./records";
 import { voidRecord } from "./records";
-import { stockLevels } from "./stock";
+import { isLowStock, stockLevels } from "./stock";
 import { expense, sale } from "./test-records";
 
 const DAY = "2026-12-07";
@@ -44,5 +44,25 @@ describe("stockLevels (the same story as the server's tests/test_stock.py)", () 
     ];
     const levels = stockLevels([product("unga"), product("sukari", { openingStock: 4 })], records);
     expect([levels.get("unga"), levels.get("sukari")]).toEqual([5, 3]);
+  });
+});
+
+describe("isLowStock", () => {
+  const low = (p: Product, sold = 0) =>
+    isLowStock(p, stockLevels([p], sold ? [sale(DAY, { productId: p.id, quantity: sold })] : []));
+
+  it("is low at the level and below it, not above", () => {
+    const p = product("sukari", { openingStock: 10, lowStockAt: 3 });
+    expect([low(p, 6), low(p, 7), low(p, 8), low(p, 20)]).toEqual([false, true, true, true]);
+  });
+
+  it("is never low without a level, or when stock is not tracked", () => {
+    expect(low(product("a", { openingStock: 0 }))).toBe(false);
+    expect(low(product("b", { trackStock: false, lowStockAt: 5 }))).toBe(false);
+  });
+
+  it("a level of 0 warns only when it runs out", () => {
+    const p = product("c", { openingStock: 2, lowStockAt: 0 });
+    expect([low(p, 1), low(p, 2)]).toEqual([false, true]);
   });
 });
