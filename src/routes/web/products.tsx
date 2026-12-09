@@ -27,6 +27,10 @@ export const Route = createFileRoute("/web/products")({
   component: ProductsPage,
 });
 
+/** At or below the warning level; the server works out `stock`. */
+const isLow = (p: ApiProduct) =>
+  p.lowStockAt !== undefined && p.stock !== undefined && p.stock <= p.lowStockAt;
+
 function ProductsPage() {
   const shop = useShop();
   const products = useProducts(shop);
@@ -79,7 +83,14 @@ function ProductsPage() {
               <td className={cn(tdClass, "hidden text-right tabular-nums sm:table-cell")}>
                 {p.trackStock ? p.openingStock : "—"}
               </td>
-              <td className={cn(tdClass, "text-right font-bold tabular-nums")}>{p.stock ?? "—"}</td>
+              <td className={cn(tdClass, "text-right font-bold tabular-nums")}>
+                {p.stock ?? "—"}
+                {isLow(p) && (
+                  <span className="ml-2 rounded-full bg-deni-soft px-2 py-0.5 text-[11px] text-deni">
+                    {sw.products.low}
+                  </span>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -103,6 +114,11 @@ function ProductsPage() {
       />
       {!can.correct(shop.role) && (
         <p className="mb-3 text-sm text-muted-foreground">{sw.products.readOnly}</p>
+      )}
+      {active.some(isLow) && (
+        <p className="mb-3 rounded-[18px] bg-deni-soft p-3 text-sm font-bold text-deni">
+          {sw.products.lowCount(active.filter(isLow).length)}
+        </p>
       )}
       {products.isPending ? (
         <Loading />
@@ -158,6 +174,7 @@ function ProductForm({
   const [cost, setCost] = useState(product?.cost?.toString() ?? "");
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
+  const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<string[]>([]);
 
   const done = async () => {
@@ -182,7 +199,7 @@ function ProductForm({
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const checked = checkProduct({ name, price, cost, trackStock, openingStock });
+    const checked = checkProduct({ name, price, cost, trackStock, openingStock, lowStockAt });
     if (!checked.ok) {
       setErrors(checked.error.map((code) => sw.products.errors[code]));
       return;
@@ -194,6 +211,7 @@ function ProductForm({
       cost: v.cost ?? null,
       trackStock: v.trackStock,
       openingStock: v.openingStock,
+      lowStockAt: v.lowStockAt ?? null,
     });
   }
 
@@ -238,6 +256,18 @@ function ProductForm({
               inputMode="numeric"
               value={openingStock}
               onChange={(e) => setOpeningStock(e.target.value.replace(/\D/g, "").slice(0, 7))}
+            />
+          )}
+        </Field>
+      )}
+      {trackStock && (
+        <Field label={sw.products.lowStockAt} hint={sw.products.lowStockAtHint}>
+          {(id) => (
+            <TextInput
+              id={id}
+              inputMode="numeric"
+              value={lowStockAt}
+              onChange={(e) => setLowStockAt(e.target.value.replace(/\D/g, "").slice(0, 7))}
             />
           )}
         </Field>

@@ -27,8 +27,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **2. Phone: store, edit and show it.** Type, IndexedDB, backup, sync engine, the product form, and the "low" mark and count on the list and picker.
       _Check:_ unit tests for "is low" (at the level, below, no level, not tracking); in Chrome: set a level, sell down to it, the mark appears.
       _Done:_ `lowStockAt` on the phone's `Product`, in the form check, backups and the sync engine; `isLowStock` in `src/domain/stock.ts`; the "Zinaisha" mark and count on the product list and picker. Browser check: `npm run check:products`.
-- [ ] **3. Web: edit and show it.** The field in the product form; the mark and count on the web's product page.
+- [x] **3. Web: edit and show it.** The field in the product form; the mark and count on the web's product page.
       _Check:_ in Chrome: set a level on the web, it shows on a linked phone.
+      _Done:_ the level in the web product form, the "Zinaisha" mark and count on the web page (from the server's `stock`). Browser check: `npm run check:products-web`.
 
 ### B. Counting the shelf
 
