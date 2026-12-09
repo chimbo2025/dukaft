@@ -13,6 +13,7 @@ import {
   type DaySummary,
 } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
+import { realProfit, type RealProfit } from "@/domain/real-profit";
 import { isActive } from "@/domain/records";
 import { formatDate, sw, weekdayLabel } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/reports")({
 type Range = "week" | "month";
 
 function Reports() {
-  const { records, shop } = useLedger();
+  const { records, shop, products } = useLedger();
   const { today } = useToday();
   const [range, setRange] = useState<Range>("week");
 
@@ -62,8 +63,12 @@ function Reports() {
     }
     const top = [...items.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
     const max = Math.max(1, ...bars.flatMap((b) => [b.sales, b.out]));
-    return { total, bars, top, max, from };
-  }, [records, today, range]);
+    const real = realProfit(
+      records.filter((r) => r.businessDate >= from && r.businessDate <= today),
+      products,
+    );
+    return { total, bars, top, max, from, real };
+  }, [records, products, today, range]);
 
   const t = view.total;
   const breakdown: [string, number, "in" | "out" | "deni"][] = [
@@ -147,6 +152,7 @@ function Reports() {
       {/* The light sheet: breakdown and top items (.bs, .pr). */}
       <BankSheet>
         <Profit sales={t.sales} running={t.runningExpenses} margin={shop?.margin} />
+        <RealProfitBox real={view.real} />
         <div className="flex items-center justify-between text-[17px] font-bold">
           {sw.reports.breakdown}
         </div>
@@ -248,6 +254,34 @@ function Profit({
         </div>
       </dl>
       <p className="mt-2 text-[12.5px] text-muted-foreground">{sw.reports.profitHow}</p>
+    </section>
+  );
+}
+
+/** Real profit for the sales that name a product with a cost, and how much of the sales it covers. */
+function RealProfitBox({ real }: { real: RealProfit }) {
+  if (real.counted === 0) return null;
+  return (
+    <section aria-labelledby="real-profit" className="mb-4 rounded-[18px] bg-muted p-3.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="real-profit" className="text-[15px] font-bold text-foreground">
+          {sw.reports.realProfit}
+        </h2>
+        <b
+          className={cn(
+            "text-lg font-extrabold tabular-nums",
+            real.profit < 0 ? "text-expense" : "text-sale",
+          )}
+        >
+          {real.profit < 0 ? "−" : ""}
+          {formatTsh(Math.abs(real.profit))}
+        </b>
+      </div>
+      <p className="mt-2 text-[13px] text-muted-foreground">
+        {sw.reports.realProfitCounted(real.counted)}
+        {real.leftOut > 0 && ` · ${sw.reports.realProfitLeftOut(real.leftOut)}`}
+      </p>
+      <p className="mt-1 text-[12.5px] text-muted-foreground">{sw.reports.realProfitHow}</p>
     </section>
   );
 }

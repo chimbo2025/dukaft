@@ -30,7 +30,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot |
 | 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) is last, after everything else          |
 | 8    | Products & stock                      | Ledger is in daily use          | Built: [10-products.md](10-products.md); all 7 tasks done, needs a real shop to try it              |
-| 9    | Stock follow-ups                      | Products & stock is built       | Planned: [11-stock-follow-ups.md](11-stock-follow-ups.md); AI model stays last                      |
+| 9    | Stock follow-ups                      | Products & stock is built       | Built: [11-stock-follow-ups.md](11-stock-follow-ups.md); all 8 tasks done; AI model stays last      |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 

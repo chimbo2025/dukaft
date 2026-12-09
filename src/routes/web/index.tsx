@@ -5,7 +5,16 @@ import { addDays, businessDate } from "@/domain/dates";
 import { formatTsh } from "@/domain/money";
 import { formatDate, formatTime, sw, weekdayLabel } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { can, has, messagesOf, query, request, type Device, type Summary } from "@/web/api";
+import {
+  can,
+  has,
+  messagesOf,
+  query,
+  request,
+  type ApiRealProfit,
+  type Device,
+  type Summary,
+} from "@/web/api";
 import { useShop } from "@/web/session";
 import { ErrorBox, Loading, NotIncluded, Panel, StatCard, WebHeader, selectClass } from "@/web/ui";
 
@@ -140,6 +149,7 @@ function Overview() {
                 ))}
               </dl>
               <WebProfit summary={s} manage={can.manageShop(shop.role)} />
+              <WebRealProfit real={s.realProfit} />
             </Panel>
             <Panel title={sw.reports.topItems}>
               {s.topItems.length === 0 ? (
@@ -320,6 +330,34 @@ function WebProfit({ summary, manage }: { summary: Summary; manage: boolean }) {
         </div>
       </dl>
       <p className="mt-2 text-xs text-muted-foreground">{sw.reports.profitHow}</p>
+    </section>
+  );
+}
+
+/** Real profit from product costs, shown under the estimate (docs/11-stock-follow-ups.md). */
+function WebRealProfit({ real }: { real: ApiRealProfit | undefined }) {
+  if (!real || real.counted === 0) return null;
+  return (
+    <section aria-labelledby="web-real-profit" className="mt-3 rounded-[14px] bg-muted p-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id="web-real-profit" className="text-sm font-bold text-foreground">
+          {sw.reports.realProfit}
+        </h3>
+        <b
+          className={cn(
+            "text-lg font-bold tabular-nums",
+            real.profit < 0 ? "text-expense" : "text-sale",
+          )}
+        >
+          {real.profit < 0 ? "−" : ""}
+          {formatTsh(Math.abs(real.profit))}
+        </b>
+      </div>
+      <p className="mt-1.5 text-xs text-muted-foreground">
+        {sw.reports.realProfitCounted(real.counted)}
+        {real.leftOut > 0 && ` · ${sw.reports.realProfitLeftOut(real.leftOut)}`}
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{sw.reports.realProfitHow}</p>
     </section>
   );
 }

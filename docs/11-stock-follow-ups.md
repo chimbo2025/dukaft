@@ -48,8 +48,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **7. Work out real profit.** `realProfit(records, products)` on the phone and the same on the server: profit, and how many sales were left out.
       _Check:_ unit tests (cost set, no cost, voided sale, product without cost, archived product); the server and the phone give the same figure.
       _Done:_ `realProfit` in `src/domain/real-profit.ts` and `real_profit` in `ledger/rules.py`, returning the profit, how many sales were counted and left out, and what the counted sales brought in; both tested with the same story. Showing it is task 8.
-- [ ] **8. Show it.** On the phone's reports and the web's overview, under the estimate, with the left-out count in words.
+- [x] **8. Show it.** On the phone's reports and the web's overview, under the estimate, with the left-out count in words.
       _Check:_ in Chrome: sales of products with a cost give a real figure; the estimate is unchanged.
+      _Done:_ a "Faida halisi" box under the estimate on the phone's reports (last 7 or 30 days) and the web overview (the summary's `realProfit`), with how many sales it covers and how many were left out. Browser check: `npm run check:real-profit`.
 
 ## Later
 

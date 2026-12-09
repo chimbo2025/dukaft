@@ -401,6 +401,11 @@ export const sw = {
     profitNoMargin:
       "Weka asilimia ya faida yako kwenye Mipangilio, uone makadirio ya faida. Mauzo ukitoa matumizi si faida.",
     profitSetMargin: "Weka asilimia",
+    realProfit: "Faida halisi",
+    realProfitCounted: (n: number) => `Kutoka mauzo ${n} ya bidhaa zenye bei ya kununua`,
+    realProfitLeftOut: (n: number) =>
+      `Mauzo ${n} hayajahesabiwa kwa sababu hayana bidhaa au bei ya kununua`,
+    realProfitHow: "Ni bei ya kuuza ukitoa bei ya kununua ya bidhaa zilizouzwa, kwa bei ya sasa.",
   },
 
   settings: {

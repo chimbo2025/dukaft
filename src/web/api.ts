@@ -108,6 +108,7 @@ export type Summary = {
   cashToday: number;
   closedDays: number;
   margin: number | null;
+  realProfit?: ApiRealProfit;
 };
 
 export type Totals = {
@@ -128,6 +129,9 @@ export type Totals = {
   /** In the range's total only: sales × margin − running expenses; null without a margin. */
   estimatedProfit?: number | null;
 };
+
+/** Profit of the sales that name a product with a cost (docs/11-stock-follow-ups.md). */
+export type ApiRealProfit = { profit: number; counted: number; leftOut: number; soldTotal: number };
 
 export type CashPosition = {
   date: string;
