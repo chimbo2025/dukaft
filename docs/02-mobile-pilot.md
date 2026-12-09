@@ -38,6 +38,22 @@ Do them in order. Each should fit in one working session.
       _Done:_ all text is in `src/i18n/sw.ts` and the page language is `sw`. Reviewed in December 2026; no corrections were needed.
 - [ ] **13. Pre-pilot check.** One full practice day on a low-cost Android phone, offline.
       _Status:_ the same day runs in headless Chrome in `npm run check:app`. Waiting for the phone; follow [pilot-practice-day.md](pilot-practice-day.md).
+- [ ] **14. PIN logic.** Set, check, change and remove a PIN; the recovery code; the wait after wrong tries; locking after time away. See [PIN on a shared phone](#pin-on-a-shared-phone).
+      _Check:_ unit tests, including that a reload does not reset the wait.
+- [ ] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
+      _Check:_ in Chrome at phone size: set a PIN, reload, a wrong PIN then the right one opens the app; the recovery code removes the PIN; the web system is not locked.
+
+## PIN on a shared phone
+
+Decided 9 December 2026, for a phone that an owner and an employee, or family, share.
+
+- **Optional, set in Settings.** Four digits, one PIN for the phone. The phone app has no roles, so it is not a PIN per person.
+- **Kept on this phone only.** The PIN is stored as a salted hash (PBKDF2), apart from the shop's data: it is not in backups and is not synced. Restoring a backup keeps the phone's PIN.
+- **When it asks.** When the app is opened, and when it comes back after 5 minutes away. Settings has "lock now".
+- **Wrong tries.** After 5 wrong tries the lock screen waits 30 seconds before the next try, and the wait doubles after each further wrong try (up to 15 minutes). Reloading the page does not reset it.
+- **Forgotten PIN.** When the PIN is set, the phone shows an 8-digit recovery code once, to write down and keep away from the phone. Entering it on the lock screen removes the PIN. Without the code, the way back is clearing the app's data and restoring a backup, or linking the phone to the shop again if it was linked.
+- **What it is for.** It keeps out casual use. It is not encryption: someone with the phone and technical skill can still read the browser's data.
+- **The web system is not affected:** it has its own login.
 
 ## Ready for shops when
 

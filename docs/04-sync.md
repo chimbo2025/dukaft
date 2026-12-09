@@ -52,4 +52,4 @@ Phones keep working offline exactly as before. A phone that is linked to a shop 
 
 ## Later
 
-Sync of a shop with more than one branch; telling a phone that its shop was suspended before it tries to send; a PIN on shared phones (open decision in [00-overview.md](00-overview.md)).
+Sync of a shop with more than one branch; telling a phone that its shop was suspended before it tries to send. (A PIN on shared phones is decided in [02-mobile-pilot.md](02-mobile-pilot.md#pin-on-a-shared-phone); it stays on the phone and is not synced.)
