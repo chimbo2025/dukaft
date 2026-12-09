@@ -56,8 +56,9 @@ Do them in order. Each should fit in one working session.
 - [x] **9. Estimated profit.** The shop's `margin` ([01-data-model.md](01-data-model.md#profit)): stored, in the shop's JSON, changed by owners (API and sync), and the estimate in the summary.
       _Check:_ tests for the margin's limits, who may change it, and the estimate with and without a margin.
       _Done:_ `Shop.margin`; `PATCH shops/<shop>` and sync take `margin` (a phone that leaves it out changes nothing); the summary has `margin` and `total.estimatedProfit`. Tested in `tests/test_profit.py`.
-- [ ] **10. Password reset by email.** `POST auth/password/forgot` and `POST auth/password/reset`; the email text; email settings from the environment (console by default); the link's address from `WEB_URL`.
-      _Check:_ tests: the same answer for known and unknown emails and no email for unknown, inactive or wrong-case-insensitive cases handled, a link works once and not after an hour, a weak password is refused, all logins end after a reset, the attempts are limited.
+- [x] **10. Password reset by email.** `POST auth/password/forgot` and `POST auth/password/reset`; the email text; email settings from the environment (console by default); the link's address from `WEB_URL`.
+      _Check:_ tests: the same answer for known and unknown emails and no email for unknown or inactive accounts, the email matched without regard to case, a link works once and not after an hour, a weak password is refused, all logins end after a reset, the attempts are limited.
+      _Done:_ `PasswordForgotView` and `PasswordResetView` in `accounts/api.py`, using Django's one-use reset token; mail through `MAILERS` (console, file or SMTP by environment). Tested in `tests/test_password_reset.py`.
 
 ## Later
 
