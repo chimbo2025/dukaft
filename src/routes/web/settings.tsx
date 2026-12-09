@@ -153,6 +153,7 @@ function ShopDetails() {
     location: shop.location,
     openingCash: String(shop.openingCash || ""),
     openingDate: shop.openingDate,
+    margin: shop.margin?.toString() ?? "",
   });
   const [errors, setErrors] = useState<string[]>([]);
   const save = useMutation({
@@ -164,6 +165,7 @@ function ShopDetails() {
           location: form.location.trim(),
           openingCash: Number(form.openingCash || "0"),
           openingDate: form.openingDate,
+          margin: form.margin === "" ? null : Number(form.margin),
         },
       }),
     onSuccess: async () => {
@@ -217,6 +219,18 @@ function ShopDetails() {
               max={businessDate()}
               value={form.openingDate}
               onChange={(e) => setForm({ ...form, openingDate: e.target.value })}
+            />
+          )}
+        </Field>
+        <Field label={sw.settings.margin} hint={sw.settings.marginHint}>
+          {(id, describedBy) => (
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              inputMode="numeric"
+              maxLength={2}
+              value={form.margin}
+              onChange={(e) => setForm({ ...form, margin: e.target.value.replace(/\D/g, "") })}
             />
           )}
         </Field>

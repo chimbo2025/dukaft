@@ -5,7 +5,9 @@ import {
   customerBalance,
   customerBalances,
   daySummary,
+  estimatedProfit,
   expectedCash,
+  isMargin,
   moneyIn,
   moneyMovement,
   moneyOut,
@@ -277,5 +279,28 @@ describe("closing difference", () => {
   it("is positive for extra cash and negative for missing cash", () => {
     expect(closingDifference({ expectedCash: 56400, countedCash: 56000 })).toBe(-400);
     expect(closingDifference({ expectedCash: 1000, countedCash: 1500 })).toBe(500);
+  });
+});
+
+describe("estimated profit", () => {
+  it("is sales times the margin, less running expenses only", () => {
+    const s = { sales: 100_000, runningExpenses: 5_000 };
+    expect(estimatedProfit(s, 20)).toBe(15_000);
+    expect(estimatedProfit(s, undefined)).toBeNull();
+  });
+
+  it("rounds to the shilling like the server", () => {
+    expect(estimatedProfit({ sales: 1_250, runningExpenses: 0 }, 15)).toBe(188);
+    expect(estimatedProfit({ sales: 1_230, runningExpenses: 0 }, 15)).toBe(185);
+  });
+
+  it("can be a loss", () => {
+    expect(estimatedProfit({ sales: 10_000, runningExpenses: 3_000 }, 10)).toBe(-2_000);
+  });
+
+  it("takes a whole margin from 1 to 90", () => {
+    for (const ok of [1, 20, 90]) expect(isMargin(ok)).toBe(true);
+    for (const bad of [0, 91, 20.5, "20", null, undefined, Number.NaN])
+      expect(isMargin(bad)).toBe(false);
   });
 });

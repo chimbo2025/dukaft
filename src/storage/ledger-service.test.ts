@@ -40,6 +40,20 @@ describe("ledger service", () => {
     });
   });
 
+  it("sets, keeps and clears the shop's margin", async () => {
+    const { ledger } = await setup();
+    expect(await ledger.updateShop({ name: "Duka", location: "", margin: 95 })).toEqual({
+      ok: false,
+      error: "margin_invalid",
+    });
+    await ledger.updateShop({ name: "Duka", location: "", margin: 20 });
+    expect(ledger.getData().shop!.margin).toBe(20);
+    await ledger.updateShop({ name: "Duka Jipya", location: "" });
+    expect(ledger.getData().shop!.margin).toBe(20);
+    await ledger.updateShop({ name: "Duka Jipya", location: "", margin: null });
+    expect("margin" in ledger.getData().shop!).toBe(false);
+  });
+
   it("saves records so they are there after reopening", async () => {
     const { store, ledger } = await setup();
     await ledger.addRecord({

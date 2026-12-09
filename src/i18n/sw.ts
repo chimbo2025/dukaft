@@ -332,8 +332,14 @@ export const sw = {
     topItems: "Bidhaa 5 zinazouzwa zaidi",
     breakdown: "Mchanganuo",
     noSales: "Bado hakuna mauzo.",
-    profitNote:
-      "Faida halisi haionyeshwi bado, kwa sababu bei ya kununua bidhaa haijaandikwa. Mauzo ukitoa matumizi si faida.",
+    profit: "Faida (makadirio)",
+    profitSales: (margin: number) => `Mauzo × ${margin}%`,
+    profitRunning: "Ukitoa gharama za duka",
+    profitHow:
+      "Ni makadirio: mauzo mara asilimia ya faida yako, ukitoa gharama za duka. Kununua bidhaa hakutolewi, kwa sababu asilimia tayari inahesabu bei ya kununua.",
+    profitNoMargin:
+      "Weka asilimia ya faida yako kwenye Mipangilio, uone makadirio ya faida. Mauzo ukitoa matumizi si faida.",
+    profitSetMargin: "Weka asilimia",
   },
 
   settings: {
@@ -365,6 +371,10 @@ export const sw = {
     version: "Toleo la majaribio",
     since: "Tangu",
     closedDays: "Siku zilizofungwa",
+    margin: "Asilimia ya faida (si lazima)",
+    marginHint:
+      "Kati ya kila shilingi 100 za mauzo, faida ni shilingi ngapi? Mfano: ukinunua kwa 800 na kuuza kwa 1,000, andika 20. Inatumika kukadiria faida kwenye Ripoti.",
+    marginInvalid: "Andika namba kamili kati ya 1 na 90, au acha tupu.",
   },
 
   /** An optional PIN on a shared phone (docs/02-mobile-pilot.md). */
@@ -671,6 +681,7 @@ export const serverErrorText: Record<string, string> = {
   password_password_too_similar: "Nenosiri linafanana sana na barua pepe au jina.",
   shop_name_required: "Andika jina la duka.",
   location_invalid: "Mahali ni refu mno.",
+  margin_invalid: "Asilimia ya faida ni namba kamili kati ya 1 na 90.",
   signup_closed: "Kufungua akaunti mpya kumefungwa kwa sasa.",
   role_invalid: "Chagua kazi.",
   already_member: "Mtu huyu tayari yuko kwenye duka hili.",

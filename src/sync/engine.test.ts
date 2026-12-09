@@ -363,6 +363,29 @@ describe("sync engine", () => {
     expect(ledger.getData().shop!.name).toBe("Duka la Wavuti");
   });
 
+  it("the margin travels both ways, and a rename never clears one set on the web", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    server.shop.margin = 15;
+    await sync.syncNow();
+    expect(ledger.getData().shop!.margin).toBe(15);
+
+    // The web changes the margin while the phone renames the shop: the rename sends no margin.
+    server.shop.margin = 30;
+    await ledger.updateShop({ name: "Duka Jipya", location: "Mjini" });
+    await sync.syncNow();
+    expect(server.shop.name).toBe("Duka Jipya");
+    expect(server.shop.margin).toBe(30);
+    expect(ledger.getData().shop!.margin).toBe(30);
+
+    await ledger.updateShop({ name: "Duka Jipya", location: "Mjini", margin: 22 });
+    await sync.syncNow();
+    expect(server.shop.margin).toBe(22);
+    await ledger.updateShop({ name: "Duka Jipya", location: "Mjini", margin: null });
+    await sync.syncNow();
+    expect(server.shop.margin).toBeNull();
+  });
+
   it("remembers nothing new when offline and says so", async () => {
     const { server, ledger, sync, linkUp } = await phone();
     await linkUp();

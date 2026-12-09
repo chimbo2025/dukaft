@@ -95,6 +95,11 @@ export type Shop = {
   createdAt: string;
   /** Sample shop for trying the app; can be cleared to start for real. */
   demo?: boolean;
+  /**
+   * Out of every 100 shillings of sales, how many are profit (1 to 90), for
+   * the estimated profit (docs/01-data-model.md, "Profit"). Absent until set.
+   */
+  margin?: number;
 };
 
 export type Customer = {

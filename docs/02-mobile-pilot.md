@@ -30,7 +30,7 @@ Do them in order. Each should fit in one working session.
 - [x] **8. Corrections.** Void with a reason, and re-enter. History stays visible.
 - [x] **9. Daily closing.** Expected against counted cash, difference and note.
 - [x] **10. Home and reports.** Rebuild on the new records and replace the misleading profit figure.
-      _Done:_ reports show sales, money in and out, credit, top items and a note on why profit is not shown yet.
+      _Done:_ reports show sales, money in and out, credit and top items. (Profit was added later as an estimate: task 16.)
 - [x] **11. Backup and restore.** Export to a file and restore it on another phone.
       _Check:_ totals match after restoring.
       _Done:_ download or share a JSON file from Settings; restore from Settings or the setup screen, after a confirmation. Checked in `npm run check:app`.
@@ -44,8 +44,9 @@ Do them in order. Each should fit in one working session.
 - [x] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
       _Check:_ in Chrome at phone size: set a PIN, reload, a wrong PIN then the right one opens the app; the recovery code removes the PIN; the web system is not locked.
       _Done:_ `src/features/lock/` (LockGate, PinSettings); checked in `npm run check:lock` (16 checks), which also shows that a reload keeps the wait. Locking after 5 minutes away is covered by unit tests.
-- [ ] **16. Estimated profit.** The margin in Settings (owners only on a linked phone), and the estimate on the reports screen with how it was worked out ([01-data-model.md](01-data-model.md#profit)). Needs backend task 9 for linked phones.
+- [x] **16. Estimated profit.** The margin in Settings (owners only on a linked phone), and the estimate on the reports screen with how it was worked out ([01-data-model.md](01-data-model.md#profit)). Needs backend task 9 for linked phones.
       _Check:_ unit tests for the estimate; in Chrome at phone size: set a margin, the report shows the estimate; a linked phone gets the margin from the web.
+      _Done:_ `estimatedProfit` in `src/domain/ledger.ts`; the margin in Settings and backups; sync sends it only when changed on the phone, so a rename never clears one set on the web. Checked in `npm run check:profit`.
 
 ## PIN on a shared phone
 

@@ -20,7 +20,8 @@
     "check:sync": "node scripts/sync-check.mjs",
     "check:packages": "node scripts/packages-check.mjs",
     "check:assistant": "node scripts/assistant-check.mjs",
-    "check:lock": "node scripts/lock-check.mjs"
+    "check:lock": "node scripts/lock-check.mjs",
+    "check:profit": "node scripts/profit-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

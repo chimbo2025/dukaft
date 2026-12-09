@@ -30,6 +30,15 @@ describe("backup", () => {
     );
   });
 
+  it("keeps the shop's margin", () => {
+    const original = demoData(TODAY, NOW);
+    original.shop = { ...original.shop!, margin: 25 };
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.shop?.margin).toBe(25);
+    const bad = { ...createBackup(original, NOW), shop: { ...original.shop, margin: 120 } };
+    expect(parseBackup(JSON.stringify(bad)).ok).toBe(false);
+  });
+
   it("keeps voided records and corrections", async () => {
     const ledger = createLedger(createMemoryStore(), () => NOW);
     await ledger.createShop({ name: "Duka", location: "", openingCash: "0" });

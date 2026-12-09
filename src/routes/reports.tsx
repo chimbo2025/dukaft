@@ -1,9 +1,17 @@
 import { ArrowDownLeft, ArrowUpRight, Users } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { BankSheet, IconTile, Page, TabHeader } from "@/components/layout";
 import { addDays } from "@/domain/dates";
-import { daySummary, moneyIn, moneyOut, sumSummaries, type DaySummary } from "@/domain/ledger";
+import {
+  daySummary,
+  estimatedProfit,
+  marginOf,
+  moneyIn,
+  moneyOut,
+  sumSummaries,
+  type DaySummary,
+} from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
 import { isActive } from "@/domain/records";
 import { formatDate, sw, weekdayLabel } from "@/i18n/sw";
@@ -18,7 +26,7 @@ export const Route = createFileRoute("/reports")({
 type Range = "week" | "month";
 
 function Reports() {
-  const { records } = useLedger();
+  const { records, shop } = useLedger();
   const { today } = useToday();
   const [range, setRange] = useState<Range>("week");
 
@@ -138,6 +146,7 @@ function Reports() {
 
       {/* The light sheet: breakdown and top items (.bs, .pr). */}
       <BankSheet>
+        <Profit sales={t.sales} running={t.runningExpenses} margin={shop?.margin} />
         <div className="flex items-center justify-between text-[17px] font-bold">
           {sw.reports.breakdown}
         </div>
@@ -183,11 +192,62 @@ function Reports() {
         {view.top.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">{sw.reports.noSales}</p>
         )}
-
-        <p className="mt-3 rounded-[18px] bg-muted p-3.5 text-[13px] text-foreground">
-          {sw.reports.profitNote}
-        </p>
       </BankSheet>
     </Page>
+  );
+}
+
+/** The estimated profit and how it was worked out (docs/01-data-model.md, "Profit"). */
+function Profit({
+  sales,
+  running,
+  margin,
+}: {
+  sales: number;
+  running: number;
+  margin: number | undefined;
+}) {
+  const profit = estimatedProfit({ sales, runningExpenses: running }, margin);
+  if (margin === undefined || profit === null) {
+    return (
+      <div className="mb-4 rounded-[18px] bg-muted p-3.5 text-[13px] text-foreground">
+        <p>{sw.reports.profitNoMargin}</p>
+        <Link
+          to="/settings"
+          className="mt-2 inline-flex min-h-11 items-center font-bold text-primary"
+        >
+          {sw.reports.profitSetMargin}
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <section aria-labelledby="profit" className="mb-4 rounded-[18px] bg-muted p-3.5">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="profit" className="text-[15px] font-bold text-foreground">
+          {sw.reports.profit}
+        </h2>
+        <b
+          className={cn(
+            "text-lg font-extrabold tabular-nums",
+            profit < 0 ? "text-expense" : "text-sale",
+          )}
+        >
+          {profit < 0 ? "−" : ""}
+          {formatTsh(Math.abs(profit))}
+        </b>
+      </div>
+      <dl className="mt-2 space-y-1 text-[13px] text-muted-foreground">
+        <div className="flex justify-between gap-3">
+          <dt>{sw.reports.profitSales(margin)}</dt>
+          <dd className="tabular-nums">{formatTsh(marginOf(sales, margin))}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>{sw.reports.profitRunning}</dt>
+          <dd className="tabular-nums">−{formatTsh(running)}</dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-[12.5px] text-muted-foreground">{sw.reports.profitHow}</p>
+    </section>
   );
 }

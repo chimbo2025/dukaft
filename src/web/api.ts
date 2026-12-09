@@ -56,6 +56,8 @@ export type WebShop = {
   openingDate: string;
   createdAt: string;
   isActive: boolean;
+  /** Out of every 100 shillings of sales, how many are profit; null until set. */
+  margin: number | null;
   role: Role;
   package: Package;
 };
@@ -103,6 +105,7 @@ export type Summary = {
   debts: { total: number; customers: number };
   cashToday: number;
   closedDays: number;
+  margin: number | null;
 };
 
 export type Totals = {
@@ -120,6 +123,8 @@ export type Totals = {
   mobileOut: number;
   moneyIn: number;
   moneyOut: number;
+  /** In the range's total only: sales × margin − running expenses; null without a margin. */
+  estimatedProfit?: number | null;
 };
 
 export type CashPosition = {

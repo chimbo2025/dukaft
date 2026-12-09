@@ -31,8 +31,9 @@ Start each one after the backend task it needs.
       _Done:_ `/web/staff`.
 - [x] **7. Import from the phone.** Owners upload a phone backup into the shop. Needs backend task 7.
       _Done:_ `/web/import`.
-- [ ] **8. Estimated profit.** The margin in Settings (owners), and the estimate on the overview with how it was worked out ([01-data-model.md](01-data-model.md#profit)). Needs backend task 9.
+- [x] **8. Estimated profit.** The margin in Settings (owners), and the estimate on the overview with how it was worked out ([01-data-model.md](01-data-model.md#profit)). Needs backend task 9.
       _Check:_ in Chrome: the owner sets a margin and the overview shows the estimate; managers see it but cannot change the margin.
+      _Done:_ the margin in `/web/settings` (owners), the estimate under the overview's breakdown. Checked in `npm run check:profit`.
 
 ## Running it
 

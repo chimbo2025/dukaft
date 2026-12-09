@@ -34,6 +34,8 @@ function Settings() {
   const [name, setName] = useState(shop?.name ?? "");
   const [location, setLocation] = useState(shop?.location ?? "");
   const [nameError, setNameError] = useState<string>();
+  const [margin, setMargin] = useState(shop?.margin?.toString() ?? "");
+  const [marginError, setMarginError] = useState<string>();
   const [theme, setTheme] = useState<ThemeChoice>("system");
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -43,7 +45,8 @@ function Settings() {
   useEffect(() => {
     setName(shop?.name ?? "");
     setLocation(shop?.location ?? "");
-  }, [shop?.name, shop?.location]);
+    setMargin(shop?.margin?.toString() ?? "");
+  }, [shop?.name, shop?.location, shop?.margin]);
 
   useEffect(() => {
     setTheme(readThemeChoice());
@@ -55,12 +58,16 @@ function Settings() {
 
   async function saveShop(e: FormEvent) {
     e.preventDefault();
-    const result = await ledger.updateShop({ name, location });
+    const typed = margin.trim();
+    const marginValue = typed === "" ? null : /^\d+$/.test(typed) ? Number(typed) : NaN;
+    const result = await ledger.updateShop({ name, location, margin: marginValue });
     if (result.ok) {
       setNameError(undefined);
+      setMarginError(undefined);
       toast.success(sw.common.saved);
     } else {
-      setNameError(sw.setup.nameRequired);
+      setNameError(result.error === "name_required" ? sw.setup.nameRequired : undefined);
+      setMarginError(result.error === "margin_invalid" ? sw.settings.marginInvalid : undefined);
     }
   }
 
@@ -194,6 +201,18 @@ function Settings() {
             <Field label={sw.setup.location}>
               {(id) => (
                 <TextInput id={id} value={location} onChange={(e) => setLocation(e.target.value)} />
+              )}
+            </Field>
+            <Field label={sw.settings.margin} hint={sw.settings.marginHint} error={marginError}>
+              {(id, describedBy) => (
+                <TextInput
+                  id={id}
+                  aria-describedby={describedBy}
+                  inputMode="numeric"
+                  maxLength={2}
+                  value={margin}
+                  onChange={(e) => setMargin(e.target.value.replace(/\D/g, ""))}
+                />
               )}
             </Field>
             <p className="mt-3 text-[13px] text-muted-foreground">

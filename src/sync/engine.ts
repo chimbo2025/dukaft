@@ -27,7 +27,8 @@ export type ShopPackage = {
 };
 
 /** A shop as the server describes it. */
-export type ServerShop = Omit<Shop, "demo"> & {
+export type ServerShop = Omit<Shop, "demo" | "margin"> & {
+  margin?: number | null;
   isActive: boolean;
   role?: Role;
   package?: ShopPackage;
@@ -101,7 +102,18 @@ const MAX_ROUNDS = 50;
 
 export const recordKey = (r: LedgerRecord) => (r.voidedAt ? "voided" : "active");
 export const customerKey = (c: Customer) => JSON.stringify([c.name, c.phone ?? ""]);
-export const shopKey = (s: Pick<Shop, "name" | "location">) => JSON.stringify([s.name, s.location]);
+export const shopKey = (s: Pick<Shop, "name" | "location"> & { margin?: number | null }) =>
+  JSON.stringify([s.name, s.location, s.margin ?? null]);
+
+/** The margin last sent or received, from a shop key (older keys have none). */
+function sentMargin(key: string | undefined): number | null {
+  try {
+    const value = key ? (JSON.parse(key) as unknown[])[2] : null;
+    return typeof value === "number" ? value : null;
+  } catch {
+    return null;
+  }
+}
 
 export type Pending = { records: LedgerRecord[]; customers: Customer[]; shop: boolean };
 
@@ -131,6 +143,7 @@ export function phoneShop(server: ServerShop): Shop {
     openingCash: server.openingCash,
     openingDate: server.openingDate,
     createdAt: server.createdAt,
+    ...(typeof server.margin === "number" ? { margin: server.margin } : {}),
   };
 }
 
@@ -263,7 +276,18 @@ export function createSync(options: {
       cursor: current.cursor,
       customers,
       records,
-      ...(sendShop ? { shop: { name: shop.name, location: shop.location } } : {}),
+      ...(sendShop
+        ? {
+            shop: {
+              name: shop.name,
+              location: shop.location,
+              // Only a margin changed on this phone, so a rename never clears one set on the web.
+              ...((shop.margin ?? null) !== sentMargin(current.sent.shop)
+                ? { margin: shop.margin ?? null }
+                : {}),
+            },
+          }
+        : {}),
       ...(current.cursor === 0 && current.role === "owner"
         ? { opening: { openingCash: shop.openingCash, openingDate: shop.openingDate } }
         : {}),

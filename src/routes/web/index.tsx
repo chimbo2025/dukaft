@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Navigate, createFileRoute } from "@tanstack/react-router";
+import { Link, Navigate, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { addDays, businessDate } from "@/domain/dates";
 import { formatTsh } from "@/domain/money";
@@ -139,9 +139,7 @@ function Overview() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 rounded-[14px] bg-muted p-3 text-xs text-muted-foreground">
-                {sw.reports.profitNote}
-              </p>
+              <WebProfit summary={s} manage={can.manageShop(shop.role)} />
             </Panel>
             <Panel title={sw.reports.topItems}>
               {s.topItems.length === 0 ? (
@@ -277,5 +275,51 @@ function DayChart({ days }: { days: Summary["days"] }) {
         </span>
       </p>
     </div>
+  );
+}
+
+/** The estimated profit from the server, with how it was worked out (docs/01-data-model.md, "Profit"). */
+function WebProfit({ summary, manage }: { summary: Summary; manage: boolean }) {
+  const profit = summary.total.estimatedProfit;
+  if (summary.margin === null || profit == null) {
+    return (
+      <div className="mt-3 rounded-[14px] bg-muted p-3 text-xs text-muted-foreground">
+        <p>{sw.reports.profitNoMargin}</p>
+        {manage && (
+          <Link to="/web/settings" className="mt-1 inline-block font-bold text-primary">
+            {sw.reports.profitSetMargin}
+          </Link>
+        )}
+      </div>
+    );
+  }
+  return (
+    <section aria-labelledby="web-profit" className="mt-3 rounded-[14px] bg-muted p-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id="web-profit" className="text-sm font-bold text-foreground">
+          {sw.reports.profit}
+        </h3>
+        <b
+          className={cn(
+            "text-lg font-bold tabular-nums",
+            profit < 0 ? "text-expense" : "text-sale",
+          )}
+        >
+          {profit < 0 ? "−" : ""}
+          {formatTsh(Math.abs(profit))}
+        </b>
+      </div>
+      <dl className="mt-1.5 space-y-1 text-xs text-muted-foreground">
+        <div className="flex justify-between gap-3">
+          <dt>{sw.reports.profitSales(summary.margin)}</dt>
+          <dd className="tabular-nums">{formatTsh(profit + summary.total.runningExpenses)}</dd>
+        </div>
+        <div className="flex justify-between gap-3">
+          <dt>{sw.reports.profitRunning}</dt>
+          <dd className="tabular-nums">−{formatTsh(summary.total.runningExpenses)}</dd>
+        </div>
+      </dl>
+      <p className="mt-2 text-xs text-muted-foreground">{sw.reports.profitHow}</p>
+    </section>
   );
 }

@@ -221,3 +221,32 @@ export function sumSummaries(list: readonly DaySummary[]): DaySummary {
   }
   return total;
 }
+
+// --- estimated profit (docs/01-data-model.md, "Profit") -----------------------
+
+export const MARGIN_MIN = 1;
+export const MARGIN_MAX = 90;
+
+export function isMargin(value: unknown): value is number {
+  return (
+    Number.isInteger(value) && (value as number) >= MARGIN_MIN && (value as number) <= MARGIN_MAX
+  );
+}
+
+/**
+ * Sales times the shop's margin, less running expenses, rounded to the
+ * shilling; null without a margin. Stock purchases are left out: the margin
+ * already counts what the goods cost. The server works it out the same way.
+ */
+export function estimatedProfit(
+  s: Pick<DaySummary, "sales" | "runningExpenses">,
+  margin: number | undefined,
+): number | null {
+  if (margin === undefined) return null;
+  return marginOf(s.sales, margin) - s.runningExpenses;
+}
+
+/** The margin's share of sales, rounded to the shilling (half up, like the server). */
+export function marginOf(sales: number, margin: number): number {
+  return Math.floor((sales * margin + 50) / 100);
+}

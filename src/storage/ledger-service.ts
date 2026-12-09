@@ -4,6 +4,7 @@
  * it through src/store/ledger.tsx. Nothing here depends on React.
  */
 import { businessDate } from "@/domain/dates";
+import { isMargin } from "@/domain/ledger";
 import { parseAmount } from "@/domain/money";
 import {
   createId,
@@ -21,7 +22,7 @@ import { emptyData, type LedgerData, type LedgerStore } from "./store";
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };
 
 export type ShopInput = { name: string; location: string; openingCash: string };
-export type ShopError = "name_required" | "opening_cash_invalid";
+export type ShopError = "name_required" | "opening_cash_invalid" | "margin_invalid";
 
 export type CustomerInput = { name: string; phone: string };
 export type CustomerError = "name_required" | "phone_invalid" | "duplicate_name" | "not_found";
@@ -119,10 +120,25 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       return { ok: true, value: shop };
     },
 
-    async updateShop(input: { name: string; location: string }): Promise<Result<Shop, ShopError>> {
+    /** `margin`: a number sets it, null clears it, left out keeps it. */
+    async updateShop(input: {
+      name: string;
+      location: string;
+      margin?: number | null;
+    }): Promise<Result<Shop, ShopError>> {
       const name = input.name.trim();
       if (!name) return { ok: false, error: "name_required" };
-      const shop = { ...requireShop(), name, location: input.location.trim() };
+      if (input.margin != null && !isMargin(input.margin)) {
+        return { ok: false, error: "margin_invalid" };
+      }
+      const { margin: _old, ...rest } = requireShop();
+      const margin = input.margin === undefined ? _old : (input.margin ?? undefined);
+      const shop: Shop = {
+        ...rest,
+        name,
+        location: input.location.trim(),
+        ...(margin !== undefined ? { margin } : {}),
+      };
       await store.saveShop(shop);
       set({ ...data, shop });
       return { ok: true, value: shop };

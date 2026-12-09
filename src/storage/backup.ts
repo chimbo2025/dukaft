@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { isIsoDate } from "@/domain/dates";
+import { MARGIN_MAX, MARGIN_MIN } from "@/domain/ledger";
 import type { Customer, LedgerRecord, Shop } from "@/domain/records";
 import type { Result } from "./ledger-service";
 import type { LedgerData } from "./store";
@@ -86,6 +87,7 @@ const backupSchema = z.object({
     openingDate: date,
     createdAt: timestamp,
     demo: z.boolean().optional(),
+    margin: z.number().int().min(MARGIN_MIN).max(MARGIN_MAX).optional(),
   }),
   customers: z.array(
     z.object({ id, shopId: id, name: text.min(1), phone: text.optional(), createdAt: timestamp }),
