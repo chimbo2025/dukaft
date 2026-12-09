@@ -51,6 +51,7 @@ const recordTypeToForm: Record<LedgerRecord["type"], FormType | null> = {
   transfer: "transfer",
   dayClosing: null,
   stockCount: "count",
+  supplierPayment: null,
 };
 
 export const Route = createFileRoute("/add")({

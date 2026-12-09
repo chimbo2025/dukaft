@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { voidRecord, type LedgerRecord, type StockCount } from "./records";
+import { voidRecord, type Expense, type LedgerRecord, type StockCount } from "./records";
 import {
   closing,
   expense,
   goodsWithdrawal,
   openingDebt,
   repayment,
+  supplierPayment,
   sale,
   transfer,
 } from "./test-records";
@@ -16,6 +17,7 @@ const ctx = (records: LedgerRecord[] = []): ValidationContext => ({
   records,
   customerIds: new Set(["zainab", "juma"]),
   productIds: new Set(["sukari", "mchele", "mifuko"]),
+  supplierIds: new Set(["bakhresa", "azam"]),
   trackedProductIds: new Set(["sukari", "mchele"]),
   today: TODAY,
 });
@@ -188,5 +190,31 @@ describe("validateRecord", () => {
         expect(validateRecord(counted({ counted: n }), ctx())).toEqual(["count_invalid"]);
       }
     });
+  });
+
+  it("checks credit purchases from a supplier", () => {
+    const stock = (o: Partial<Expense>) => expense(TODAY, { category: "stock", ...o });
+    expect(validateRecord(stock({ supplierId: "bakhresa", owed: 4000 }), ctx())).toEqual([]);
+    expect(validateRecord(stock({ supplierId: "nobody" }), ctx())).toEqual(["unknown_supplier"]);
+    expect(validateRecord(stock({ owed: 4000 }), ctx())).toEqual(["unknown_supplier"]);
+    expect(validateRecord(stock({ supplierId: "azam", owed: 10001 }), ctx())).toEqual([
+      "owed_invalid",
+    ]);
+    expect(validateRecord(expense(TODAY, { supplierId: "azam" }), ctx())).toEqual([
+      "supplier_needs_stock_purchase",
+    ]);
+  });
+
+  it("a payment to a supplier cannot be more than is owed", () => {
+    const records = [
+      expense(TODAY, { category: "stock", amount: 9000, supplierId: "bakhresa", owed: 6000 }),
+    ];
+    const pay = (amount: number, supplierId = "bakhresa") =>
+      validateRecord(supplierPayment(TODAY, { amount, supplierId }), ctx(records));
+    expect(pay(6000)).toEqual([]);
+    expect(pay(6001)).toEqual(["exceeds_owed"]);
+    expect(pay(1, "azam")).toEqual(["exceeds_owed"]);
+    expect(pay(1, "nobody")).toEqual(["unknown_supplier"]);
+    expect(pay(0)).toEqual(["amount_invalid"]);
   });
 });

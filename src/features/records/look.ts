@@ -9,6 +9,7 @@ import {
   Lock,
   Receipt,
   ShoppingBag,
+  Truck,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +24,7 @@ export const recordIcon: Record<LedgerRecord["type"], LucideIcon> = {
   transfer: ArrowLeftRight,
   dayClosing: Lock,
   stockCount: ClipboardList,
+  supplierPayment: Truck,
 };
 
 export const toneLook = {

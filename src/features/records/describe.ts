@@ -22,7 +22,11 @@ const chips: Record<Tone, string> = {
 };
 
 /** How a record is shown in lists: label, main line, amount and colour. */
-export function describeRecord(r: LedgerRecord, customers: Map<string, Customer>): RecordView {
+export function describeRecord(
+  r: LedgerRecord,
+  customers: Map<string, Customer>,
+  suppliers: ReadonlyMap<string, { name: string }> = new Map(),
+): RecordView {
   const name = (id: string | undefined) => (id ? (customers.get(id)?.name ?? "?") : undefined);
   const view = (tone: Tone, title: string, amount: string, detail?: string): RecordView => ({
     label: recordLabel(r),
@@ -49,8 +53,21 @@ export function describeRecord(r: LedgerRecord, customers: Map<string, Customer>
         `+${formatTsh(r.amount)}`,
         sw.methods[r.method],
       );
-    case "expense":
-      return view("expense", r.description, `−${formatTsh(r.amount)}`, sw.methods[r.method]);
+    case "expense": {
+      const owed = r.owed ?? 0;
+      const who = r.supplierId ? (suppliers.get(r.supplierId)?.name ?? "?") : undefined;
+      const detail = [sw.methods[r.method], who, owed > 0 ? sw.expense.owed(owed) : undefined]
+        .filter(Boolean)
+        .join(" · ");
+      return view("expense", r.description, `−${formatTsh(r.amount)}`, detail);
+    }
+    case "supplierPayment":
+      return view(
+        "expense",
+        suppliers.get(r.supplierId)?.name ?? "?",
+        `−${formatTsh(r.amount)}`,
+        sw.methods[r.method],
+      );
     case "withdrawal":
       return view(
         "expense",

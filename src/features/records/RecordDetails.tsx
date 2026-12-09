@@ -14,6 +14,7 @@ export function recordRows(
   r: LedgerRecord,
   customers: Map<string, Customer>,
   products?: Map<string, { name: string; unit?: string | undefined }>,
+  suppliers?: ReadonlyMap<string, { name: string }>,
 ): Row[] {
   const product = (r: { productId?: string; quantity?: number }): Row | false =>
     r.productId !== undefined && [
@@ -59,6 +60,18 @@ export function recordRows(
         [sw.common.amount, formatTsh(r.amount)],
         [sw.expense.paidWith, sw.methods[r.method]],
         product(r),
+        r.supplierId !== undefined && [
+          sw.expense.supplier,
+          suppliers?.get(r.supplierId)?.name ?? "?",
+        ],
+        (r.owed ?? 0) > 0 && [sw.expense.owedLabel, formatTsh(r.owed ?? 0)],
+      );
+      break;
+    case "supplierPayment":
+      rows.push(
+        [sw.expense.supplier, suppliers?.get(r.supplierId)?.name ?? "?"],
+        [sw.common.amount, formatTsh(r.amount)],
+        [sw.expense.paidWith, sw.methods[r.method]],
       );
       break;
     case "withdrawal":
@@ -135,13 +148,16 @@ export function RecordDetails({
   record,
   customers,
   products,
+  suppliers,
 }: {
   record: LedgerRecord;
   customers: Map<string, Customer>;
   /** Product names by id, to name the product a record mentions. */
   products?: Map<string, { name: string; unit?: string | undefined }>;
+  /** Supplier names by id, to name the supplier a record mentions. */
+  suppliers?: ReadonlyMap<string, { name: string }>;
 }) {
-  const v = describeRecord(record, customers);
+  const v = describeRecord(record, customers, suppliers);
   const look = toneLook[v.tone];
   const voided = record.voidedAt !== undefined;
   return (
@@ -169,7 +185,7 @@ export function RecordDetails({
 
       <SectionTitle>{sw.records.details}</SectionTitle>
       <Sheet>
-        {recordRows(record, customers, products).map(([label, value]) => (
+        {recordRows(record, customers, products, suppliers).map(([label, value]) => (
           <div key={label} className="flex items-baseline justify-between gap-4 py-3">
             <span className="text-[13px] text-muted-foreground">{label}</span>
             <span className="text-right text-[14.5px] font-bold text-foreground">{value}</span>

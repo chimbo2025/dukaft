@@ -12,6 +12,7 @@ import {
   moneyMovement,
   moneyOut,
   sumSummaries,
+  supplierBalance,
 } from "./ledger";
 import { unpaidAmount, voidRecord, type LedgerRecord } from "./records";
 import {
@@ -22,6 +23,7 @@ import {
   openingDebt,
   repayment,
   sale,
+  supplierPayment,
   transfer,
 } from "./test-records";
 
@@ -302,5 +304,44 @@ describe("estimated profit", () => {
     for (const ok of [1, 20, 90]) expect(isMargin(ok)).toBe(true);
     for (const bad of [0, 91, 20.5, "20", null, undefined, Number.NaN])
       expect(isMargin(bad)).toBe(false);
+  });
+});
+
+describe("buying from a supplier on credit", () => {
+  const shop = { openingCash: 50000, openingDate: D1 };
+  // The server's story (docs/12-units-and-suppliers.md, task 5): 40,000 bought,
+  // 30,000 of it owed, the rest paid in cash; then 5,000 paid by mobile money.
+  const story = () => [
+    expense(D1, { category: "stock", amount: 40000, supplierId: "bakhresa", owed: 30000 }),
+    supplierPayment(D1, { amount: 5000, method: "mobile" }),
+  ];
+
+  it("works out what is owed", () => {
+    expect(supplierBalance(story(), "bakhresa")).toBe(25000);
+    expect(supplierBalance(story(), "azam")).toBe(0);
+  });
+
+  it("ignores voided purchases and payments", () => {
+    const [purchase, payment] = story() as [LedgerRecord, LedgerRecord];
+    expect(supplierBalance([voided(purchase), payment], "bakhresa")).toBe(-5000);
+    expect(supplierBalance([purchase, voided(payment)], "bakhresa")).toBe(30000);
+  });
+
+  it("only the paid part of a purchase leaves the drawer, and a payment leaves its account", () => {
+    const s = daySummary(story(), D1);
+    expect(s).toMatchObject({
+      stockPurchases: 40000,
+      cashOut: 10000,
+      mobileOut: 5000,
+      runningExpenses: 0,
+    });
+    expect(expectedCash(story(), shop, D1)).toBe(40000);
+    expect(cashPosition(story(), shop, D1).breakdown.expenses).toBe(10000);
+  });
+
+  it("a payment in cash comes out of the drawer", () => {
+    const records = [...story(), supplierPayment(D1, { amount: 2000, method: "cash" })];
+    expect(expectedCash(records, shop, D1)).toBe(38000);
+    expect(moneyMovement(records[2]!, "cash")).toBe(-2000);
   });
 });

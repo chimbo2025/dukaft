@@ -103,6 +103,7 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
       records: data.records,
       customerIds: new Set(data.customers.map((c) => c.id)),
       productIds: new Set(data.products.map((p) => p.id)),
+      supplierIds: new Set(data.suppliers.map((s) => s.id)),
       trackedProductIds: new Set(data.products.filter((p) => p.trackStock).map((p) => p.id)),
       today: today(),
     };

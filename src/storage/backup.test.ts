@@ -90,6 +90,46 @@ describe("backup", () => {
     expect(parseBackup(JSON.stringify(twice)).ok).toBe(false);
   });
 
+  it("keeps credit purchases and supplier payments, and refuses an unknown supplier", () => {
+    const original = demoData(TODAY, NOW);
+    const supplierId = "33333333-3333-4333-8333-333333333333";
+    original.suppliers = [
+      { id: supplierId, shopId: original.shop!.id, name: "Bakhresa", createdAt: NOW.toISOString() },
+    ];
+    const common = {
+      shopId: original.shop!.id,
+      businessDate: TODAY,
+      createdAt: NOW.toISOString(),
+    };
+    original.records = [
+      ...original.records,
+      {
+        ...common,
+        id: "44444444-4444-4444-8444-444444444444",
+        type: "expense",
+        description: "Unga",
+        amount: 40000,
+        method: "cash",
+        category: "stock",
+        supplierId,
+        owed: 30000,
+      },
+      {
+        ...common,
+        id: "55555555-5555-4555-8555-555555555555",
+        type: "supplierPayment",
+        supplierId,
+        amount: 5000,
+        method: "mobile",
+      },
+    ];
+    const restored = parseBackup(JSON.stringify(createBackup(original, NOW)));
+    expect(restored.ok && restored.value.records).toEqual(original.records);
+    const lost = createBackup(original, NOW);
+    lost.suppliers = [];
+    expect(parseBackup(JSON.stringify(lost)).ok).toBe(false);
+  });
+
   it("keeps the product on a sale, and refuses one that names a missing product", () => {
     const original = demoData(TODAY, NOW);
     const productId = "11111111-1111-4111-8111-111111111111";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerBalance } from "@/domain/ledger";
+import { customerBalance, supplierBalance } from "@/domain/ledger";
 import { stockLevels } from "@/domain/stock";
 import { createLedger, normalisePhone } from "./ledger-service";
 import { createMemoryStore } from "./store";
@@ -66,6 +66,50 @@ describe("ledger service", () => {
     const reopened = createLedger(store, () => NOW);
     await reopened.load();
     expect(reopened.getData().suppliers).toEqual(ledger.getData().suppliers);
+  });
+
+  it("buys on credit, pays the supplier, and refuses to pay more than is owed", async () => {
+    const { ledger } = await setup();
+    const made = await ledger.addSupplier({ name: "Bakhresa", phone: "" });
+    if (!made.ok) throw new Error("not saved");
+    const supplierId = made.value.id;
+    const bought = await ledger.addRecord({
+      type: "expense",
+      businessDate: TODAY,
+      description: "Unga",
+      amount: 40000,
+      method: "cash",
+      category: "stock",
+      supplierId,
+      owed: 30000,
+    });
+    expect(bought.ok).toBe(true);
+    const over = await ledger.addRecord({
+      type: "supplierPayment",
+      businessDate: TODAY,
+      supplierId,
+      amount: 30001,
+      method: "mobile",
+    });
+    expect(over).toEqual({ ok: false, error: ["exceeds_owed"] });
+    const paid = await ledger.addRecord({
+      type: "supplierPayment",
+      businessDate: TODAY,
+      supplierId,
+      amount: 5000,
+      method: "mobile",
+    });
+    expect(paid.ok).toBe(true);
+    expect(supplierBalance(ledger.getData().records, supplierId)).toBe(25000);
+    expect(
+      await ledger.addRecord({
+        type: "supplierPayment",
+        businessDate: TODAY,
+        supplierId: "missing",
+        amount: 1,
+        method: "cash",
+      }),
+    ).toEqual({ ok: false, error: ["unknown_supplier"] });
   });
 
   it("adds, changes and archives products, and they are there after reopening", async () => {

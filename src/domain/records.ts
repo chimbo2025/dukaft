@@ -60,6 +60,21 @@ export type Expense = RecordBase & {
   /** A stock purchase may name the product bought and how many; both or neither. */
   productId?: string;
   quantity?: number;
+  /**
+   * A stock purchase may be bought on credit from a supplier: `owed` is the part
+   * not paid yet (0 to `amount`; more than 0 needs a supplier). Only `amount - owed`
+   * leaves the drawer or the account now (docs/12-units-and-suppliers.md).
+   */
+  supplierId?: string;
+  owed?: number;
+};
+
+/** Money paid to a supplier against what the shop owes them. */
+export type SupplierPayment = RecordBase & {
+  type: "supplierPayment";
+  supplierId: string;
+  amount: number;
+  method: Method;
 };
 
 /** Household use of shop money or goods. */
@@ -100,7 +115,15 @@ export type StockCount = RecordBase & {
 };
 
 export type LedgerRecord =
-  Sale | OpeningDebt | Repayment | Expense | Withdrawal | Transfer | DayClosing | StockCount;
+  | Sale
+  | OpeningDebt
+  | Repayment
+  | Expense
+  | Withdrawal
+  | Transfer
+  | DayClosing
+  | StockCount
+  | SupplierPayment;
 
 export type RecordType = LedgerRecord["type"];
 

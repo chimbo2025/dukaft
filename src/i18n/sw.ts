@@ -75,6 +75,7 @@ export const sw = {
     transfer: "Kuhamisha pesa",
     dayClosing: "Kufunga siku",
     stockCount: "Hesabu ya rafu",
+    supplierPayment: "Malipo kwa msambazaji",
   },
 
   /** Counting the shelf (docs/11-stock-follow-ups.md). */
@@ -202,6 +203,10 @@ export const sw = {
     descriptionPlaceholder: "Umeme (LUKU)",
     stockPlaceholder: "Bidhaa kutoka Darajani",
     paidWith: "Imelipwa kwa",
+    owed: (amount: number) => `Deni: ${formatTsh(amount)}`,
+    paidNow: "Imelipwa sasa",
+    owedLabel: "Bado hajalipwa",
+    supplier: "Msambazaji",
   },
 
   household: {
@@ -834,6 +839,10 @@ export const recordErrorText: Record<RecordError, string> = {
   count_invalid: "Idadi uliyohesabu si sahihi. Andika namba kamili, 0 au zaidi.",
   product_not_tracked: "Bidhaa hii haihesabiwi. Washa 'Hesabu zilizobaki' kwenye bidhaa kwanza.",
   product_needs_stock_purchase: "Bidhaa inaweza kuwekwa kwenye ununuzi wa bidhaa za kuuza tu.",
+  unknown_supplier: "Msambazaji hajapatikana.",
+  owed_invalid: "Kiasi kisicholipwa si sahihi. Kiwe kati ya 0 na jumla ya ununuzi.",
+  exceeds_owed: "Malipo ni zaidi ya deni la msambazaji.",
+  supplier_needs_stock_purchase: "Msambazaji anaweza kuwekwa kwenye ununuzi wa bidhaa za kuuza tu.",
   exceeds_balance: "Malipo ni zaidi ya deni analodaiwa.",
   same_account: "Chagua kutoka na kwenda sehemu tofauti.",
   already_closed: "Siku hii imeshafungwa.",

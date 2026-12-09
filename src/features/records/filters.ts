@@ -23,7 +23,7 @@ export function matchesFilter(r: LedgerRecord, filter: RecordFilter): boolean {
         (r.type === "sale" && unpaidAmount(r) > 0)
       );
     case "expense":
-      return r.type === "expense";
+      return r.type === "expense" || r.type === "supplierPayment";
     case "household":
       return r.type === "withdrawal";
     case "other":

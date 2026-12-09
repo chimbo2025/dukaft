@@ -53,7 +53,10 @@ const recordSchema = z.union([
     category: z.enum(["running", "stock"]),
     productId: id.optional(),
     quantity: z.number().int().optional(),
+    supplierId: id.optional(),
+    owed: z.number().int().min(0).optional(),
   }),
+  z.object({ ...base, type: z.literal("supplierPayment"), supplierId: id, amount, method }),
   z.object({
     ...base,
     type: z.literal("withdrawal"),
@@ -190,7 +193,8 @@ export function parseBackup(text: string): Result<RestoredBackup, "invalid"> {
         r.shopId === shopId &&
         (r.replacesId === undefined || recordIds.has(r.replacesId)) &&
         (!("customerId" in r) || r.customerId === undefined || customerIds.has(r.customerId)) &&
-        (!("productId" in r) || r.productId === undefined || productIds.has(r.productId)),
+        (!("productId" in r) || r.productId === undefined || productIds.has(r.productId)) &&
+        (!("supplierId" in r) || r.supplierId === undefined || supplierIds.has(r.supplierId)),
     );
   if (!consistent) return { ok: false, error: "invalid" };
 

@@ -3,7 +3,7 @@
  * form can show them all. Error codes are turned into Swahili text by the UI.
  */
 import { validateBusinessDate } from "./dates";
-import { customerBalance, closingFor } from "./ledger";
+import { customerBalance, closingFor, supplierBalance } from "./ledger";
 import { MAX_AMOUNT } from "./money";
 import { unpaidAmount, type LedgerRecord } from "./records";
 
@@ -18,6 +18,10 @@ export type RecordError =
   | "credit_needs_customer"
   | "unknown_customer"
   | "unknown_product"
+  | "unknown_supplier"
+  | "owed_invalid"
+  | "exceeds_owed"
+  | "supplier_needs_stock_purchase"
   | "quantity_invalid"
   | "quantity_required"
   | "count_invalid"
@@ -35,6 +39,8 @@ export type ValidationContext = {
   customerIds: ReadonlySet<string>;
   /** Ids of the shop's products, archived ones too. */
   productIds: ReadonlySet<string>;
+  /** Ids of the shop's suppliers. */
+  supplierIds: ReadonlySet<string>;
   /** Ids of the products that keep a stock count; only those can be counted. */
   trackedProductIds: ReadonlySet<string>;
   /** Shop's today, `YYYY-MM-DD`. */
@@ -109,9 +115,29 @@ export function validateRecord(record: LedgerRecord, ctx: ValidationContext): Re
     case "expense":
       needsDescription(record.description);
       if (!isAmount(record.amount)) errors.add("amount_invalid");
-      if (record.category === "stock") checkProduct(record.productId, record.quantity);
-      else if (record.productId !== undefined || record.quantity !== undefined) {
-        errors.add("product_needs_stock_purchase");
+      if (record.category === "stock") {
+        checkProduct(record.productId, record.quantity);
+        if (record.supplierId !== undefined && !ctx.supplierIds.has(record.supplierId)) {
+          errors.add("unknown_supplier");
+        }
+        const owed = record.owed ?? 0;
+        if (!Number.isInteger(owed) || owed < 0 || owed > record.amount) errors.add("owed_invalid");
+        else if (owed > 0 && record.supplierId === undefined) errors.add("unknown_supplier");
+      } else {
+        if (record.productId !== undefined || record.quantity !== undefined) {
+          errors.add("product_needs_stock_purchase");
+        }
+        if (record.supplierId !== undefined || (record.owed ?? 0) !== 0) {
+          errors.add("supplier_needs_stock_purchase");
+        }
+      }
+      break;
+    case "supplierPayment":
+      if (!isAmount(record.amount)) errors.add("amount_invalid");
+      if (!ctx.supplierIds.has(record.supplierId)) errors.add("unknown_supplier");
+      // Pilot rule, like a repayment: a payment cannot be more than is owed.
+      else if (record.amount > supplierBalance(ctx.records, record.supplierId)) {
+        errors.add("exceeds_owed");
       }
       break;
     case "withdrawal":

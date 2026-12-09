@@ -30,6 +30,27 @@ export function customerBalances(records: readonly LedgerRecord[]): Map<string, 
   return balances;
 }
 
+/** What the shop owes a supplier: unpaid parts of stock purchases less payments. */
+export function supplierBalance(records: readonly LedgerRecord[], supplierId: string): number {
+  return supplierBalances(records).get(supplierId) ?? 0;
+}
+
+/** What the shop owes every supplier who has any active credit or payment. */
+export function supplierBalances(records: readonly LedgerRecord[]): Map<string, number> {
+  const balances = new Map<string, number>();
+  const add = (supplierId: string, amount: number) =>
+    balances.set(supplierId, (balances.get(supplierId) ?? 0) + amount);
+  for (const r of records) {
+    if (!isActive(r)) continue;
+    if (r.type === "expense" && r.supplierId !== undefined && (r.owed ?? 0) > 0) {
+      add(r.supplierId, r.owed ?? 0);
+    } else if (r.type === "supplierPayment") {
+      add(r.supplierId, -r.amount);
+    }
+  }
+  return balances;
+}
+
 /** Signed change a record makes to money held by one method (+ in, − out). */
 export function moneyMovement(record: LedgerRecord, method: Method): number {
   if (!isActive(record)) return 0;
@@ -39,6 +60,9 @@ export function moneyMovement(record: LedgerRecord, method: Method): number {
     case "repayment":
       return record.method === method ? record.amount : 0;
     case "expense":
+      // Only the part paid now leaves; the rest is owed to the supplier.
+      return record.method === method ? -(record.amount - (record.owed ?? 0)) : 0;
+    case "supplierPayment":
       return record.method === method ? -record.amount : 0;
     case "withdrawal":
       return record.form === "money" && record.method === method ? -record.amount : 0;
@@ -173,7 +197,8 @@ export function cashPosition(
     if (cash === 0) continue;
     if (r.type === "sale") b.sales += cash;
     else if (r.type === "repayment") b.repayments += cash;
-    else if (r.type === "expense") b.expenses -= cash;
+    // Paying a supplier is cash spent: it joins the expenses line.
+    else if (r.type === "expense" || r.type === "supplierPayment") b.expenses -= cash;
     else if (r.type === "withdrawal") b.household -= cash;
     else if (r.type === "transfer") {
       if (cash > 0) b.transfersIn += cash;

@@ -6,6 +6,7 @@ import type {
   OpeningDebt,
   Repayment,
   Sale,
+  SupplierPayment,
   Transfer,
   Withdrawal,
 } from "./records";
@@ -86,5 +87,17 @@ export const closing = (date: string, o: Partial<DayClosing> = {}): DayClosing =
   type: "dayClosing",
   expectedCash: 0,
   countedCash: 0,
+  ...o,
+});
+
+export const supplierPayment = (
+  date: string,
+  o: Partial<SupplierPayment> = {},
+): SupplierPayment => ({
+  ...base(date),
+  type: "supplierPayment",
+  supplierId: "bakhresa",
+  amount: 5000,
+  method: "mobile",
   ...o,
 });
