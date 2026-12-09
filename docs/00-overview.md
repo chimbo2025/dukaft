@@ -25,7 +25,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Not started                                                                                         |
 | 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                                |
 | 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot |
-| 7    | AI model                              | Ledger is in daily use          | Planned: [07-ai-model.md](07-ai-model.md); screens and backend now, the model last                  |
+| 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) waits for real sentences                |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 
