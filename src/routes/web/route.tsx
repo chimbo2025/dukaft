@@ -47,7 +47,12 @@ const MENU: MenuItem[] = [
 
 function WebGate() {
   const session = useSession();
-  const pathname = useRouterState({ select: (s) => s.location.pathname.replace(/\/$/, "") });
+  // The page being shown, not the address: right after a redirect the address is
+  // already the new one while the old page is still shown, and an old shop page
+  // rendered without a shop would fail.
+  const pathname = useRouterState({
+    select: (s) => (s.matches.at(-1)?.pathname ?? s.location.pathname).replace(/\/$/, ""),
+  });
 
   if (OPEN_PAGES.has(pathname)) {
     if (session.status === "in") return <Navigate to="/web" replace />;

@@ -23,6 +23,7 @@ const {
   size,
   noSideScroll,
   pageErrors,
+  consoleErrors,
   finish,
 } = await startStack({ name: "web-check" });
 
@@ -207,6 +208,12 @@ try {
   ).catch(() => {});
 
   check("no errors in the page", pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
+  // Includes errors React catches and logs, such as a page shown without an open shop.
+  check(
+    "no errors logged in the console",
+    consoleErrors.length === 0,
+    consoleErrors.slice(0, 3).join(" | "),
+  );
 } finally {
   await finish();
 }

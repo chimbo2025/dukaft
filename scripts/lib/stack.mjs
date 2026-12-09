@@ -168,11 +168,18 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
   let nextId = 0;
   const pending = new Map();
   const pageErrors = [];
+  // console.error calls, such as errors React caught and logged.
+  const consoleErrors = [];
   ws.addEventListener("message", (e) => {
     const msg = JSON.parse(e.data);
     if (msg.id && pending.has(msg.id)) {
       pending.get(msg.id)(msg);
       pending.delete(msg.id);
+    }
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+      consoleErrors.push(
+        String(msg.params.args[0]?.value ?? msg.params.args[0]?.description ?? ""),
+      );
     }
     if (msg.method === "Runtime.consoleAPICalled" && process.env.SHOW_CONSOLE) {
       console.log("console:", msg.params.args.map((a) => a.value ?? a.description).join(" "));
@@ -283,6 +290,7 @@ export async function startStack({ name, port = 4402, debugPort = 9335 }) {
     apiCall,
     django,
     pageErrors,
+    consoleErrors,
     finish,
   };
 }
