@@ -30,7 +30,7 @@ Do them in order. Each leaves the app working and tested.
       _Done:_ `Product` in `src/domain/records.ts`, checks in `src/domain/products.ts`, IndexedDB version 2 (a `products` store), `addProduct`, `updateProduct` and `setProductArchived` in the ledger service, `products` in backups (older backups restore with none) and in the sync engine (an employee's phone does not send them; a link made before products existed pulls everything once to get them).
 - [x] **4. Phone: the product list.** A products screen (list, add, change, archive) reached from Settings.
       _Check:_ in Chrome at phone size: add a product, change it, archive it; it stays after a reload.
-- [ ] **5. Web: products.** A products page for owners and managers; employees see the list.
+- [x] **5. Web: products.** A products page for owners and managers; employees see the list.
       _Check:_ in Chrome: add and change a product on the web and it shows on a linked phone.
 - [ ] **6. Selling and buying a product.** `productId` and `quantity` on sales and stock purchases: the server, the phone's forms (pick a product, quantity, price filled in) and the web's forms.
       _Check:_ tests for the checks (unknown product, quantity below 1); in Chrome: pick a product, the price fills, and the record keeps the product.

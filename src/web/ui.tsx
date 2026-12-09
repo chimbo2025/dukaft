@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatTsh } from "@/domain/money";
+import type { Product } from "@/domain/records";
 import { sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { query, request, type ApiCustomer, type Feature, type WebShop } from "./api";
@@ -215,6 +216,14 @@ export function useCustomers(shop: WebShop) {
     queryKey: ["web", shop.id, "customers"],
     queryFn: () =>
       request<{ customers: ApiCustomer[]; totalOwed: number }>(`shops/${shop.id}/customers`),
+  });
+}
+
+/** All the shop's products, hidden ones too. */
+export function useProducts(shop: WebShop) {
+  return useQuery({
+    queryKey: ["web", shop.id, "products"],
+    queryFn: () => request<{ products: Product[] }>(`shops/${shop.id}/products?archived=1`),
   });
 }
 
