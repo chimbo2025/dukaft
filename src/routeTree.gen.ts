@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AddRouteImport } from './routes/add'
 import { Route as ClosingRouteImport } from './routes/closing'
+import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WebRouteRouteImport } from './routes/web/route'
@@ -45,6 +46,11 @@ const AddRoute = AddRouteImport.update({
 const ClosingRoute = ClosingRouteImport.update({
   id: '/closing',
   path: '/closing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsRoute = ProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -148,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/web': typeof WebRouteRouteWithChildren
   '/add': typeof AddRoute
   '/closing': typeof ClosingRoute
+  '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
   '/closing': typeof ClosingRoute
+  '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/web': typeof WebRouteRouteWithChildren
   '/add': typeof AddRoute
   '/closing': typeof ClosingRoute
+  '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/web'
     | '/add'
     | '/closing'
+    | '/products'
     | '/reports'
     | '/settings'
     | '/customers/$id'
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
     | '/'
     | '/add'
     | '/closing'
+    | '/products'
     | '/reports'
     | '/settings'
     | '/customers/$id'
@@ -269,6 +280,7 @@ export interface FileRouteTypes {
     | '/web'
     | '/add'
     | '/closing'
+    | '/products'
     | '/reports'
     | '/settings'
     | '/customers/$id'
@@ -294,6 +306,7 @@ export interface RootRouteChildren {
   WebRouteRoute: typeof WebRouteRouteWithChildren
   AddRoute: typeof AddRoute
   ClosingRoute: typeof ClosingRoute
+  ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SettingsRoute: typeof SettingsRoute
   CustomersIdRoute: typeof CustomersIdRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/closing'
       fullPath: '/closing'
       preLoaderRoute: typeof ClosingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products': {
+      id: '/products'
+      path: '/products'
+      fullPath: '/products'
+      preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -500,6 +520,7 @@ const rootRouteChildren: RootRouteChildren = {
   WebRouteRoute: WebRouteRouteWithChildren,
   AddRoute: AddRoute,
   ClosingRoute: ClosingRoute,
+  ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SettingsRoute: SettingsRoute,
   CustomersIdRoute: CustomersIdRoute,

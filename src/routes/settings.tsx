@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HardDrive, Info, Moon } from "lucide-react";
+import { HardDrive, Info, Moon, Package } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Field, PrimaryButton, Segmented, TextInput } from "@/components/form";
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 function Settings() {
-  const { shop, ledger, records, customers } = useLedger();
+  const { shop, ledger, records, customers, products } = useLedger();
   const [name, setName] = useState(shop?.name ?? "");
   const [location, setLocation] = useState(shop?.location ?? "");
   const [nameError, setNameError] = useState<string>();
@@ -139,6 +139,18 @@ function Settings() {
             ]}
           />
         </div>
+        <Link
+          to="/products"
+          className="flex min-h-14 items-center gap-3 py-[13px] active:opacity-80"
+        >
+          <IconTile icon={Package} />
+          <div className="min-w-0 flex-1">
+            <b className="block text-[14.5px] font-bold text-foreground">{sw.products.title}</b>
+            <small className="block text-[12.5px] text-muted-foreground">
+              {sw.products.settingsHint(products.filter((p) => !p.archivedAt).length)}
+            </small>
+          </div>
+        </Link>
         <div className="flex min-h-14 items-center gap-3 py-[13px]">
           <IconTile icon={HardDrive} tone={persisted === false ? "deni" : "default"} />
           <div className="min-w-0 flex-1">

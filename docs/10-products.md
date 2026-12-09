@@ -28,7 +28,7 @@ Do them in order. Each leaves the app working and tested.
 - [x] **3. Phone: storing products.** The type, IndexedDB, the ledger service, backups and the sync engine.
       _Check:_ unit tests: saved products survive reopening and a backup restore, and travel through sync.
       _Done:_ `Product` in `src/domain/records.ts`, checks in `src/domain/products.ts`, IndexedDB version 2 (a `products` store), `addProduct`, `updateProduct` and `setProductArchived` in the ledger service, `products` in backups (older backups restore with none) and in the sync engine (an employee's phone does not send them; a link made before products existed pulls everything once to get them).
-- [ ] **4. Phone: the product list.** A products screen (list, add, change, archive) reached from Settings.
+- [x] **4. Phone: the product list.** A products screen (list, add, change, archive) reached from Settings.
       _Check:_ in Chrome at phone size: add a product, change it, archive it; it stays after a reload.
 - [ ] **5. Web: products.** A products page for owners and managers; employees see the list.
       _Check:_ in Chrome: add and change a product on the web and it shows on a linked phone.
