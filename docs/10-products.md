@@ -22,8 +22,9 @@ Do them in order. Each leaves the app working and tested.
 - [x] **1. Server: products.** The `Product` model, its JSON, list/add/change/archive in the API, the admin panel.
       _Check:_ tests for validation, who may do what, the shop's own products only, and archiving.
       _Done:_ `Product` in `shops/models.py`, fields checked in `shops/products.py` (shared with sync), `ProductsView` and `ProductView`; tested in `tests/test_products.py`.
-- [ ] **2. Server: sync.** Products travel in sync, both ways, with the rules above.
+- [x] **2. Server: sync.** Products travel in sync, both ways, with the rules above.
       _Check:_ tests: a phone's product reaches the server and another phone; an employee's is rejected; the last change wins.
+      _Done:_ `products` in the sync body and answer (`ledger/sync.py`); a phone sends the whole product, so a field it leaves out (price, cost, `archivedAt`) is cleared; a product sent again unchanged gets no new version. Tested in `tests/test_products.py`.
 - [ ] **3. Phone: storing products.** The type, IndexedDB, the ledger service, backups and the sync engine.
       _Check:_ unit tests: saved products survive reopening and a backup restore, and travel through sync.
 - [ ] **4. Phone: the product list.** A products screen (list, add, change, archive) reached from Settings.
