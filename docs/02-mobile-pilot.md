@@ -38,8 +38,9 @@ Do them in order. Each should fit in one working session.
       _Done:_ all text is in `src/i18n/sw.ts` and the page language is `sw`. Reviewed in December 2026; no corrections were needed.
 - [ ] **13. Pre-pilot check.** One full practice day on a low-cost Android phone, offline.
       _Status:_ the same day runs in headless Chrome in `npm run check:app`. Waiting for the phone; follow [pilot-practice-day.md](pilot-practice-day.md).
-- [ ] **14. PIN logic.** Set, check, change and remove a PIN; the recovery code; the wait after wrong tries; locking after time away. See [PIN on a shared phone](#pin-on-a-shared-phone).
+- [x] **14. PIN logic.** Set, check, change and remove a PIN; the recovery code; the wait after wrong tries; locking after time away. See [PIN on a shared phone](#pin-on-a-shared-phone).
       _Check:_ unit tests, including that a reload does not reset the wait.
+      _Done:_ `src/features/lock/pin.ts`, tested in `pin.test.ts`.
 - [ ] **15. PIN screens.** The lock screen, and a PIN section in Settings (set, change, remove, lock now).
       _Check:_ in Chrome at phone size: set a PIN, reload, a wrong PIN then the right one opens the app; the recovery code removes the PIN; the web system is not locked.
 
