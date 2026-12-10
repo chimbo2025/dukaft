@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Chips, Field, TextInput } from "@/components/form";
 import { Initials } from "@/components/layout";
-import { customerBalances } from "@/domain/ledger";
+import { customerBalances, supplierBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
 import { isLowStock, stockLevels } from "@/domain/stock";
 import type { LedgerRecord, NewRecord, Product } from "@/domain/records";
@@ -312,6 +312,100 @@ export function ProductPicker({
               value={quantity}
               onChange={(e) => onQuantity(e.target.value.replace(/\D/g, "").slice(0, 7))}
             />
+          )}
+        </Field>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Optional supplier choice for a stock purchase: tap one to pick it (tap again
+ * to drop it), or add a new one by name. Owners and managers only; the form
+ * decides when to show it (docs/12-units-and-suppliers.md).
+ */
+export function SupplierPicker({
+  value,
+  onChange,
+  label = sw.suppliers.choose,
+  hint,
+}: {
+  value: string;
+  onChange: (supplierId: string) => void;
+  label?: string;
+  hint?: string | undefined;
+}) {
+  const { suppliers, records, ledger } = useLedger();
+  const [name, setName] = useState("");
+  const [error, setError] = useState<string>();
+  const balances = useMemo(() => supplierBalances(records), [records]);
+  const choices = [...suppliers].sort((a, b) => a.name.localeCompare(b.name));
+
+  async function addNew() {
+    const result = await ledger.addSupplier({ name, phone: "" });
+    if (result.ok) {
+      setName("");
+      setError(undefined);
+      onChange(result.value.id);
+    } else setError(customerErrorText[result.error]);
+  }
+
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-bold text-muted-foreground">{label}</p>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {choices.length > 0 && (
+        <div
+          role="radiogroup"
+          aria-label={label}
+          className="no-scrollbar -mx-[18px] mt-1 flex gap-2 overflow-x-auto px-[18px] pb-1"
+        >
+          {choices.map((s) => {
+            const on = s.id === value;
+            const owed = balances.get(s.id) ?? 0;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => onChange(on ? "" : s.id)}
+                className={cn(
+                  "min-h-14 shrink-0 rounded-2xl border px-4 py-2 text-left",
+                  on ? "border-primary bg-primary/10" : "float border-border",
+                )}
+              >
+                <span className="block text-sm font-extrabold text-foreground">{s.name}</span>
+                {owed > 0 && (
+                  <span className="block text-xs font-bold text-muted-foreground">
+                    {sw.suppliers.owedAmount(owed)}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!value && (
+        <Field label={sw.suppliers.addInline} error={error}>
+          {(id, describedBy) => (
+            <div className="flex gap-2">
+              <TextInput
+                id={id}
+                aria-describedby={describedBy}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={sw.suppliers.namePlaceholder}
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                onClick={() => void addNew()}
+                className="min-h-12 shrink-0 rounded-xl bg-muted px-4 text-sm font-extrabold text-primary"
+              >
+                {sw.nav.add}
+              </button>
+            </div>
           )}
         </Field>
       )}

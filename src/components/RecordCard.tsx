@@ -4,7 +4,7 @@ import { describeRecord } from "@/features/records/describe";
 import { recordIcon, toneLook } from "@/features/records/look";
 import { formatTime, relativeDate, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
-import { useCustomerMap, useToday } from "@/store/ledger";
+import { useCustomerMap, useSupplierMap, useToday } from "@/store/ledger";
 
 /**
  * One record as a row (.row): icon tile, then the title and amount on one
@@ -21,8 +21,9 @@ export function RecordCard({
   variant?: "card" | "row";
 }) {
   const customers = useCustomerMap();
+  const suppliers = useSupplierMap();
   const { today, yesterday } = useToday();
-  const v = describeRecord(record, customers);
+  const v = describeRecord(record, customers, suppliers);
   const t = toneLook[v.tone];
   const Icon = recordIcon[record.type];
   const Arrow = t.arrow;

@@ -20,6 +20,8 @@ import { Route as CustomersIndexRouteImport } from './routes/customers/index'
 import { Route as CustomersIdRouteImport } from './routes/customers/$id'
 import { Route as RecordsIndexRouteImport } from './routes/records/index'
 import { Route as RecordsIdRouteImport } from './routes/records/$id'
+import { Route as SuppliersIndexRouteImport } from './routes/suppliers/index'
+import { Route as SuppliersIdRouteImport } from './routes/suppliers/$id'
 import { Route as WebIndexRouteImport } from './routes/web/index'
 import { Route as WebClosingRouteImport } from './routes/web/closing'
 import { Route as WebForgotRouteImport } from './routes/web/forgot'
@@ -87,6 +89,16 @@ const RecordsIndexRoute = RecordsIndexRouteImport.update({
 const RecordsIdRoute = RecordsIdRouteImport.update({
   id: '/records/$id',
   path: '/records/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuppliersIndexRoute = SuppliersIndexRouteImport.update({
+  id: '/suppliers/',
+  path: '/suppliers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuppliersIdRoute = SuppliersIdRouteImport.update({
+  id: '/suppliers/$id',
+  path: '/suppliers/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WebIndexRoute = WebIndexRouteImport.update({
@@ -165,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/suppliers/$id': typeof SuppliersIdRoute
   '/web/closing': typeof WebClosingRoute
   '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
@@ -177,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/web/staff': typeof WebStaffRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/suppliers/': typeof SuppliersIndexRoute
   '/web/': typeof WebIndexRoute
   '/web/customers/$id': typeof WebCustomersIdRoute
   '/web/customers/': typeof WebCustomersIndexRoute
@@ -190,6 +204,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/suppliers/$id': typeof SuppliersIdRoute
   '/web/closing': typeof WebClosingRoute
   '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
@@ -202,6 +217,7 @@ export interface FileRoutesByTo {
   '/web/staff': typeof WebStaffRoute
   '/customers': typeof CustomersIndexRoute
   '/records': typeof RecordsIndexRoute
+  '/suppliers': typeof SuppliersIndexRoute
   '/web': typeof WebIndexRoute
   '/web/customers/$id': typeof WebCustomersIdRoute
   '/web/customers': typeof WebCustomersIndexRoute
@@ -217,6 +233,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/customers/$id': typeof CustomersIdRoute
   '/records/$id': typeof RecordsIdRoute
+  '/suppliers/$id': typeof SuppliersIdRoute
   '/web/closing': typeof WebClosingRoute
   '/web/forgot': typeof WebForgotRoute
   '/web/import': typeof WebImportRoute
@@ -229,6 +246,7 @@ export interface FileRoutesById {
   '/web/staff': typeof WebStaffRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
+  '/suppliers/': typeof SuppliersIndexRoute
   '/web/': typeof WebIndexRoute
   '/web/customers/$id': typeof WebCustomersIdRoute
   '/web/customers/': typeof WebCustomersIndexRoute
@@ -245,6 +263,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/suppliers/$id'
     | '/web/closing'
     | '/web/forgot'
     | '/web/import'
@@ -257,6 +276,7 @@ export interface FileRouteTypes {
     | '/web/staff'
     | '/customers/'
     | '/records/'
+    | '/suppliers/'
     | '/web/'
     | '/web/customers/$id'
     | '/web/customers/'
@@ -270,6 +290,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/suppliers/$id'
     | '/web/closing'
     | '/web/forgot'
     | '/web/import'
@@ -282,6 +303,7 @@ export interface FileRouteTypes {
     | '/web/staff'
     | '/customers'
     | '/records'
+    | '/suppliers'
     | '/web'
     | '/web/customers/$id'
     | '/web/customers'
@@ -296,6 +318,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/customers/$id'
     | '/records/$id'
+    | '/suppliers/$id'
     | '/web/closing'
     | '/web/forgot'
     | '/web/import'
@@ -308,6 +331,7 @@ export interface FileRouteTypes {
     | '/web/staff'
     | '/customers/'
     | '/records/'
+    | '/suppliers/'
     | '/web/'
     | '/web/customers/$id'
     | '/web/customers/'
@@ -323,8 +347,10 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   CustomersIdRoute: typeof CustomersIdRoute
   RecordsIdRoute: typeof RecordsIdRoute
+  SuppliersIdRoute: typeof SuppliersIdRoute
   CustomersIndexRoute: typeof CustomersIndexRoute
   RecordsIndexRoute: typeof RecordsIndexRoute
+  SuppliersIndexRoute: typeof SuppliersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -404,6 +430,20 @@ declare module '@tanstack/react-router' {
       path: '/records/$id'
       fullPath: '/records/$id'
       preLoaderRoute: typeof RecordsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suppliers/': {
+      id: '/suppliers/'
+      path: '/suppliers'
+      fullPath: '/suppliers/'
+      preLoaderRoute: typeof SuppliersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suppliers/$id': {
+      id: '/suppliers/$id'
+      path: '/suppliers/$id'
+      fullPath: '/suppliers/$id'
+      preLoaderRoute: typeof SuppliersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/web/': {
@@ -546,8 +586,10 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   CustomersIdRoute: CustomersIdRoute,
   RecordsIdRoute: RecordsIdRoute,
+  SuppliersIdRoute: SuppliersIdRoute,
   CustomersIndexRoute: CustomersIndexRoute,
   RecordsIndexRoute: RecordsIndexRoute,
+  SuppliersIndexRoute: SuppliersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

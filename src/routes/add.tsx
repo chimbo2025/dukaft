@@ -10,6 +10,7 @@ import {
   OpeningDebtForm,
   RepaymentForm,
   SaleForm,
+  SupplierPaymentForm,
   TransferForm,
 } from "@/features/add/forms";
 import { DraftNotes } from "@/features/assistant/DraftNotes";
@@ -27,10 +28,17 @@ const formTypes = [
   "household",
   "transfer",
   "count",
+  "supplierPayment",
 ] as const;
 type FormType = (typeof formTypes)[number];
 
-type Search = { type?: FormType; customer?: string; replaces?: string; credit?: boolean };
+type Search = {
+  type?: FormType;
+  customer?: string;
+  supplier?: string;
+  replaces?: string;
+  credit?: boolean;
+};
 
 const titles: Record<FormType, string> = {
   sale: sw.sale.title,
@@ -40,6 +48,7 @@ const titles: Record<FormType, string> = {
   household: sw.household.title,
   transfer: sw.transfer.title,
   count: sw.stockCount.title,
+  supplierPayment: sw.suppliers.payTitle,
 };
 
 const recordTypeToForm: Record<LedgerRecord["type"], FormType | null> = {
@@ -51,7 +60,7 @@ const recordTypeToForm: Record<LedgerRecord["type"], FormType | null> = {
   transfer: "transfer",
   dayClosing: null,
   stockCount: "count",
-  supplierPayment: null,
+  supplierPayment: "supplierPayment",
 };
 
 export const Route = createFileRoute("/add")({
@@ -60,7 +69,9 @@ export const Route = createFileRoute("/add")({
     const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
     const customer = str(s["customer"]);
     const replaces = str(s["replaces"]);
+    const supplier = str(s["supplier"]);
     return {
+      ...(supplier ? { supplier } : {}),
       ...(type ? { type } : {}),
       ...(customer ? { customer } : {}),
       ...(replaces ? { replaces } : {}),
@@ -219,16 +230,18 @@ function AddScreen() {
   }
 
   const onDone = () =>
-    search.customer
-      ? navigate({ to: "/customers/$id", params: { id: search.customer }, replace: true })
-      : navigate({ to: "/", replace: true });
+    search.supplier
+      ? navigate({ to: "/suppliers/$id", params: { id: search.supplier }, replace: true })
+      : search.customer
+        ? navigate({ to: "/customers/$id", params: { id: search.customer }, replace: true })
+        : navigate({ to: "/", replace: true });
   const common = { customerId: search.customer, onDone };
   const r = replaces;
 
   return (
     <Page>
       <PageHeader title={replaces ? `${sw.records.correct}: ${titles[type]}` : titles[type]} back />
-      <div key={search.replaces ?? `${type}-${search.customer ?? ""}`}>
+      <div key={search.replaces ?? `${type}-${search.customer ?? ""}-${search.supplier ?? ""}`}>
         {type === "sale" && (
           <SaleForm
             {...common}
@@ -247,6 +260,13 @@ function AddScreen() {
         )}
         {type === "household" && (
           <HouseholdForm {...common} replaces={r?.type === "withdrawal" ? r : undefined} />
+        )}
+        {type === "supplierPayment" && (
+          <SupplierPaymentForm
+            {...common}
+            supplierId={search.supplier}
+            replaces={r?.type === "supplierPayment" ? r : undefined}
+          />
         )}
         {type === "count" && (
           <CountForm {...common} replaces={r?.type === "stockCount" ? r : undefined} />

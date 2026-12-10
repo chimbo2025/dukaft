@@ -7,7 +7,7 @@ import {
   Segmented,
   TextInput,
 } from "@/components/form";
-import { customerBalance } from "@/domain/ledger";
+import { customerBalance, supplierBalance } from "@/domain/ledger";
 import { readQuantity } from "@/domain/products";
 import { stockLevels } from "@/domain/stock";
 import { formatTsh, parseAmount } from "@/domain/money";
@@ -22,6 +22,7 @@ import type {
   Repayment,
   Sale,
   StockCount,
+  SupplierPayment,
   Transfer,
   Withdrawal,
 } from "@/domain/records";
@@ -29,7 +30,14 @@ import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
 import { useLedger, useToday } from "@/store/ledger";
 import { useSyncRole } from "@/sync/provider";
-import { CustomerPicker, DateField, FormIntro, ProductPicker, useSaveRecord } from "./shared";
+import {
+  CustomerPicker,
+  DateField,
+  FormIntro,
+  ProductPicker,
+  SupplierPicker,
+  useSaveRecord,
+} from "./shared";
 
 export type FormProps<T extends LedgerRecord> = {
   /** The voided record this form corrects, if any. */
@@ -456,9 +464,13 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
   const [productId, setProductId] = useState(start?.productId ?? "");
   const [quantity, setQuantity] = useState(start?.quantity ? String(start.quantity) : "");
   const [amountFollows, setAmountFollows] = useState(false);
+  const [supplierId, setSupplierId] = useState(start?.supplierId ?? "");
+  const [owed, setOwed] = useState(digits(start?.owed));
   const [date, setDate] = useState(start?.businessDate ?? today);
   const { errors, busy, run } = useSubmit(replaces, onSaved);
   const { products } = useLedger();
+  // Employees' phones cannot send suppliers, so the part is not offered to them.
+  const maySupplier = useSyncRole() !== "employee";
 
   const pickProduct = (product: Product | null) => {
     setProductId(product?.id ?? "");
@@ -483,6 +495,15 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
       const named = category === "stock" && productId !== "";
       const howMany = named ? readQuantity(quantity) : null;
       if (named && howMany === null) errs.push(recordErrorText.quantity_invalid);
+      const credit = category === "stock" && maySupplier;
+      let owedValue = 0;
+      if (credit && owed.trim() !== "") {
+        const parsed = parseAmount(owed);
+        if (parsed.ok) owedValue = parsed.value;
+        else if (parsed.error !== "zero") errs.push(amountErrorText[parsed.error]);
+      }
+      if (credit && owedValue > 0 && !supplierId) errs.push(sw.suppliers.needsSupplier);
+      if (credit && owedValue > value) errs.push(sw.suppliers.owedTooBig);
       if (errs.length) return errs;
       return {
         type: "expense",
@@ -492,6 +513,8 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
         method,
         category,
         ...(named && howMany !== null ? { productId, quantity: howMany } : {}),
+        ...(credit && supplierId ? { supplierId } : {}),
+        ...(credit && owedValue > 0 ? { owed: owedValue } : {}),
       };
     }, onDone);
 
@@ -543,6 +566,100 @@ export function ExpenseForm({ replaces, prefill, onSaved, onDone }: FormProps<Ex
           />
         )}
       </Field>
+      {category === "stock" && maySupplier && (
+        <>
+          <SupplierPicker value={supplierId} onChange={setSupplierId} />
+          {supplierId && (
+            <Field label={sw.suppliers.notPaidYet}>
+              {(id) => (
+                <>
+                  <MoneyInput id={id} value={owed} onChange={setOwed} placeholder="30,000" />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {sw.suppliers.notPaidYetHint}
+                  </p>
+                </>
+              )}
+            </Field>
+          )}
+        </>
+      )}
+      <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.expense.paidWith}</p>
+      <div className="mt-1">
+        <Segmented
+          label={sw.expense.paidWith}
+          value={method}
+          onChange={setMethod}
+          options={methodOptions}
+        />
+      </div>
+      <DateField value={date} onChange={setDate} />
+    </FormShell>
+  );
+}
+
+export function SupplierPaymentForm({
+  replaces,
+  prefill,
+  onSaved,
+  supplierId: given,
+  onDone,
+}: FormProps<SupplierPayment> & { supplierId?: string | undefined }) {
+  const { records } = useLedger();
+  const { today } = useToday();
+  const start = replaces ?? prefill;
+  const [supplier, setSupplier] = useState(start?.supplierId ?? given ?? "");
+  const [amount, setAmount] = useState(digits(start?.amount));
+  const [method, setMethod] = useState<Method>(start?.method ?? "cash");
+  const [date, setDate] = useState(start?.businessDate ?? today);
+  const { errors, busy, run } = useSubmit(replaces, onSaved);
+  // When correcting, the original payment no longer counts against what is owed.
+  const owing = useMemo(
+    () =>
+      supplier
+        ? supplierBalance(
+            records.filter((r) => r.id !== replaces?.id),
+            supplier,
+          )
+        : 0,
+    [records, supplier, replaces],
+  );
+
+  const submit = () =>
+    run(() => {
+      const errs: string[] = [];
+      if (!supplier) errs.push(sw.suppliers.chooseRequired);
+      const value = amountOrError(amount, errs);
+      if (errs.length) return errs;
+      return {
+        type: "supplierPayment",
+        businessDate: date,
+        supplierId: supplier,
+        amount: value,
+        method,
+      };
+    }, onDone);
+
+  return (
+    <FormShell onSubmit={submit} errors={errors} busy={busy}>
+      <FormIntro title={sw.suppliers.payTitle} correcting={!!replaces} />
+      <SupplierPicker
+        value={supplier}
+        onChange={setSupplier}
+        label={sw.suppliers.title}
+        hint={supplier ? sw.suppliers.owedAmount(Math.max(owing, 0)) : undefined}
+      />
+      <Field label={sw.common.amount}>
+        {(id) => <MoneyInput id={id} value={amount} onChange={setAmount} placeholder="5,000" />}
+      </Field>
+      {owing > 0 && (
+        <button
+          type="button"
+          onClick={() => setAmount(String(owing))}
+          className="mt-2 min-h-11 rounded-xl bg-sale-soft px-4 text-sm font-bold text-sale"
+        >
+          {sw.suppliers.payAll}: {formatTsh(owing)}
+        </button>
+      )}
       <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.expense.paidWith}</p>
       <div className="mt-1">
         <Segmented

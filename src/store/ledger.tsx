@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { addDays } from "@/domain/dates";
-import type { Customer } from "@/domain/records";
+import type { Customer, Supplier } from "@/domain/records";
 import { createIndexedDbStore, requestPersistentStorage } from "@/storage/indexeddb";
 import { createLedger, type Ledger } from "@/storage/ledger-service";
 import type { LedgerStore } from "@/storage/store";
@@ -75,4 +75,9 @@ export function useToday() {
 export function useCustomerMap(): Map<string, Customer> {
   const { customers } = useLedger();
   return useMemo(() => new Map(customers.map((c) => [c.id, c])), [customers]);
+}
+
+export function useSupplierMap(): Map<string, Supplier> {
+  const { suppliers } = useLedger();
+  return useMemo(() => new Map(suppliers.map((s) => [s.id, s])), [suppliers]);
 }
