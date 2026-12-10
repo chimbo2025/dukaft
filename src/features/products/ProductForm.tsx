@@ -8,6 +8,7 @@ import {
   Segmented,
   TextInput,
 } from "@/components/form";
+import { ScanButton } from "@/features/add/BarcodeScanner";
 import { COMMON_UNITS, type ProductError } from "@/domain/products";
 import type { Product } from "@/domain/records";
 import { sw } from "@/i18n/sw";
@@ -16,10 +17,13 @@ import { useLedger } from "@/store/ledger";
 /** Add a product, or change one when `product` is given. */
 export function ProductForm({
   product,
+  barcode: startBarcode,
   onSaved,
   onCancel,
 }: {
   product?: Product;
+  /** A code to start with, for a new product (docs/13-barcodes.md). */
+  barcode?: string;
   onSaved: (product: Product) => void;
   onCancel?: () => void;
 }) {
@@ -30,6 +34,7 @@ export function ProductForm({
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
   const [unit, setUnit] = useState(product?.unit ?? "");
+  const [barcode, setBarcode] = useState(product?.barcode ?? startBarcode ?? "");
   const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<ProductError[]>([]);
   const [failed, setFailed] = useState(false);
@@ -40,7 +45,7 @@ export function ProductForm({
     setBusy(true);
     setFailed(false);
     try {
-      const input = { name, price, cost, trackStock, openingStock, lowStockAt, unit };
+      const input = { name, price, cost, trackStock, openingStock, lowStockAt, unit, barcode };
       const result = product
         ? await ledger.updateProduct(product.id, input)
         : await ledger.addProduct(input);
@@ -98,6 +103,28 @@ export function ProductForm({
               ))}
             </div>
           </>
+        )}
+      </Field>
+      <Field
+        label={sw.barcode.label}
+        hint={sw.barcode.hint}
+        error={problem("barcode_invalid") ?? problem("barcode_taken")}
+      >
+        {(id, describedBy) => (
+          <div className="flex gap-2">
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              autoComplete="off"
+              value={barcode}
+              onChange={(e) => setBarcode(e.target.value)}
+              onKeyDown={(e) => {
+                // a handheld scanner ends with Enter: do not submit the form half filled
+                if (e.key === "Enter") e.preventDefault();
+              }}
+            />
+            <ScanButton onCode={setBarcode} />
+          </div>
         )}
       </Field>
       <Field label={sw.products.price} error={problem("price_invalid")}>

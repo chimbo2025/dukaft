@@ -1,16 +1,20 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
 import { Chips, Field, TextInput } from "@/components/form";
 import { Initials } from "@/components/layout";
 import { customerBalances, supplierBalances } from "@/domain/ledger";
 import { formatTsh } from "@/domain/money";
+import { cleanBarcode, findByBarcode } from "@/domain/products";
 import { isLowStock, stockLevels } from "@/domain/stock";
 import type { LedgerRecord, NewRecord, Product } from "@/domain/records";
 import type { RecordError } from "@/domain/validation";
 import { recordErrorText, sw } from "@/i18n/sw";
 import { cn } from "@/lib/utils";
+import { useSyncRole } from "@/sync/provider";
 import { useLedger, useToday } from "@/store/ledger";
+import { ScanButton } from "./BarcodeScanner";
 
 /** Date choice with one-tap Leo and Jana, and a picker for older dates. */
 export function DateField({
@@ -263,10 +267,76 @@ export function ProductPicker({
   const choices = products
     .filter((p) => !p.archivedAt || p.id === value)
     .sort((a, b) => a.name.localeCompare(b.name));
+  const [code, setCode] = useState("");
+  const [missing, setMissing] = useState<string | null>(null);
+  const [badCode, setBadCode] = useState(false);
+  const mayAdd = useSyncRole() !== "employee";
   if (choices.length === 0) return null;
+
+  /** One lookup for the camera, a handheld scanner and typing. */
+  function lookup(text: string) {
+    setMissing(null);
+    setBadCode(false);
+    const clean = cleanBarcode(text);
+    if (!clean) {
+      if (text.trim()) setBadCode(true);
+      return;
+    }
+    const found = findByBarcode(products, clean);
+    if (found) {
+      setCode("");
+      onPick(found);
+    } else {
+      setMissing(clean);
+    }
+  }
+
   return (
     <div className="mt-4">
-      <p className="text-sm font-bold text-muted-foreground">{sw.products.pick}</p>
+      <Field label={sw.barcode.find} hint={sw.barcode.findHint}>
+        {(id, describedBy) => (
+          <div className="flex gap-2">
+            <TextInput
+              id={id}
+              aria-describedby={describedBy}
+              autoComplete="off"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  lookup(code);
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => lookup(code)}
+              className="min-h-12 shrink-0 rounded-2xl bg-muted px-4 text-sm font-bold text-foreground"
+            >
+              {sw.barcode.findButton}
+            </button>
+            <ScanButton
+              onCode={(c) => {
+                setCode(c);
+                lookup(c);
+              }}
+            />
+          </div>
+        )}
+      </Field>
+      {badCode && <p className="mt-2 text-sm text-deni">{sw.barcode.badCode}</p>}
+      {missing && (
+        <p className="mt-2 text-sm font-bold text-muted-foreground">
+          {sw.barcode.notFound(missing)}{" "}
+          {mayAdd && (
+            <Link to="/products" search={{ barcode: missing }} className="text-primary underline">
+              {sw.barcode.addWithCode}
+            </Link>
+          )}
+        </p>
+      )}
+      <p className="mt-4 text-sm font-bold text-muted-foreground">{sw.products.pick}</p>
       <div
         role="radiogroup"
         aria-label={sw.products.pick}

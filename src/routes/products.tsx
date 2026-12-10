@@ -14,6 +14,8 @@ import { useSyncRole } from "@/sync/provider";
 
 export const Route = createFileRoute("/products")({
   head: () => ({ meta: [{ title: `${sw.products.title} — dukaLedger` }] }),
+  validateSearch: (search: Record<string, unknown>): { barcode?: string } =>
+    typeof search["barcode"] === "string" ? { barcode: search["barcode"] } : {},
   component: Products,
 });
 
@@ -23,7 +25,8 @@ function Products() {
   const stock = useMemo(() => stockLevels(products, records), [products, records]);
   const role = useSyncRole();
   const mayEdit = role !== "employee";
-  const [adding, setAdding] = useState(false);
+  const { barcode: startBarcode } = Route.useSearch();
+  const [adding, setAdding] = useState(startBarcode !== undefined);
   const [editing, setEditing] = useState<string | null>(null);
 
   const { active, hidden } = useMemo(() => {
@@ -95,6 +98,7 @@ function Products() {
         adding ? (
           <div className="mb-4">
             <ProductForm
+              {...(startBarcode ? { barcode: startBarcode } : {})}
               onSaved={() => {
                 setAdding(false);
                 toast.success(sw.common.saved);

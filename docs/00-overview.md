@@ -34,7 +34,7 @@ The whole system, the order of work and where we are. The product, pilot plan an
 | 8    | Products & stock                      | Ledger is in daily use          | Built: [10-products.md](10-products.md); all 7 tasks done, needs a real shop to try it               |
 | 9    | Stock follow-ups                      | Products & stock is built       | Built: [11-stock-follow-ups.md](11-stock-follow-ups.md); all 8 tasks done; AI model stays last       |
 | 10   | Units and suppliers                   | Stock follow-ups are built      | Built: [12-units-and-suppliers.md](12-units-and-suppliers.md); all 9 tasks done; AI model stays last |
-| 11   | Barcodes                              | Units and suppliers are built   | Plan: [13-barcodes.md](13-barcodes.md); 2 of 4 tasks done; AI model stays last                       |
+| 11   | Barcodes                              | Units and suppliers are built   | Plan: [13-barcodes.md](13-barcodes.md); 3 of 4 tasks done; AI model stays last                       |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 

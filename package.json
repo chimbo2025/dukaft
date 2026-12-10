@@ -26,6 +26,7 @@
     "check:products": "node scripts/products-check.mjs",
     "check:products-web": "node scripts/products-web-check.mjs",
     "check:products-sell": "node scripts/products-sell-check.mjs",
+    "check:barcodes": "node scripts/barcodes-check.mjs",
     "check:stock-count": "node scripts/stock-count-check.mjs",
     "check:real-profit": "node scripts/real-profit-check.mjs",
     "check:suppliers": "node scripts/suppliers-check.mjs",

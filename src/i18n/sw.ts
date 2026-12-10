@@ -304,6 +304,21 @@ export const sw = {
   },
 
   /** The product list (docs/10-products.md). */
+  barcode: {
+    label: "Msimbo wa bidhaa (si lazima)",
+    hint: "Namba chini ya mistari kwenye bidhaa. Piga picha, au andika.",
+    scan: "Piga picha msimbo",
+    scanTitle: "Piga picha msimbo",
+    aim: "Elekeza kamera kwenye mistari ya msimbo.",
+    cameraProblem: "Kamera haifunguki. Andika msimbo badala yake.",
+    find: "Tafuta kwa msimbo",
+    findHint: "Piga picha, au andika msimbo kisha bonyeza Tafuta.",
+    findButton: "Tafuta",
+    notFound: (code: string) => `Hakuna bidhaa yenye msimbo ${code}.`,
+    badCode: "Msimbo si sahihi. Tumia herufi na namba tu, 4 hadi 64.",
+    addWithCode: "Ongeza bidhaa na msimbo huu",
+    found: (name: string) => `Imepatikana: ${name}`,
+  },
   products: {
     title: "Bidhaa",
     subtitle: "Unachouza na kuuza",
