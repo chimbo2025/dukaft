@@ -5,7 +5,7 @@
  * The server's address comes from VITE_API_URL at build time, and defaults to
  * the Django server on this computer.
  */
-import type { Customer, LedgerRecord, Product } from "@/domain/records";
+import type { Customer, LedgerRecord, Product, Supplier } from "@/domain/records";
 import { recordErrorText, serverErrorText } from "@/i18n/sw";
 import type { DraftAnswer } from "@/sync/engine";
 
@@ -82,6 +82,9 @@ export type ApiCustomer = Customer & { balance: number };
 /** A product with its stock on hand, which the server works out (only when it tracks stock). */
 export type ApiProduct = Product & { stock?: number };
 
+/** A supplier with what the shop still owes them. */
+export type ApiSupplier = Supplier & { owed: number };
+
 export type { DraftAnswer };
 
 /** A sentence and its draft, carried into the add form. */
@@ -109,6 +112,8 @@ export type Summary = {
   closedDays: number;
   margin: number | null;
   realProfit?: ApiRealProfit;
+  /** What the shop owes suppliers; owners and managers only. */
+  suppliersOwed?: { total: number; suppliers: number };
 };
 
 export type Totals = {

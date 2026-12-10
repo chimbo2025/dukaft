@@ -15,6 +15,7 @@ import {
   request,
   type ApiCustomer,
   type ApiProduct,
+  type ApiSupplier,
   type Feature,
   type WebShop,
 } from "./api";
@@ -233,11 +234,22 @@ export function useProducts(shop: WebShop) {
   });
 }
 
+/** The shop's suppliers and what is owed to each; owners and managers only. */
+export function useSuppliers(shop: WebShop, enabled = true) {
+  return useQuery({
+    queryKey: ["web", shop.id, "suppliers"],
+    queryFn: () =>
+      request<{ suppliers: ApiSupplier[]; totalOwed: number }>(`shops/${shop.id}/suppliers`),
+    enabled,
+  });
+}
+
 /** Keys of everything that changes when a record is added, voided or corrected. */
 export function recordKeys(shopId: string) {
   return [
     ["web", shopId, "records"],
     ["web", shopId, "customers"],
+    ["web", shopId, "suppliers"],
     ["web", shopId, "summary"],
     ["web", shopId, "cash"],
     ["web", shopId, "statement"],

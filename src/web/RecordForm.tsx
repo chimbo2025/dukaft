@@ -18,11 +18,20 @@ import {
   request,
   type ApiCustomer,
   type ApiProduct,
+  type ApiSupplier,
   type ApiRecord,
   type WebShop,
   type WordsDraft,
 } from "./api";
-import { ErrorBox, WebButton, recordKeys, selectClass, useCustomers, useProducts } from "./ui";
+import {
+  ErrorBox,
+  WebButton,
+  recordKeys,
+  selectClass,
+  useCustomers,
+  useProducts,
+  useSuppliers,
+} from "./ui";
 
 export const FORM_TYPES = [
   "sale",
@@ -32,6 +41,7 @@ export const FORM_TYPES = [
   "withdrawal",
   "transfer",
   "stockCount",
+  "supplierPayment",
 ] as const;
 export type FormType = (typeof FORM_TYPES)[number];
 
@@ -64,6 +74,8 @@ function initialValues(r: LedgerRecord | undefined) {
     paidMobile: r?.type === "sale" ? digits(r.paidMobile) : "",
     customerId: r && "customerId" in r ? (r.customerId ?? "") : "",
     productId: r && "productId" in r ? (r.productId ?? "") : "",
+    supplierId: r && "supplierId" in r ? (r.supplierId ?? "") : "",
+    owed: r?.type === "expense" && r.owed ? String(r.owed) : "",
     quantity: r && "quantity" in r && r.quantity ? String(r.quantity) : "",
     counted: r?.type === "stockCount" ? String(r.counted) : "",
     method: (r && "method" in r && r.method ? r.method : "cash") as Method,
@@ -77,12 +89,15 @@ function initialValues(r: LedgerRecord | undefined) {
 export function RecordForm({
   shop,
   type: startType,
+  supplierId: startSupplier,
   correcting,
   draft,
   onDone,
 }: {
   shop: WebShop;
   type?: FormType;
+  /** The supplier a payment starts with. */
+  supplierId?: string;
   /** A sentence the assistant read: the form starts from its draft. */
   draft?: WordsDraft;
   /** The record to correct; its type cannot change. */
@@ -92,6 +107,9 @@ export function RecordForm({
   const queryClient = useQueryClient();
   const customers = useCustomers(shop);
   const products = useProducts(shop);
+  // Only owners and managers have suppliers; the server refuses them for employees.
+  const maySupplier = can.correct(shop.role);
+  const suppliers = useSuppliers(shop, maySupplier);
   /** True while the amount is the product's price (or cost) × quantity. */
   const [follows, setFollows] = useState(false);
   const [type, setType] = useState<FormType>(
@@ -100,9 +118,10 @@ export function RecordForm({
       startType ??
       "sale",
   );
-  const [v, setV] = useState(() =>
-    initialValues(correcting ?? (draft?.answer.entry as LedgerRecord | undefined)),
-  );
+  const [v, setV] = useState(() => ({
+    ...initialValues(correcting ?? (draft?.answer.entry as LedgerRecord | undefined)),
+    ...(startSupplier && !correcting ? { supplierId: startSupplier } : {}),
+  }));
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const set =
@@ -198,7 +217,27 @@ export function RecordForm({
           method: v.method,
           category: v.category,
         };
-        if (v.category === "stock") addProduct(record);
+        if (v.category === "stock") {
+          addProduct(record);
+          if (maySupplier && v.supplierId) {
+            record["supplierId"] = v.supplierId;
+            if (v.owed.trim() !== "") {
+              const owed = amount(v.owed, true);
+              if (owed > 0) record["owed"] = owed;
+            }
+          } else if (maySupplier && v.owed.trim() !== "" && amount(v.owed, true) > 0) {
+            problems.push(sw.suppliers.needsSupplier);
+          }
+        }
+        break;
+      case "supplierPayment":
+        record = {
+          ...base,
+          supplierId: v.supplierId,
+          amount: amount(v.amount),
+          method: v.method,
+        };
+        if (!v.supplierId) problems.push(sw.suppliers.chooseRequired);
         break;
       case "withdrawal":
         record = { ...base, description: v.description, amount: amount(v.amount), form: v.form };
@@ -245,7 +284,9 @@ export function RecordForm({
                 setErrors([]);
               }}
             >
-              {FORM_TYPES.filter((t) => t !== "stockCount" || can.correct(shop.role)).map((t) => (
+              {FORM_TYPES.filter(
+                (t) => (t !== "stockCount" && t !== "supplierPayment") || can.correct(shop.role),
+              ).map((t) => (
                 <option key={t} value={t}>
                   {sw.recordTypes[t]}
                 </option>
@@ -456,7 +497,35 @@ export function RecordForm({
         </div>
       )}
 
+      {type === "supplierPayment" && (
+        <SupplierSelect
+          suppliers={suppliers.data?.suppliers ?? []}
+          value={v.supplierId}
+          onChange={set("supplierId")}
+          label={sw.suppliers.title}
+        />
+      )}
+
+      {type === "expense" && v.category === "stock" && maySupplier && (
+        <div className="grid gap-x-4 sm:grid-cols-2">
+          <SupplierSelect
+            suppliers={suppliers.data?.suppliers ?? []}
+            value={v.supplierId}
+            onChange={set("supplierId")}
+            label={sw.suppliers.choose}
+          />
+          {v.supplierId && (
+            <Field label={sw.suppliers.notPaidYet}>
+              {(id) => (
+                <MoneyInput id={id} value={v.owed} onChange={set("owed")} placeholder="30,000" />
+              )}
+            </Field>
+          )}
+        </div>
+      )}
+
       {(type === "repayment" ||
+        type === "supplierPayment" ||
         type === "expense" ||
         (type === "withdrawal" && v.form === "money")) && (
         <div className="mt-4">
@@ -658,5 +727,39 @@ function ProductSelect({
         </Field>
       )}
     </div>
+  );
+}
+
+/** Choose one of the shop's suppliers, with what is owed to each. */
+function SupplierSelect({
+  suppliers,
+  value,
+  onChange,
+  label,
+}: {
+  suppliers: ApiSupplier[];
+  value: string;
+  onChange: (supplierId: string) => void;
+  label: string;
+}) {
+  const sorted = [...suppliers].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <Field label={label}>
+      {(id) => (
+        <select
+          id={id}
+          className={`${selectClass} w-full`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">—</option>
+          {sorted.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.owed > 0 ? `${s.name} (${sw.suppliers.owedAmount(s.owed)})` : s.name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   );
 }

@@ -27,6 +27,7 @@ import {
   tdClass,
   thClass,
   useProducts,
+  useSuppliers,
 } from "@/web/ui";
 
 type Search = { add?: FormType };
@@ -84,6 +85,11 @@ function RecordsPage() {
     () => customerMap(records.data?.customers ?? {}, shop.id),
     [records.data, shop.id],
   );
+  const supplierList = useSuppliers(shop, can.readAll(shop.role));
+  const suppliers = useMemo(
+    () => new Map((supplierList.data?.suppliers ?? []).map((x) => [x.id, x])),
+    [supplierList.data],
+  );
   const list = records.data?.records ?? [];
 
   function downloadCsv() {
@@ -98,7 +104,7 @@ function RecordsPage() {
         sw.web.status,
       ],
       ...list.map((r) => {
-        const v = describeRecord(r, customers);
+        const v = describeRecord(r, customers, suppliers);
         return [
           r.businessDate,
           v.label,
@@ -239,7 +245,7 @@ function RecordsPage() {
             </thead>
             <tbody>
               {list.map((r) => {
-                const v = describeRecord(r, customers);
+                const v = describeRecord(r, customers, suppliers);
                 const voided = r.voidedAt !== undefined;
                 return (
                   <tr
@@ -293,7 +299,7 @@ function RecordsPage() {
           </table>
           <ul className="divide-y divide-border md:hidden">
             {list.map((r) => {
-              const v = describeRecord(r, customers);
+              const v = describeRecord(r, customers, suppliers);
               const Icon = recordIcon[r.type];
               const voided = r.voidedAt !== undefined;
               return (

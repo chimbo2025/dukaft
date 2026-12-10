@@ -28,7 +28,8 @@
     "check:products-sell": "node scripts/products-sell-check.mjs",
     "check:stock-count": "node scripts/stock-count-check.mjs",
     "check:real-profit": "node scripts/real-profit-check.mjs",
-    "check:suppliers": "node scripts/suppliers-check.mjs"
+    "check:suppliers": "node scripts/suppliers-check.mjs",
+    "check:suppliers-web": "node scripts/suppliers-web-check.mjs"
   },
   "overrides": {
     "rolldown": "1.2.1"

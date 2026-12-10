@@ -21,18 +21,18 @@ The whole system, the order of work and where we are. The product, pilot plan an
 
 ## Order of work
 
-| Step | Work                                  | Starts when                     | Status                                                                                              |
-| ---- | ------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------- |
-| 1    | Data model                            | Now                             | Done                                                                                                |
-| 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                             |
-| 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting    |
-| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Plan: [09-pilot.md](09-pilot.md); visits and the pilot not started                                  |
-| 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                                |
-| 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot |
-| 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) is last, after everything else          |
-| 8    | Products & stock                      | Ledger is in daily use          | Built: [10-products.md](10-products.md); all 7 tasks done, needs a real shop to try it              |
-| 9    | Stock follow-ups                      | Products & stock is built       | Built: [11-stock-follow-ups.md](11-stock-follow-ups.md); all 8 tasks done; AI model stays last      |
-| 10   | Units and suppliers                   | Stock follow-ups are built      | Planned: [12-units-and-suppliers.md](12-units-and-suppliers.md); AI model stays last                |
+| Step | Work                                  | Starts when                     | Status                                                                                               |
+| ---- | ------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 1    | Data model                            | Now                             | Done                                                                                                 |
+| 2    | Mobile pilot                          | Data model is agreed            | Built; task 2 (real phone) and 13 (practice day) remain                                              |
+| 3    | Backend and web system                | December 2026, before the pilot | Built: [03-backend.md](03-backend.md), [05-web-dashboard.md](05-web-dashboard.md); needs hosting     |
+| 4    | Shop visits and pilot with real shops | Visits now; pilot after step 2  | Plan: [09-pilot.md](09-pilot.md); visits and the pilot not started                                   |
+| 5    | Sync between phones and backend       | Backend stores records          | Built: [04-sync.md](04-sync.md); needs hosting to try on real phones                                 |
+| 6    | Admin packages and payments           | Before charging through the app | Built: [06-admin-packages.md](06-admin-packages.md); package contents and prices wait for the pilot  |
+| 7    | AI model                              | Ledger is in daily use          | Built: [07-ai-model.md](07-ai-model.md); the model (task 6) is last, after everything else           |
+| 8    | Products & stock                      | Ledger is in daily use          | Built: [10-products.md](10-products.md); all 7 tasks done, needs a real shop to try it               |
+| 9    | Stock follow-ups                      | Products & stock is built       | Built: [11-stock-follow-ups.md](11-stock-follow-ups.md); all 8 tasks done; AI model stays last       |
+| 10   | Units and suppliers                   | Stock follow-ups are built      | Built: [12-units-and-suppliers.md](12-units-and-suppliers.md); all 9 tasks done; AI model stays last |
 
 The backend and web system were moved ahead of the pilot on 9 December 2026, so that employees and owners can also work from a computer.
 

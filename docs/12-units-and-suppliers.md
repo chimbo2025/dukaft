@@ -49,15 +49,16 @@ Do them in order. Each leaves the app working and tested.
       _The story the phone repeats (task 7):_ purchase of 40,000 with 30,000 owed paid in cash, then a 5,000 payment by mobile: cash out 10,000, mobile out 5,000, stock purchases 40,000, owed 25,000, expected cash 40,000 from a 50,000 start.
 - [x] **6. Phone: storing suppliers.** The type, IndexedDB, the ledger service, backups and the sync engine.
   - _Done:_ `Supplier` type; IndexedDB v3 `suppliers` store; `addSupplier`/`updateSupplier`; backups carry suppliers (older files restore with none); sync sends and receives suppliers (employees neither send nor get them; old links reread once). Tests: ledger-service, backup, engine.
-      _Check:_ unit tests: saved suppliers survive reopening and a backup restore, and travel through sync.
+    _Check:_ unit tests: saved suppliers survive reopening and a backup restore, and travel through sync.
 - [x] **7. Phone: the records and the money rules.** `supplierId` and `owed` on purchases, `supplierPayment`, validation, what is owed, cash and summary figures.
   - _Done:_ `supplierId`/`owed` on stock purchases and the `supplierPayment` record (types, backup schema, validation: `unknown_supplier`, `owed_invalid`, `exceeds_owed`, `supplier_needs_stock_purchase`); `supplierBalance(s)`; `moneyMovement` counts only the paid part and a payment leaves its account; the cash breakdown puts payments on the expenses line; describe/details/icon/filter and Swahili texts. Tests repeat the server's story (owed 25,000, expected cash 40,000). Screens come in task 8.
-      _Check:_ unit tests with the same story as the server's.
+    _Check:_ unit tests with the same story as the server's.
 - [x] **8. Phone: the screens.** A suppliers list and detail (what is owed, a statement), the purchase form's "not paid yet" part with a supplier picker, and a "Lipa msambazaji" form.
   - _Done:_ Settings → Wasambazaji (hidden from employees); the list with the total owed, search, add and a Lipa button per supplier; the supplier page with what is owed, the statement (purchases and payments) and a pay bar; the stock purchase form has a supplier picker (with quick add) and "Bado hujalipa"; the "Lipa msambazaji" form (pay-all shortcut, correctable). Browser check: `npm run check:suppliers` (buy 40,000 with 30,000 owed, pay 5,000 by mobile, owed 25,000, expected cash 40,000, server agrees).
-      _Check:_ in Chrome: buy on credit, see what is owed, pay part, see it go down, and the cash figure follows.
-- [ ] **9. Web: suppliers.** A suppliers page and the same forms, and what is owed to suppliers on the overview.
+    _Check:_ in Chrome: buy on credit, see what is owed, pay part, see it go down, and the cash figure follows.
+- [x] **9. Web: suppliers.** A suppliers page and the same forms, and what is owed to suppliers on the overview.
       _Check:_ in Chrome: a credit purchase on the web shows on a linked phone, and the figures match.
+      _Done:_ Wasambazaji in the web menu (owners and managers), the page with the total owed, add, change and a Lipa button per supplier; the record form has the supplier and "Bado hujalipa" on stock purchases and a supplier payment type; supplier names show in the records list; the overview shows what is owed to suppliers. Browser check: `npm run check:suppliers-web` (credit purchase and payment on the web, the same 25,000 and expected cash 40,000 on a linked phone; an employee has no page).
 
 ## Later
 

@@ -33,6 +33,7 @@ import { Route as WebResetRouteImport } from './routes/web/reset'
 import { Route as WebSettingsRouteImport } from './routes/web/settings'
 import { Route as WebSignupRouteImport } from './routes/web/signup'
 import { Route as WebStaffRouteImport } from './routes/web/staff'
+import { Route as WebSuppliersRouteImport } from './routes/web/suppliers'
 import { Route as WebCustomersIndexRouteImport } from './routes/web/customers/index'
 import { Route as WebCustomersIdRouteImport } from './routes/web/customers/$id'
 
@@ -156,6 +157,11 @@ const WebStaffRoute = WebStaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => WebRouteRoute,
 } as any)
+const WebSuppliersRoute = WebSuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => WebRouteRoute,
+} as any)
 const WebCustomersIndexRoute = WebCustomersIndexRouteImport.update({
   id: '/customers/',
   path: '/customers/',
@@ -188,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
+  '/web/suppliers': typeof WebSuppliersRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
   '/suppliers/': typeof SuppliersIndexRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
+  '/web/suppliers': typeof WebSuppliersRoute
   '/customers': typeof CustomersIndexRoute
   '/records': typeof RecordsIndexRoute
   '/suppliers': typeof SuppliersIndexRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/web/settings': typeof WebSettingsRoute
   '/web/signup': typeof WebSignupRoute
   '/web/staff': typeof WebStaffRoute
+  '/web/suppliers': typeof WebSuppliersRoute
   '/customers/': typeof CustomersIndexRoute
   '/records/': typeof RecordsIndexRoute
   '/suppliers/': typeof SuppliersIndexRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
+    | '/web/suppliers'
     | '/customers/'
     | '/records/'
     | '/suppliers/'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
+    | '/web/suppliers'
     | '/customers'
     | '/records'
     | '/suppliers'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/web/settings'
     | '/web/signup'
     | '/web/staff'
+    | '/web/suppliers'
     | '/customers/'
     | '/records/'
     | '/suppliers/'
@@ -523,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WebStaffRouteImport
       parentRoute: typeof WebRouteRoute
     }
+    '/web/suppliers': {
+      id: '/web/suppliers'
+      path: '/suppliers'
+      fullPath: '/web/suppliers'
+      preLoaderRoute: typeof WebSuppliersRouteImport
+      parentRoute: typeof WebRouteRoute
+    }
     '/web/customers/': {
       id: '/web/customers/'
       path: '/customers'
@@ -551,6 +570,7 @@ interface WebRouteRouteChildren {
   WebSettingsRoute: typeof WebSettingsRoute
   WebSignupRoute: typeof WebSignupRoute
   WebStaffRoute: typeof WebStaffRoute
+  WebSuppliersRoute: typeof WebSuppliersRoute
   WebIndexRoute: typeof WebIndexRoute
   WebCustomersIdRoute: typeof WebCustomersIdRoute
   WebCustomersIndexRoute: typeof WebCustomersIndexRoute
@@ -567,6 +587,7 @@ const WebRouteRouteChildren: WebRouteRouteChildren = {
   WebSettingsRoute: WebSettingsRoute,
   WebSignupRoute: WebSignupRoute,
   WebStaffRoute: WebStaffRoute,
+  WebSuppliersRoute: WebSuppliersRoute,
   WebIndexRoute: WebIndexRoute,
   WebCustomersIdRoute: WebCustomersIdRoute,
   WebCustomersIndexRoute: WebCustomersIndexRoute,

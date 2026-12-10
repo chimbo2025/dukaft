@@ -5,7 +5,12 @@ import { customerErrorText } from "@/features/add/shared";
 import { sw } from "@/i18n/sw";
 import { useLedger } from "@/store/ledger";
 
-const errorText = { ...customerErrorText, not_found: sw.suppliers.notFound } as const;
+const errorText = {
+  ...customerErrorText,
+  name_required: sw.suppliers.nameRequired,
+  duplicate_name: sw.suppliers.duplicateName,
+  not_found: sw.suppliers.notFound,
+} as const;
 
 /** Add a supplier, or edit one when `supplier` is given. */
 export function SupplierForm({

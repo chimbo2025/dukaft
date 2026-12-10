@@ -347,7 +347,15 @@ export function SupplierPicker({
       setName("");
       setError(undefined);
       onChange(result.value.id);
-    } else setError(customerErrorText[result.error]);
+    } else {
+      setError(
+        result.error === "name_required"
+          ? sw.suppliers.nameRequired
+          : result.error === "duplicate_name"
+            ? sw.suppliers.duplicateName
+            : customerErrorText[result.error],
+      );
+    }
   }
 
   return (

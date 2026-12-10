@@ -114,6 +114,14 @@ function Overview() {
               hint={sw.home.debtors(s.debts.customers)}
               tone="deni"
             />
+            {s.suppliersOwed && s.suppliersOwed.total > 0 && (
+              <StatCard
+                label={sw.suppliers.totalOwed}
+                value={s.suppliersOwed.total}
+                hint={`${sw.suppliers.title}: ${s.suppliersOwed.suppliers}`}
+                tone="deni"
+              />
+            )}
           </div>
 
           <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
