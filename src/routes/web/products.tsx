@@ -73,6 +73,11 @@ function ProductsPage() {
                 ) : (
                   <span className="font-semibold">{p.name}</span>
                 )}
+                {p.barcode && (
+                  <span className="block text-xs font-normal text-muted-foreground">
+                    {p.barcode}
+                  </span>
+                )}
               </td>
               <td className={cn(tdClass, "text-right tabular-nums")}>
                 {p.price !== undefined ? formatTsh(p.price) : "—"}
@@ -178,6 +183,7 @@ function ProductForm({
   const [trackStock, setTrackStock] = useState(product?.trackStock ?? false);
   const [openingStock, setOpeningStock] = useState(product?.openingStock?.toString() ?? "");
   const [unit, setUnit] = useState(product?.unit ?? "");
+  const [barcode, setBarcode] = useState(product?.barcode ?? "");
   const [lowStockAt, setLowStockAt] = useState(product?.lowStockAt?.toString() ?? "");
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -203,7 +209,16 @@ function ProductForm({
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const checked = checkProduct({ name, price, cost, trackStock, openingStock, lowStockAt, unit });
+    const checked = checkProduct({
+      name,
+      price,
+      cost,
+      trackStock,
+      openingStock,
+      lowStockAt,
+      unit,
+      barcode,
+    });
     if (!checked.ok) {
       setErrors(checked.error.map((code) => sw.products.errors[code]));
       return;
@@ -217,6 +232,7 @@ function ProductForm({
       openingStock: v.openingStock,
       lowStockAt: v.lowStockAt ?? null,
       unit: v.unit ?? null,
+      barcode: v.barcode ?? null,
     });
   }
 
@@ -250,6 +266,20 @@ function ProductForm({
               ))}
             </div>
           </>
+        )}
+      </Field>
+      <Field label={sw.barcode.label} hint={sw.barcode.hint}>
+        {(id) => (
+          <TextInput
+            id={id}
+            autoComplete="off"
+            value={barcode}
+            onChange={(e) => setBarcode(e.target.value)}
+            onKeyDown={(e) => {
+              // a handheld scanner ends with Enter: do not submit the form half filled
+              if (e.key === "Enter") e.preventDefault();
+            }}
+          />
         )}
       </Field>
       <Field label={sw.products.price}>

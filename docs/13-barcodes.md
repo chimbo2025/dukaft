@@ -26,8 +26,9 @@
 - [x] **3. Phone: screens.** Barcode field and Scan button in the product form; a code box and Scan button in the product picker; unknown code offers a new product.
       _Check:_ in Chrome: type a code in the box, the product is picked; unknown code offers a new product (camera tried later on a real phone).
       _Done:_ barcode field and Scan button in the product form (`/products?barcode=` opens a new product with the code filled in); "Tafuta kwa msimbo" box, Tafuta button and Scan button in the product picker (typed or handheld Enter, one lookup); unknown code says so and links to the new product. `ScanButton` in `src/features/add/BarcodeScanner.tsx` uses `BarcodeDetector` and is hidden without it. Browser check: `npm run check:barcodes` (camera not tried: needs a real phone).
-- [ ] **4. Web: edit and look up.** The field in the product form; a code box in the product choice.
+- [x] **4. Web: edit and look up.** The field in the product form; a code box in the product choice.
       _Check:_ in Chrome: set a code on the web, it matches on a linked phone.
+      _Done:_ the code field in the web product form and the code under the name on the page; "Tafuta kwa msimbo" box in the stock purchase/sale product choice (typed or handheld Enter). Browser check: `npm run check:barcodes-web` (code set on the web, a duplicate refused, found by typing, and found on a linked phone).
 
 ## Later
 

@@ -68,6 +68,7 @@ Real profit needs the buying cost of what was sold, which the pilot does not rec
 - The owner sets the shop's **margin** once: out of every 100 shillings of sales, how many are profit (a whole number from 1 to 90). It is part of the shop (`margin`, empty until set), so it syncs and the phone, the web and the server use the same number.
 - **Estimated profit = sales × margin ÷ 100 − running expenses**, rounded to the shilling. Stock purchases are left out, because the margin already counts what the goods cost. Household use is left out too.
 - Wherever it is shown, it is called an estimate (makadirio) and shows how it was worked out. Without a margin, the reports say where to set it.
+- **Barcodes, from 10 December 2026** ([13-barcodes.md](13-barcodes.md)): a product may carry a `barcode` (4 to 64 letters and digits, one per active product in a shop). It only finds the product; no record or money rule changes.
 - **Real profit, from 10 December 2026** ([11-stock-follow-ups.md](11-stock-follow-ups.md)): for sales that name a product with a cost, `total − cost × quantity` (the product's cost now). It is shown next to the estimate with how many sales it covers and how many were left out; the estimate still covers every sale.
 
 ## Mapping to the backend

@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Field, MoneyInput, PrimaryButton, Segmented, TextInput } from "@/components/form";
 import { businessDate } from "@/domain/dates";
 import { parseAmount } from "@/domain/money";
-import { readQuantity } from "@/domain/products";
+import { cleanBarcode, findByBarcode, readQuantity } from "@/domain/products";
 import type { ExpenseCategory, LedgerRecord, Method } from "@/domain/records";
 import { amountErrorText, recordErrorText, sw } from "@/i18n/sw";
 import {
@@ -691,10 +691,46 @@ function ProductSelect({
   onPick: (product: ApiProduct | null) => void;
   onQuantity: (quantity: string) => void;
 }) {
+  const [code, setCode] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
   if (products.length === 0) return null;
   const sorted = [...products].sort((a, b) => a.name.localeCompare(b.name));
+
+  /** A handheld scanner types the code and presses Enter (docs/13-barcodes.md). */
+  function lookup() {
+    const clean = cleanBarcode(code);
+    if (!clean) {
+      setProblem(code.trim() ? sw.barcode.badCode : null);
+      return;
+    }
+    const found = findByBarcode(products, clean);
+    if (found) {
+      setProblem(null);
+      setCode("");
+      onPick(found);
+    } else {
+      setProblem(sw.barcode.notFound(clean));
+    }
+  }
+
   return (
     <div className="grid gap-x-4 sm:grid-cols-2">
+      <Field label={sw.barcode.find} hint={problem ?? sw.barcode.findHint}>
+        {(id) => (
+          <TextInput
+            id={id}
+            autoComplete="off"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                lookup();
+              }
+            }}
+          />
+        )}
+      </Field>
       <Field label={sw.products.pick}>
         {(id) => (
           <select
