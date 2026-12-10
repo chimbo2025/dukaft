@@ -119,6 +119,10 @@ const backupSchema = z.object({
         openingStock: z.number().int().min(0),
         lowStockAt: z.number().int().min(0).optional(),
         unit: z.string().max(20).optional(),
+        barcode: z
+          .string()
+          .regex(/^[A-Za-z0-9]{4,64}$/)
+          .optional(),
         archivedAt: timestamp.optional(),
         createdAt: timestamp,
       }),

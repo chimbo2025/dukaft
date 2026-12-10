@@ -175,6 +175,46 @@ describe("ledger service", () => {
     expect(ledger.getData().products[0]!.archivedAt).toBeUndefined();
   });
 
+  it("keeps a barcode, refuses one that is taken, and an edit that leaves it out keeps it", async () => {
+    const { store, ledger } = await setup();
+    const form = { price: "", cost: "", trackStock: false, openingStock: "" };
+    const first = await ledger.addProduct({ ...form, name: "Sukari", barcode: "111222" });
+    if (!first.ok) throw new Error("not saved");
+    expect(await ledger.addProduct({ ...form, name: "Unga", barcode: " 111222 " })).toEqual({
+      ok: false,
+      error: ["barcode_taken"],
+    });
+    const second = await ledger.addProduct({ ...form, name: "Unga", barcode: "333444" });
+    if (!second.ok) throw new Error("not saved");
+    expect(
+      await ledger.updateProduct(second.value.id, { ...form, name: "Unga", barcode: "111222" }),
+    ).toEqual({
+      ok: false,
+      error: ["barcode_taken"],
+    });
+    // the holder itself may be saved again, and a form without a barcode field keeps it
+    const kept = await ledger.updateProduct(first.value.id, { ...form, name: "Sukari 2" });
+    expect(kept.ok && kept.value.barcode).toBe("111222");
+    // an archived product frees its code
+    await ledger.setProductArchived(first.value.id, true);
+    const reuse = await ledger.updateProduct(second.value.id, {
+      ...form,
+      name: "Unga",
+      barcode: "111222",
+    });
+    expect(reuse.ok && reuse.value.barcode).toBe("111222");
+    // clearing with an empty string
+    const cleared = await ledger.updateProduct(second.value.id, {
+      ...form,
+      name: "Unga",
+      barcode: "",
+    });
+    expect(cleared.ok && "barcode" in cleared.value).toBe(false);
+    const reopened = createLedger(store, () => NOW);
+    await reopened.load();
+    expect(reopened.getData().products).toEqual(ledger.getData().products);
+  });
+
   it("saves records so they are there after reopening", async () => {
     const { store, ledger } = await setup();
     await ledger.addRecord({

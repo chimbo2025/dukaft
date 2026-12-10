@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkProduct, type ProductInput } from "./products";
+import { checkProduct, findByBarcode, type ProductInput } from "./products";
 
 const input = (changes: Partial<ProductInput> = {}): ProductInput => ({
   name: "Sukari",
@@ -89,5 +89,33 @@ describe("checkProduct", () => {
       ok: false,
       error: ["unit_invalid"],
     });
+  });
+
+  it("reads an optional barcode of 4 to 64 letters and digits, trimmed", () => {
+    const base = { name: "Sukari", price: "", cost: "", trackStock: false, openingStock: "" };
+    expect(checkProduct({ ...base, barcode: " 6001234567890 " })).toMatchObject({
+      ok: true,
+      value: { barcode: "6001234567890" },
+    });
+    const none = checkProduct({ ...base, barcode: " " });
+    expect(none.ok && "barcode" in none.value).toBe(false);
+    for (const bad of ["123", "12 34 56", "12-34-56", "x".repeat(65)]) {
+      expect(checkProduct({ ...base, barcode: bad })).toEqual({
+        ok: false,
+        error: ["barcode_invalid"],
+      });
+    }
+  });
+
+  it("finds the active product with a code, however it was typed", () => {
+    const list = [
+      { id: "a", barcode: "111222" },
+      { id: "b", barcode: "333444", archivedAt: "2026-12-01T00:00:00.000Z" },
+      { id: "c" },
+    ];
+    expect(findByBarcode(list, " 111222 ")?.id).toBe("a");
+    expect(findByBarcode(list, "333444")).toBeUndefined();
+    expect(findByBarcode(list, "999999")).toBeUndefined();
+    expect(findByBarcode(list, "")).toBeUndefined();
   });
 });

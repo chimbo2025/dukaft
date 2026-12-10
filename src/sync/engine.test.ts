@@ -511,6 +511,31 @@ describe("sync engine", () => {
     ).toEqual(["Azam", "Bakhresa"]);
   });
 
+  it("a barcode travels to the server and back", async () => {
+    const { server, ledger, sync, linkUp } = await phone();
+    await linkUp();
+    const made = await ledger.addProduct({
+      name: "Sukari",
+      price: "",
+      cost: "",
+      trackStock: false,
+      openingStock: "",
+      barcode: "111222",
+    });
+    if (!made.ok) throw new Error("not saved");
+    await sync.syncNow();
+    expect(server.products.get(made.value.id)?.product.barcode).toBe("111222");
+    await ledger.updateProduct(made.value.id, {
+      name: "Sukari",
+      price: "",
+      cost: "",
+      trackStock: false,
+      openingStock: "",
+      barcode: "",
+    });
+    expect(pendingCount(ledger.getData(), sync.getSnapshot().link)).toBe(1);
+  });
+
   it("an employee's phone never sends suppliers", async () => {
     const { server, ledger, sync, linkUp } = await phone(fakeServer("employee"));
     await linkUp();

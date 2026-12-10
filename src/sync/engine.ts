@@ -128,6 +128,7 @@ export const productKey = (p: Product) =>
     p.lowStockAt ?? null,
     p.unit ?? null,
     p.archivedAt ?? null,
+    p.barcode ?? null,
   ]);
 export const shopKey = (s: Pick<Shop, "name" | "location"> & { margin?: number | null }) =>
   JSON.stringify([s.name, s.location, s.margin ?? null]);

@@ -18,7 +18,12 @@ import {
   type Shop,
   type VoidError,
 } from "@/domain/records";
-import { checkProduct, type ProductError, type ProductInput } from "@/domain/products";
+import {
+  checkProduct,
+  findByBarcode,
+  type ProductError,
+  type ProductInput,
+} from "@/domain/products";
 import { stockLevels } from "@/domain/stock";
 import { validateRecord, type RecordError } from "@/domain/validation";
 import { emptyData, type LedgerData, type LedgerStore } from "./store";
@@ -232,6 +237,9 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     async addProduct(input: ProductInput): Promise<Result<Product, ProductError[]>> {
       const checked = checkProduct(input);
       if (!checked.ok) return checked;
+      if (checked.value.barcode && findByBarcode(data.products, checked.value.barcode)) {
+        return { ok: false, error: ["barcode_taken"] };
+      }
       const product: Product = {
         id: createId(),
         shopId: requireShop().id,
@@ -246,8 +254,13 @@ export function createLedger(store: LedgerStore, clock: () => Date = () => new D
     async updateProduct(id: string, input: ProductInput): Promise<Result<Product, ProductError[]>> {
       const existing = data.products.find((p) => p.id === id);
       if (!existing) return { ok: false, error: ["not_found"] };
-      const checked = checkProduct(input);
+      // A form that does not show the barcode (input.barcode undefined) keeps it.
+      const checked = checkProduct({ ...input, barcode: input.barcode ?? existing.barcode ?? "" });
       if (!checked.ok) return checked;
+      const holder = checked.value.barcode
+        ? findByBarcode(data.products, checked.value.barcode)
+        : undefined;
+      if (holder && holder.id !== id) return { ok: false, error: ["barcode_taken"] };
       // Price and cost left empty are cleared; archiving is not changed here.
       const product: Product = {
         id: existing.id,

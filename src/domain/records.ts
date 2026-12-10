@@ -185,6 +185,8 @@ export type Product = {
   lowStockAt?: number;
   /** What it is counted in: kilo, pakiti... A label only (docs/12-units-and-suppliers.md). */
   unit?: string;
+  /** The printed code, found by scanning (docs/13-barcodes.md). */
+  barcode?: string;
   archivedAt?: string;
   createdAt: string;
 };

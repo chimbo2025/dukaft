@@ -49,6 +49,7 @@ describe("backup", () => {
         price: 2500,
         trackStock: true,
         openingStock: 10,
+        barcode: "6001234567890",
         createdAt: NOW.toISOString(),
       },
     ];
